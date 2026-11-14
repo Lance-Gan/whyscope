@@ -23,7 +23,10 @@ export function redactDiagnosticText(input: unknown): RedactedDiagnosticText {
     // Redact the entire header line rather than guessing a credential's token format.
     .replace(/\b(?:authorization|proxy-authorization|cookie|set-cookie|x-api-key|x-auth-token|x-access-token|api-key)["']?[ \t]*:[ \t]*[^\n]*(?:\n[ \t]+[^\n]*)*/gi, (header) => `${header.slice(0, header.indexOf(":"))}: ${replacement}`)
     .replace(/\bBearer\s+[A-Za-z0-9._~+/-]+=*/gi, `Bearer ${replacement}`)
-    .replace(/(["']?(?:password|passwd|pwd|secret|client[_-]?secret|access[_-]?token|refresh[_-]?token|token|api[_-]?key|session[_-]?id|email)["']?\s*[:=]\s*)(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[^\s,;&<>"']+)/gi, (_match, label: string) => `${label}${replacement}`)
+    .replace(/(["']?(?:password|passwd|pwd|secret|client[_-]?secret|access[_-]?token|refresh[_-]?token|token|api[_-]?key|session[_-]?id|email)["']?\s*[:=]\s*)("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[^\s,;&<>"']+)/gi, (_match, label: string, value: string) => {
+      const quote = value.startsWith('"') ? '"' : value.startsWith("'") ? "'" : "";
+      return `${label}${quote}${replacement}${quote}`;
+    })
     // Strip all query values and URL fragments, including unknown/custom secret keys.
     .replace(/\b([a-z][a-z0-9+.-]*:\/\/)[^\s/@]+@/gi, `$1${replacement}@`)
     .replace(/([?&][^?&#=\s"'<>]*=)[^&#\s"'<>]*/g, `$1${replacement}`)

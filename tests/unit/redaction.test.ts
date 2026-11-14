@@ -71,3 +71,12 @@ test("unknown and malicious instructions remain inert text with no fabricated ob
   assert.equal(result.changed, false);
   assert.ok(result.warnings[0]?.includes("best effort"));
 });
+
+test("redacted structured notes are stable when validated again during history replay", () => {
+  for (const input of ['{"password":"example-pass-only"}', "{'token':'example-token-only'}", "token=x ".repeat(1024)]) {
+    const first = redactDiagnosticText(input).text;
+    assert.equal(redactDiagnosticText(first).text, first);
+    assert.ok(!first.includes("example-pass-only"));
+    assert.ok(!first.includes("example-token-only"));
+  }
+});

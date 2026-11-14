@@ -2,37 +2,37 @@
 
 Updated: 2026-11-14 (Asia/Shanghai)
 Current batch: Phase A — authorized T01 → T02 → T03 → T04 only
-Current checkpoint: T02 — acceptance PASS; commit/push checkpoint pending
+Current checkpoint: T03 — acceptance PASS; commit/push checkpoint pending
 Branch: codex/phase-A-diagnostic-core / origin/codex/phase-A-diagnostic-core
 Approved remote: https://github.com/Lance-Gan/whyscope.git — PRIVATE
-Authenticated personal account: Lance-Gan (existing gh keyring)
-Verified T01 checkpoint: 0fe4fa6574f5ef0f9ca4788cfb44a13fcca72120, pushed; ls-remote matched
-T03–T04: NOT STARTED; T05 not authorized; PRE00/T00 preserved
+Verified pushed checkpoints: T01 0fe4fa6574f5ef0f9ca4788cfb44a13fcca72120; T02 d7ccea8d71fe268c691e0f45c305964dafa26355
+T04: NOT STARTED; T05 not authorized; PRE00/T00 preserved
 
-## T02 changes
+## T03 changes
 
-- Pure deterministic recognition for seven representative Chrome connection signatures, TypeError plus V8 stack, and explicit HTTP 4xx/5xx status lines.
-- Normalized derived/simulated observation plus redacted evidence; explicit owned source, supplied recording time, unknown event time, no invented trace/verification or root cause.
-- Multiple conflicting signals, unsupported formats and truncated previews return explicit unknown. Knowledge entries preserve uncertainty about the resetting side and HTTP 500 cause; all actions are manual read-only checks of existing information.
-- Bounded 8192-byte local text preview masks sensitive headers, common credentials, URL values/fragments, emails and personal home paths. Best-effort warning retained; no raw copy, model call, network request or execution.
-- docs/ERROR_RECOGNITION.md documents the narrow API/signature scope and privacy limits. No T01 schema redesign or added dependency.
+- Deterministic connection-error and HTTP500 plans: manual read-only symptom check, then request/environment context check; explicit rationale, preconditions and yes/no/unknown branches.
+- Scoped hypothesis status/support/refutation derives from active answers. Two yes answers verify only the user-reported captured symptom/context; root cause remains unknown, no repair or live check claimed.
+- Append-only answer/undo events preserve historical verification; undo invalidates downstream active answers, enables revisit, and removes stale current verification/hypothesis support.
+- Replay validates every history prefix, complete safe templates, named manual sources and exact scoped verification; arbitrary imported instructions or illegal branches cannot become executable checks.
+- Mode changes and serialize/reload preserve progress. Single plan per case; T01 schema unchanged. docs/DIAGNOSTIC_ENGINE.md records API and scope.
+- Fixed a T02 redaction regression uncovered by engine replay: preserve quoted secret-value delimiters so structured notes remain stable on subsequent validation.
 
 ## Observed checks
 
-- Final npm run check PASS: strict typecheck, lint, 80/80 tests, Vite build. Includes 28 recognition table inputs (unknown, malicious, mixed, status boundaries), provenance/security checks and all 31 prior tests.
-- Independent T02 recognition/redaction run: 49/49 PASS; reviewer confirmed no remaining task blocker.
-- Adversarial review fixed query-key redaction bypasses (bracket/Unicode/long/empty), dense multi-signal explanation overflow, and truncation concealing conflicting signals.
-- Initial redaction lint failed for deliberate control matching and unnecessary escape; corrected with a scoped explanatory suppression and removed escape. Final lint PASS.
-- T01 hosted CI run 43562047853 SUCCESS for 0fe4fa6. Previous main baseline CI 43560032247 SUCCESS.
-- Production sample JS remains 1.35 kB; UI flow unchanged. git diff --check PASS; final staged review precedes this checkpoint commit.
+- Final npm run check PASS: typecheck, lint, 117/117 unit/integration tests, Vite build.
+- Both paths cover every yes/no/unknown combination, repeat/undo/backtrack, old invalid branches hidden behind undo, template/provenance/verification tampering, source revocation and explicit IDs/times.
+- Cross-module tests cover recognition → plan → answers → mode switch → JSON reload → undo/revisit with both observed-label schema specimens and simulated fixtures; structured secret-bearing notes redact and replay successfully.
+- Independent engine/core-flow review: 36/36 tests PASS plus direct adversarial assertions; no remaining T03 blocker. History remains readable after later source revocation; new events from that source are denied.
+- T01 CI 43562047853 and T02 CI 43562663956 SUCCESS at their exact pushed commits.
+- git diff --check PASS. Staged scope/credential review follows before commit; sample production JS remains 1.35 kB, UI unchanged.
 
-## Limitations / transport
+## Limitations / handoff
 
-- Recognition describes supplied text, not a confirmed fault or repaired system. Formats outside the documented signatures remain unknown; no full diagnostic workflow or persistence yet.
-- Redaction is best effort and does not authorize sharing. All test evidence is authored; no real private capture was used. E2E script remains a zero-test placeholder.
-- Direct github.com:443 timed out in Git and curl. Existing system proxy 127.0.0.1:7890 returned HTTP 200; per-command http.proxy plus HTTP/1.1 completed and verified T01 push. No global Git/network settings changed.
-- Existing PRE00/MCP historical limitations remain unchanged; no MCP, Skill, production operation or deployment added.
+- One diagnostic plan per case; supported paths are connection errors and HTTP500. A verified scope is neither root-cause proof nor fix verification. No browser automation, AI, deployment or persistence yet.
+- T04 persistence must validate complete engine replay as well as schema/update invariants; e.g. editing environment after checks cannot invalidate historical verification silently.
+- Redaction is best effort; synthetic tests are not real observations. E2E remains an explicit zero-test placeholder; existing PRE00/MCP limitations unchanged.
+- Direct github.com:443 is unreliable. Reused existing system proxy 127.0.0.1:7890 via per-command Git http.proxy + HTTP/1.1; no global network/Git settings changed.
 
 ## Next action
 
-- Commit/push and verify T02, then implement T03 within the bounded Phase A authorization.
+- Commit/push and verify T03, then implement T04 persistence and the safe local API boundary.
