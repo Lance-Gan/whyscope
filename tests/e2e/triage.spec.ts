@@ -1,5 +1,13 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { createDemoCase, parseDiagnosticCase, type DiagnosticCase } from "../../packages/diagnostic-core/src/index.ts";
+
+async function openRawCapture(page: Page) {
+  const collection = page.locator("details.original-capture");
+  if (await collection.count() && !await collection.evaluate(element => (element as HTMLDetailsElement).open)) {
+    await collection.locator(":scope > summary").click();
+  }
+  await page.getByText("Open raw capture", { exact: true }).click();
+}
 
 interface TabSnapshot {
   case: DiagnosticCase;
@@ -11,7 +19,21 @@ async function tabSnapshot(page: Page): Promise<TabSnapshot> {
   return page.evaluate(() => JSON.parse(sessionStorage.getItem("whyscope.case-session.v1") ?? "null") as TabSnapshot);
 }
 
+async function openIntake(page: Page) {
+  if (!await page.getByRole("textbox", { name: "Your error or log" }).isVisible()) {
+    await page.getByRole("button", { name: "Add an error", exact: true }).click();
+  }
+}
+
+async function tabTo(page: Page, target: Locator) {
+  for (let press = 0; press < 12 && !await target.evaluate(element => element === document.activeElement); press++) {
+    await page.keyboard.press("Tab");
+  }
+  await expect(target).toBeFocused();
+}
+
 async function investigate(page: Page, input: string) {
+  await openIntake(page);
   await page.getByRole("textbox", { name: "Your error or log" }).fill(input);
   await page.getByRole("button", { name: "Investigate this error", exact: true }).click();
 }
@@ -22,21 +44,22 @@ test("the first case is interactive without registration and every example is cl
     if (new URL(request.url()).pathname.startsWith("/api/cases") && request.method() !== "GET") contentWrites.push(request.url());
   });
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Turn an error into your next check." })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Connection reset", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Investigation workspace" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "API HTTP 500", exact: true })).toBeVisible();
+  await openIntake(page);
   await expect(page.getByRole("textbox", { name: "Your error or log" })).toBeEnabled();
   await expect(page.getByRole("button", { name: /sign in|sign up|register/i })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Save a copy on this device", exact: true })).toBeDisabled();
   for (const title of ["Connection reset", "JavaScript TypeError", "API HTTP 500"]) {
     await page.getByRole("button", { name: title, exact: true }).click();
     await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
-    await expect(page.locator("#active-case .badge")).toHaveText("Simulated");
-    for (const heading of ["What the capture shows", "What remains unknown", "Your next safe check"]) {
-      await expect(page.getByRole("heading", { name: heading, exact: true })).toBeVisible();
-    }
+    await expect(page.locator("#active-case > .case-header .badge")).toHaveText("Simulated");
+    await expect(page.getByRole("heading", { name: "Capture summary", exact: true })).toBeVisible();
+    if (!await page.locator(".triage-limits").evaluate(element => (element as HTMLDetailsElement).open)) await page.locator(".triage-limits > summary").click();
+    await expect(page.getByRole("heading", { name: "What remains unknown", exact: true })).toBeVisible();
     await expect(page.locator("#fixture-summary")).not.toBeEmpty();
     await expect(page.locator("#fixture-check")).not.toBeEmpty();
-    await page.getByText("Open raw capture", { exact: true }).click();
+    await openRawCapture(page);
     await expect(page.getByRole("region", { name: "Case evidence" }).locator("pre").first()).toBeVisible();
     const snapshot = await tabSnapshot(page);
     expect(snapshot.case.epistemicState).toBe("simulated");
@@ -47,12 +70,13 @@ test("the first case is interactive without registration and every example is cl
 
 test("supplied text goes through the classifier and unrecognized input keeps its uncertainty", async ({ page }) => {
   await page.goto("/");
+  await openIntake(page);
   await page.getByRole("button", { name: "Investigate this error", exact: true }).click();
   await expect(page.getByRole("alert")).toContainText("Add an error message");
-  await expect(page.getByRole("heading", { name: "Connection reset", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "API HTTP 500", exact: true })).toBeVisible();
   await investigate(page, "HTTP/1.1 500 Internal Server Error\nGET /api/report");
   await expect(page.getByRole("heading", { name: "API HTTP 500", exact: true })).toBeVisible();
-  await expect(page.locator("#active-case .badge")).toHaveText("User-supplied");
+  await expect(page.locator("#active-case > .case-header .badge")).toHaveText("User-supplied");
   await expect(page.locator("#fixture-summary")).toContainText("500");
   let snapshot = await tabSnapshot(page);
   expect(snapshot.case.observations[0]?.kind).toBe("http");
@@ -64,7 +88,7 @@ test("supplied text goes through the classifier and unrecognized input keeps its
   await expect(page.getByRole("heading", { name: "More context needed", exact: true })).toBeVisible();
   await expect(page.locator("#fixture-summary")).not.toBeEmpty();
   await expect(page.locator("#fixture-check")).not.toBeEmpty();
-  await page.getByText("Open raw capture", { exact: true }).click();
+  await openRawCapture(page);
   await expect(page.getByLabel("Raw evidence 1", { exact: true })).toHaveText(unrecognized);
   snapshot = await tabSnapshot(page);
   expect(snapshot.case.observations[0]?.kind).toBe("unknown");
@@ -80,7 +104,7 @@ test("untrusted capture markup stays text and common secrets never enter the dis
   const input = ["HTTP/1.1 500 Internal Server Error", markup, "Authorization: Bearer e2e-secret-never-store", "Cookie: session=e2e-cookie-never-store"].join("\n");
   await investigate(page, input);
   await expect(page.getByRole("heading", { name: "API HTTP 500", exact: true })).toBeVisible();
-  await page.getByText("Open raw capture", { exact: true }).click();
+  await openRawCapture(page);
   const raw = page.getByLabel("Raw evidence 1", { exact: true });
   await expect(raw).toContainText(markup);
   await expect(raw).toContainText("[REDACTED]");
@@ -102,6 +126,8 @@ test("keyboard users can reach the intake, submit it and open evidence", async (
   await expect(page.getByRole("link", { name: "WhyScope home", exact: true })).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "How this works", exact: true })).toBeFocused();
+  await tabTo(page, page.getByRole("button", { name: "Add an error", exact: true }));
+  await page.keyboard.press("Enter");
   await page.keyboard.press("Tab");
   await expect(page.getByRole("textbox", { name: "Your error or log" })).toBeFocused();
   await page.keyboard.insertText("HTTP/1.1 500 Internal Server Error");
@@ -109,8 +135,7 @@ test("keyboard users can reach the intake, submit it and open evidence", async (
   await expect(page.getByRole("button", { name: "Investigate this error", exact: true })).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { name: "API HTTP 500", exact: true })).toBeFocused();
-  await page.keyboard.press("Tab");
-  await expect(page.locator("summary").filter({ hasText: "Open raw capture" })).toBeFocused();
+  await tabTo(page, page.locator("summary").filter({ hasText: "Open raw capture" }));
   await page.keyboard.press("Enter");
   await expect(page.getByLabel("Raw evidence 1", { exact: true })).toBeVisible();
 });
@@ -120,8 +145,9 @@ for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844
     await page.setViewportSize(viewport);
     await page.goto("/");
     await page.getByRole("button", { name: "API HTTP 500", exact: true }).click();
-    await page.getByText("Open raw capture", { exact: true }).click();
+    await openRawCapture(page);
     await expect(page.getByLabel("Raw evidence 1", { exact: true })).toBeVisible();
+    await openIntake(page);
     await expect(page.getByRole("textbox", { name: "Your error or log" })).toBeVisible();
     const width = await page.evaluate(() => ({ viewport: innerWidth, document: document.documentElement.scrollWidth, body: document.body.scrollWidth }));
     expect(width.document).toBeLessThanOrEqual(width.viewport);
@@ -145,7 +171,7 @@ test("reloading the tab preserves the same unsaved case and evidence", async ({ 
   expect(after.case).toEqual(before.case);
   expect(after.revision).toBeNull();
   await expect(page.getByText("Available in this tab", { exact: true })).toBeVisible();
-  await page.getByText("Open raw capture", { exact: true }).click();
+  await openRawCapture(page);
   await expect(page.getByLabel("Raw evidence 1", { exact: true })).toHaveText(before.case.evidence[0]!.content);
 });
 
@@ -165,14 +191,18 @@ for (const condition of ["empty", "revoked"] as const) {
       sessionStorage.setItem("whyscope.case-session.v1", JSON.stringify({ version: 1, case: cachedCase, persistence: "tab", revision: null, dirty: true, pendingSave: null }));
     }, checked);
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: "What the capture shows", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Capture summary", exact: true })).toBeVisible();
     await expect(page.locator("#fixture-summary")).not.toBeEmpty();
     await expect(page.locator("#fixture-check")).not.toBeEmpty();
     if (condition === "empty") {
       await expect(page.getByRole("heading", { name: "More context needed", exact: true })).toBeVisible();
       await expect(page.locator("#fixture-summary")).toContainText("No diagnostic capture");
     } else {
+      if (!await page.locator(".triage-limits").evaluate(element => (element as HTMLDetailsElement).open)) await page.locator(".triage-limits > summary").click();
       await expect(page.getByText("The source is revoked. Retained records do not establish the system’s current state.", { exact: true })).toBeVisible();
+      for (const answer of ["Yes", "No", "Not sure"]) {
+        await expect(page.getByRole("region", { name: "Current diagnostic check", exact: true }).getByRole("button", { name: answer, exact: true })).toBeDisabled();
+      }
     }
     expect((await tabSnapshot(page)).case).toEqual(checked);
     expect(errors).toEqual([]);
@@ -183,6 +213,7 @@ test("saving the active demo preserves an unsubmitted input draft", async ({ pag
   await page.goto("/");
   const before = await tabSnapshot(page);
   const draft = "HTTP/1.1 503 Service Unavailable\nThis is a new draft, not the active case.";
+  await openIntake(page);
   await page.getByRole("textbox", { name: "Your error or log" }).fill(draft);
   await page.getByRole("checkbox", { name: "Keep a private copy on this device until I delete it.", exact: true }).check();
   const savedResponse = page.waitForResponse(response => new URL(response.url()).pathname === "/api/cases" && response.request().method() === "POST");
@@ -192,7 +223,7 @@ test("saving the active demo preserves an unsubmitted input draft", async ({ pag
   expect(response.request().postData()).not.toContain("This is a new draft");
   await expect(page.getByText("Saved on this device", { exact: true })).toBeVisible();
   await expect(page.getByRole("textbox", { name: "Your error or log" })).toHaveValue(draft);
-  await expect(page.getByRole("heading", { name: "Connection reset", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "API HTTP 500", exact: true })).toBeVisible();
   expect((await tabSnapshot(page)).case.evidence.map(record => record.content)).toEqual(before.case.evidence.map(record => record.content));
   await page.getByRole("button", { name: "Delete saved case", exact: true }).click();
   await expect(page.getByRole("button", { name: "Delete saved case", exact: true })).toHaveCount(0);
@@ -254,7 +285,7 @@ test("explicit consent saves a new same-origin copy that can be reopened from th
   const deletedResponse = reopened.waitForResponse(item => new URL(item.url()).pathname === `/api/cases/${saved.case.id}` && item.request().method() === "DELETE");
   await reopened.getByRole("button", { name: "Delete saved case", exact: true }).click();
   expect((await deletedResponse).status()).toBe(204);
-  await expect(reopened.getByRole("heading", { name: "Connection reset", exact: true })).toBeVisible();
+  await expect(reopened.getByRole("heading", { name: "API HTTP 500", exact: true })).toBeVisible();
   await expect(reopened.getByRole("button", { name: "Delete saved case", exact: true })).toHaveCount(0);
   expect(new URL(reopened.url()).hash).toBe("");
   expect((await tabSnapshot(reopened)).case.id).not.toBe(saved.case.id);
@@ -302,8 +333,9 @@ test("a pending save exposes loading and a failed save preserves the working cas
   const absentCandidate = page.waitForResponse(response => new URL(response.url()).pathname === `/api/cases/${pendingCaseId}` && response.request().method() === "GET");
   await page.getByRole("button", { name: "Discard pending save", exact: true }).click();
   expect((await absentCandidate).status()).toBe(404);
-  await expect(page.getByRole("heading", { name: "Connection reset", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "API HTTP 500", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Retry save", exact: true })).toHaveCount(0);
+  await openIntake(page);
   await expect(page.getByRole("textbox", { name: "Your error or log" })).toBeEnabled();
 });
 
@@ -314,7 +346,7 @@ test("unavailable session service leaves local investigation usable and does not
   });
   await page.route("**/api/session", route => route.abort("connectionfailed"));
   await page.goto("/");
-  await expect(page.getByRole("status")).toContainText("local save service is unavailable");
+  await expect(page.getByRole("status").filter({ hasText: "local save service is unavailable" })).toBeVisible();
   await page.getByRole("button", { name: "JavaScript TypeError", exact: true }).click();
   await expect(page.getByRole("heading", { name: "JavaScript TypeError", exact: true })).toBeVisible();
   await investigate(page, "HTTP/1.1 500 Internal Server Error");

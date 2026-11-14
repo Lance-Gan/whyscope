@@ -1,5 +1,185 @@
 # WhyScope interface direction
 
+## Current direction — evidence canvas and trace identity
+
+User-authorized structural redesign, 2026-11-14. This section supersedes the
+previous visual revisions below. Preserve the completed T05–T08 engine, data
+provenance, permissions, saved cases and diagnostic state. T09 is not authorized.
+
+### Audit, research and alternatives
+
+The preceding desktop had a persistent input form, three equally weighted text
+columns, repetitive rules and a graph beginning at y=463. At 390px the case began
+at y=409. The application worked, but its hierarchy communicated administration
+before investigation. The default one-record connection fixture also concealed
+the existing graph's value. Before images are retained as `canvas-before-*`.
+
+Research consulted on 2026-11-14:
+
+- [Linear's March 2026 design account](https://linear.app/now/behind-the-latest-design-refresh):
+  reduce competing navigation weight and repeated separators; keep controls in
+  predictable places. Applied as a quieter rail and continuous investigation
+  surface, not a copy of Linear's styling or product model.
+- [Nielsen Norman Group, Progressive Disclosure](https://www.nngroup.com/articles/progressive-disclosure/):
+  expose frequent primary actions first and let secondary detail unfold. This is
+  a foundational 2006 principle, not represented as new research.
+- W3C WCAG 2.2 [text contrast](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)
+  and [target size](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html):
+  normal text ≥4.5:1; minimum targets 24px subject to the standard's exceptions.
+  Our mobile controls aim for 44px and retain visible keyboard focus.
+
+| Concept | Strength | Tradeoff / decision |
+| --- | --- | --- |
+| Investigation notebook | A sequential reading path with evidence in a margin; especially clear for a single symptom | Graph and timeline remain downstream of prose. Retain the step-path idea for simple cases, rather than use it for every investigation. |
+| **Evidence canvas — selected** | A compact case header and triage lead directly to the graph, synchronized events and adjacent source inspector | Requires a meaningful narrow-screen reading order and alternative list; evidence-poor cases must switch to actual checks, never decorative graphs. |
+
+### Information hierarchy
+
+1. A compact navigation rail offers examples and **Add an error**; the input
+   starts closed on every width but keeps its draft when toggled.
+2. The actual case title is the primary h1. Capture summary and a short next-safe-
+   check prompt precede workflow selection. Unknown cause stays visible in the
+   header; full uncertainty and rationale are expandable.
+3. Fresh sessions open the existing HTTP fixture: three captured observations,
+   three evidence records, two supported computed associations. Existing tab and
+   device cases take precedence. Simulated provenance stays explicit.
+4. Supported graphs use the existing immutable evidence projection. The canvas
+   is central; a shared selection connects nodes, relations, event timeline,
+   record list and contextual inspector. Layout positions are presentation only.
+5. Cases without sourced relationships show a diagnostic decision path built
+   from existing engine steps. Current/answered/not-reached are actual replayed
+   states. Yes/No/Not sure and undo call the same core transitions as Guided.
+   No service topology, timestamps, cause or successful repair is inferred.
+6. Advanced opens Evidence by default. Guided focuses on the current check and
+   original capture. Both preserve case data and unsubmitted notes across mode
+   changes; an explicitly selected new case clears those temporary notes.
+7. Time filters, full relationship rationales, original captures and source
+   metadata remain available through labeled disclosures. Canonical save/delete
+   consent and conflict handling remain unchanged.
+
+### Visual system
+
+| Token | Value / role |
+| --- | --- |
+| Page / canvas / panel | `#F6F6F3` / `#FBFBF9` / `#FFFFFF` |
+| Ink / secondary text | `#232A32` / `#626B74` |
+| Accent / selected surface | `#3F6489` / `#EDF3F8` |
+| Decorative rule / control stroke | `#E6E8E7` / `#89949E` |
+| Error / warning | `#A34540` / `#80621E` |
+| Hypothesis / scoped confirmation | `#725B86` / `#2F6C5B` |
+
+Use local system sans-serif: a 32px case title, 16–24px section/current-check
+headings, 13–14px body and quieter 11–12px metadata. Monospace belongs to raw
+captures and timestamps. Use a 4px spacing base, 6px controls, restrained surface
+rounding and one faint workspace shadow; avoid a repeated card grid. Focus,
+selected state and outcomes use text/shape as well as color. Motion is brief and
+respects reduced motion. No external font fetches or new dependencies.
+
+### Original brand
+
+Three original geometric directions were drawn: Trace W, Parallel W and Trace
+junction. **Trace W** is selected: a continuous W path and separated square
+endpoint remain recognizable at 16px. Parallel W becomes crowded at small sizes;
+Trace junction resembles a generic network symbol. The custom SVG wordmark uses
+paths, requiring no external font. Mark, monochrome mark and light/dark favicon
+are in `apps/web/public/brand`. This is brand artwork, not an evidence diagram.
+See [brand exploration](visual-review/brand-exploration.md) and the actual
+[rendering contact sheet](visual-review/canvas-brand-review.png).
+
+### Validation gate
+
+Review real Chrome DevTools desktop/narrow rendering and interactions, then true
+390px Playwright rendering because the MCP browser enforces a 500px minimum.
+Compare controlled before/after images, verify keyboard navigation and contrast,
+retain existing tests and add meaningful default-fixture/decision-path/state/brand
+checks. Record final measured results in STATUS and visual-review. No elapsed
+novice success claim is made without a user study. No new Skill/MCP is needed.
+
+Final validation: 217 core/API tests and 47 browser tests pass, including all
+previous 39 browser scenarios. Actual 1440×900 graph/inspector y=346.98; timed
+buttons end at y=888.72. True 390px case y=207.5, canvas y=647.5; compact nodes
+retain ≥12px rendered title size. Seven widths from 320–1920px have no page
+horizontal overflow. Desktop/narrow DevTools interactions, true-mobile filters,
+SVG variants, keyboard/state/permissions and before/after images are recorded in
+[visual review](visual-review/README.md). The preview remains local, not deployed.
+
+## Historical first revision — warm investigation workspace
+
+User-authorized UI/UX revision, 2026-11-14. This section supersedes the original
+T06 visual system below; the earlier evaluation remains as an audit record.
+Scope is presentation and information architecture of the completed T05–T08
+frontend. Preserve the diagnostic engine, source/permission model, persistence,
+state continuity and truthful uncertainty. No T09 or new dependency/Skill/MCP.
+
+### Audit and alternatives
+
+The actual built desktop (1440 × 900) spent 163px on the intake headline; the case
+header occupied another 156px and workflow entry started at y=885. At the DevTools
+browser's actual minimum width of 500px, the case started at y=981. Thus the first
+screen showed intake and explanation before the investigation. Large rounded
+panels, indigo fills and cold blue-gray surfaces reinforced a generic SaaS shape.
+In Advanced, stacked headers and always-expanded filters separated graph, timeline
+and inspector; long relationship cards preceded the event sequence.
+
+| Direction | Benefit | Tradeoff |
+| --- | --- | --- |
+| **Compact investigation desk — selected** | Thin navigation, narrow input dock, central records/graph above timeline, adjacent inspector; real interaction in the first viewport | Requires deliberate mobile order, folding secondary controls and preserving a list/keyboard path |
+| Investigation document | Linear reading, simple mobile reflow, evidence sections beneath a short intake bar | The graph and its linked inspector can still become a lower-page destination |
+
+The first screen starts with an actual case. A compact three-part triage keeps
+observed signal, unknowns and next safe check before optional workflow selection.
+The complex HTTP example exposes its existing graph directly after triage, in one
+example selection; no separate mode or tab is required to see the relationship.
+The default simple connection case stays a lightweight source/check flow with no
+invented graph. Guided/Advanced continue to share the same case and engine.
+
+### Visual and interaction system
+
+- Warm near-white page `#F7F6F3`, canvas `#FBFAF8`, panel `#FFFEFC`; thin decorative
+  dividers `#E7E4DE`, ink `#292824`, restrained slate accent `#526780`. Warmth comes
+  from small neutral differences, not yellow/beige fills. Interactive boundaries
+  and focus use darker strokes than decorative dividers.
+- Local system sans-serif, 14px body, compact 12–13px metadata, approximately 22px
+  case title. Monospace is reserved for the original capture and timestamps. No
+  external fonts, gradients, hero illustration or decorative animation.
+- 4px spacing base, 12–20px region spacing, 4–6px control radii, almost no shadow.
+  Desktop controls are compact; touch targets remain at least 44px. Selected
+  records share a quiet slate tint and a visible edge across graph/list/timeline.
+- Error, warning, hypothesis and scoped confirmation retain distinct semantic
+  colors **and words**. Normal-size text must meet 4.5:1; focus and selected state
+  must remain perceivable independently of subtle surface colors.
+- Mobile input folds behind **Add an error**, preserving an unsubmitted draft.
+  Input submission returns focus to the actual case. Example choices stay visible.
+  Time filtering is an explicit disclosure with an active-filter indicator.
+- The inspector starts on the first actual record, with raw evidence before
+  secondary technical metadata. Record identifiers and collection details remain
+  accessible in disclosures. The timeline precedes long relationship explanations;
+  the source shortcut and record list preserve keyboard/narrow-screen access.
+- Selection, input disclosure and filters never fabricate an event or change the
+  canonical case. All captured timestamps, provenance, unknown-time separation,
+  source permissions and scoped outcomes retain their original semantics.
+
+### Revision verification
+
+Use actual DevTools desktop/narrow screenshots and isolated Playwright at true
+390px (the DevTools minimum is 500px). Preserve existing 35 browser regression
+checks and add focused first-viewport, keyboard/disclosure, source continuity and
+contrast checks. Review the built interface, refine spacing and hierarchy, then
+record observed results/screenshots in STATUS and visual-review. A short path to
+interaction is engineering evidence, not a claim of a timed novice user study.
+
+Final observed gate: 217 core/API tests, all original 35 browser checks plus four
+revision checks (39 total), typecheck, lint and build passed. Screenshot review
+removed another 102px of repeated desktop header/selection chrome; both captured
+HTTP event buttons now end at y=895 in the 1440 × 900 first viewport, next to the
+graph and inspector. At true 390px, the case starts at y=409 and the page width
+remains 390px; input expands with the keyboard and preserves its draft. Rendered
+normal-size action, uncertainty, error, badge and confirmation text meets 4.5:1.
+Controlled before/after images and the exact review scope are in
+[visual-review](visual-review/README.md). No new Skill was used for this revision.
+
+## Historical T06 / T08 design record
+
 Prepared before T06 implementation, 2026-11-14. Audience: developers and people
 learning to investigate a Web error. The first action is reading a captured
 symptom, opening its source, and choosing a safe check; no registration.

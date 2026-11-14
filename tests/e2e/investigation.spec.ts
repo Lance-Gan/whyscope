@@ -22,6 +22,9 @@ async function sameCaseExceptMode(page: Page, expected: DiagnosticCase, mode: "g
 
 async function beginHttpCase(page: Page) {
   await page.goto("/");
+  if (!await page.getByRole("textbox", { name: "Your error or log" }).isVisible()) {
+    await page.getByRole("button", { name: "Add an error", exact: true }).click();
+  }
   await page.getByRole("textbox", { name: "Your error or log" }).fill(selectedInput);
   await page.getByRole("button", { name: "Investigate this error", exact: true }).click();
   await expect(page.getByRole("heading", { name: "API HTTP 500", exact: true })).toBeVisible();
@@ -56,7 +59,7 @@ test("triage precedes optional modes and one check, its explanation and note sur
     if (new URL(request.url()).pathname.startsWith("/api/cases") && request.method() !== "GET") caseWrites.push(request.url());
   });
   await beginHttpCase(page);
-  await expect(page.getByRole("heading", { name: "What the capture shows", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Capture summary", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Continue in Guided", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Open Advanced", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Guided Diagnosis", exact: true })).toHaveCount(0);
@@ -189,6 +192,7 @@ test("Advanced opens directly and unknown input receives no invented diagnostic 
   await sameCaseExceptMode(page, directlyOpened, "advanced");
   const unknown = "A blue square appeared and I cannot tell what happened.";
   await page.getByRole("button", { name: "Back to initial triage", exact: true }).click();
+  await page.getByRole("button", { name: "Add an error", exact: true }).click();
   await page.getByRole("textbox", { name: "Your error or log" }).fill(unknown);
   await page.getByRole("button", { name: "Investigate this error", exact: true }).click();
   await expect(page.getByRole("heading", { name: "More context needed", exact: true })).toBeVisible();

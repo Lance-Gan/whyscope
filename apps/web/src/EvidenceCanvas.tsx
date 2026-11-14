@@ -6,7 +6,8 @@ import "@xyflow/react/dist/style.css";
 type View = ReturnType<typeof buildEvidenceView>;
 interface Props { view: View; selectedKey: string | null; onSelect: (key: string) => void }
 const labels = { "explicit-trace": "Explicit trace link", computed: "Computed association", "occurred-near-in-time": "Time correlation", suggested: "Suggested relationship" } as const;
-const edgeColors = { "explicit-trace": "#32726c", computed: "#596bb5", "occurred-near-in-time": "#64748b", suggested: "#936521" } as const;
+const canvasLabels = { "explicit-trace": "Trace link", computed: "Computed", "occurred-near-in-time": "Time correlation", suggested: "Suggested" } as const;
+const edgeColors = { "explicit-trace": "var(--verified)", computed: "var(--action)", "occurred-near-in-time": "var(--muted)", suggested: "var(--hypothesis)" } as const;
 
 function SelectionViewport({ selectedKey, edges, container }: { selectedKey: string | null; edges: View["edges"]; container: RefObject<HTMLDivElement | null> }) {
   const flow = useReactFlow();
@@ -32,6 +33,13 @@ function SelectionViewport({ selectedKey, edges, container }: { selectedKey: str
 
 function Canvas({ view, selectedKey, onSelect }: Props) {
   const container = useRef<HTMLDivElement>(null);
+  const [compact, setCompact] = useState(() => matchMedia("(max-width: 760px)").matches);
+  useEffect(() => {
+    const query = matchMedia("(max-width: 760px)");
+    const update = () => setCompact(query.matches);
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
   // A canvas position is display-only state. Dragging never parses or updates a case.
   const graphNodes = useMemo(() => {
     const endpoints = new Set(view.edges.flatMap(edge => [edge.from, edge.to]));
@@ -39,29 +47,31 @@ function Canvas({ view, selectedKey, onSelect }: Props) {
   }, [view]);
   const definitions = useMemo<Node[]>(() => graphNodes.map((node, index) => ({
     id: node.key,
-    position: { x: (index % (graphNodes.length <= 6 ? 2 : 4)) * 270, y: Math.floor(index / (graphNodes.length <= 6 ? 2 : 4)) * 190 },
+    position: graphNodes.length === 3
+      ? [{ x: 0, y: 0 }, { x: compact ? 172 : 300, y: 0 }, { x: compact ? 86 : 150, y: compact ? 200 : 215 }][index]!
+      : { x: (index % (graphNodes.length <= 6 ? 2 : 4)) * (compact ? 172 : 300), y: Math.floor(index / (graphNodes.length <= 6 ? 2 : 4)) * 215 },
     selected: node.key === selectedKey,
-    data: { label: <><span className="graph-node-kind">{node.category}</span><strong className="graph-node-label">{node.label}</strong><span className="graph-node-state">{node.epistemicState}</span></> },
+    data: { compact, label: <><span className="graph-node-kind"><span className="graph-record-index">{String(index + 1).padStart(2, "0")}</span>{node.label.startsWith("Controlled demo event: ") ? "Captured event" : node.category}</span><strong className="graph-node-label">{node.label.replace(/^Controlled demo event: /, "")}</strong><span className="graph-node-state">{node.epistemicState}<span aria-hidden="true">↗</span></span></> },
     ariaLabel: `${node.label}. ${node.epistemicState}. Select to inspect evidence.`,
-    style: { width: 220, minHeight: 90, borderColor: node.key === selectedKey ? "#374bc2" : "#aab9cc", background: node.key === selectedKey ? "#eef1ff" : "#fff" },
+    style: { width: compact ? 150 : 232, minHeight: 108, borderColor: node.key === selectedKey ? "var(--action)" : "var(--stroke)", background: node.key === selectedKey ? "var(--selection)" : "var(--paper)" },
     draggable: true, connectable: false, deletable: false,
-  })), [graphNodes, selectedKey]);
+  })), [graphNodes, selectedKey, compact]);
   const [nodes, setNodes] = useState<Node[]>(definitions);
   useEffect(() => {
     setNodes(previous => {
       const existing = new Map(previous.map(node => [node.id, node]));
       return definitions.map(node => {
         const retained = existing.get(node.id);
-        return retained ? { ...retained, ...node, position: retained.position, measured: retained.measured } : node;
+        return retained && retained.data.compact === node.data.compact ? { ...retained, ...node, position: retained.position, measured: retained.measured } : node;
       });
     });
   }, [definitions]);
   const edges = useMemo<Edge[]>(() => view.edges.map(edge => ({
-    id: edge.key, source: edge.from, target: edge.to, label: labels[edge.kind],
+    id: edge.key, source: edge.from, target: edge.to, label: canvasLabels[edge.kind],
     selected: edge.key === selectedKey, className: `relation-${edge.kind}`,
     ariaLabel: `${labels[edge.kind]}. ${edge.epistemicState}. Select to inspect source evidence.`,
     style: { stroke: edgeColors[edge.kind], strokeWidth: edge.key === selectedKey ? 3 : 1.7, strokeDasharray: edge.kind === "suggested" ? "8 5" : edge.kind === "occurred-near-in-time" ? "2 5" : undefined },
-    labelStyle: { fill: "#31445f", fontSize: 12 }, labelBgStyle: { fill: "#f8fafc", fillOpacity: 0.95 },
+    labelStyle: { fill: "var(--ink)", fontSize: 12 }, labelBgStyle: { fill: "var(--canvas)", fillOpacity: 0.95 },
     focusable: true, deletable: false, reconnectable: false,
   })), [view.edges, selectedKey]);
   const changeNodes = useCallback((changes: NodeChange[]) => {
@@ -76,7 +86,7 @@ function Canvas({ view, selectedKey, onSelect }: Props) {
       onNodeClick={(_event, node) => onSelect(node.id)} onEdgeClick={(_event, edge) => onSelect(edge.id)}
       nodesConnectable={false} edgesReconnectable={false} deleteKeyCode={null} multiSelectionKeyCode={null}
       nodesFocusable edgesFocusable elementsSelectable nodesDraggable fitView minZoom={0.1} maxZoom={2}
-      fitViewOptions={{ padding: 0.1, maxZoom: 1 }} zoomOnDoubleClick={false} onlyRenderVisibleElements={false}
+      fitViewOptions={{ padding: compact ? 0.04 : 0.1, maxZoom: 1 }} zoomOnDoubleClick={false} onlyRenderVisibleElements={false}
       ariaLabelConfig={{
         "controls.zoomIn.ariaLabel": "Zoom in", "controls.zoomOut.ariaLabel": "Zoom out", "controls.fitView.ariaLabel": "Fit view",
         "node.a11yDescription.default": "Press Enter or Space to inspect this evidence. Arrow keys move its display position only. Evidence cannot be deleted here.",
@@ -84,7 +94,7 @@ function Canvas({ view, selectedKey, onSelect }: Props) {
         "edge.a11yDescription.default": "Press Enter or Space to inspect the relationship and its supporting evidence. Relationships cannot be edited or deleted here.",
       }}>
       <SelectionViewport selectedKey={selectedKey} edges={view.edges} container={container} />
-      <Background color="#d9e1eb" gap={22} /><Controls position="bottom-right" showInteractive={false} />
+      <Background color="var(--line)" gap={24} /><Controls position="bottom-right" showInteractive={false} />
     </ReactFlow>
   </div>;
 }

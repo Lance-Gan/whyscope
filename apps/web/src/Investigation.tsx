@@ -16,6 +16,7 @@ export interface InvestigationProps {
   onChange: (next: DiagnosticCase) => void;
   disabled: boolean;
   evidence: ReactNode;
+  variant?: "workspace" | "path";
 }
 
 const panels = ["Evidence", "Checks", "Hypotheses", "History"] as const;
@@ -30,10 +31,10 @@ function readPlan(value: DiagnosticCase): { plan: DiagnosticState | null; error:
 }
 
 /** Presentation and manual recording only: every canonical transition belongs to the core engine. */
-export function Investigation({ value, onChange, disabled, evidence }: InvestigationProps) {
+export function Investigation({ value, onChange, disabled, evidence, variant = "workspace" }: InvestigationProps) {
   const id = useId();
   const tabButtons = useRef<(HTMLButtonElement | null)[]>([]);
-  const [panel, setPanel] = useState<Panel>("Checks");
+  const [panel, setPanel] = useState<Panel>("Evidence");
   // The parent remounts this component for a new investigation, but keeps it
   // mounted when the same working case becomes its explicitly saved copy.
   const [note, setNote] = useState("");
@@ -126,6 +127,33 @@ export function Investigation({ value, onChange, disabled, evidence }: Investiga
     </section>;
   }
 
+  function decisionPath() {
+    if (!plan) return null;
+    // Stored arrays need not be dependency-ordered. This is a display projection;
+    // never reorder the canonical case or infer a new branch.
+    const remaining = value.steps.filter(step => step.code.startsWith("diagnostic."));
+    const steps: DiagnosticCase["steps"] = [];
+    while (remaining.length > 0) {
+      const index = remaining.findIndex(step => step.preconditions.every(condition => !remaining.some(candidate => candidate.id === condition.stepId)));
+      if (index < 0) return null;
+      steps.push(remaining.splice(index, 1)[0]!);
+    }
+    if (steps.length === 0) return null;
+    return <section className="decision-path" aria-label="Diagnostic decision path">
+      <div className="path-heading"><h3>Diagnostic path</h3><span>{plan.activeResults.length} of {steps.length} checks answered</span></div>
+      <ol className="decision-steps">{steps.map((step, index) => {
+        const result = plan.activeResults.find(answer => answer.stepId === step.id);
+        const current = step.id === plan.nextStep?.id;
+        const label = step.code.endsWith(".confirm-signal") ? "Match the symptom" : step.code.endsWith(".confirm-context") ? "Confirm the context" : step.question;
+        return <li key={step.id} data-step-id={step.id} aria-label={step.question} className={result ? "complete" : current ? "current" : "pending"} aria-current={current ? "step" : undefined}>
+          <span className="path-step-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+          <div><strong title={step.question}>{label}</strong><span>{result ? `Answered: ${answerLabels[result.answer]}` : current ? "Inspect the capture below" : "Not reached"}</span></div>
+        </li>;
+      })}</ol>
+      <p className="field-hint">A path through capture checks. These steps do not represent services or a proven cause.</p>
+    </section>;
+  }
+
   function checks() {
     const step = plan?.nextStep;
     return <div className="investigation-checks">
@@ -136,7 +164,7 @@ export function Investigation({ value, onChange, disabled, evidence }: Investiga
       </section>}
       {step && <section className="guided-check" aria-label="Current diagnostic check">
         <header className="check-header"><span className="check-number">Check {plan.activeResults.length + 1} of {value.steps.filter(item => item.code.startsWith("diagnostic.")).length}</span><span className="badge">Read-only inspection</span></header>
-        <h3>{step.question}</h3>
+        <h3 id={variant === "path" ? "fixture-check" : undefined}>{step.question}</h3>
         <div className="check-rationale">{explanation(step.id,
           <p>{step.preconditions.length === 0 ? "First, compare the reported error with the capture already here. A matching symptom tells us what happened, but not what caused it." : "Now check that the same capture belongs to the operation and environment you meant to investigate. Similar errors can come from different situations."}</p>,
           <><p>{step.rationale}</p><dl className="technical-facts"><dt>Check</dt><dd><code>{step.code}</code></dd><dt>Based on</dt><dd>{step.basisRefs.map(reference => `${reference.kind}: ${reference.id}`).join(", ")}</dd><dt>Preconditions</dt><dd>{step.preconditions.length ? step.preconditions.map(condition => `${condition.stepId} = ${condition.answer}`).join(", ") : "No prior answer required"}</dd></dl></>,
@@ -197,18 +225,18 @@ export function Investigation({ value, onChange, disabled, evidence }: Investiga
     </section>;
   }
 
-  return <section className={`investigation ${value.displayMode}`} aria-label="Investigation workspace">
-    <header className="investigation-toolbar"><div><h3>Choose how to investigate</h3><p className="field-hint">One case, the same evidence and progress in either view.</p></div>
+  return <section className={`investigation ${value.displayMode} ${variant === "path" ? "path-investigation" : ""}`} aria-label="Investigation workspace">
+    {variant !== "path" && <header className="investigation-toolbar"><div><h3>{value.displayMode === "guided" ? "Guided Diagnosis" : "Advanced Investigation"}</h3><p className="field-hint">One case. Evidence and progress stay with you.</p></div>
       <div className="investigation-mode-switch" role="group" aria-label="Investigation mode">
         <button type="button" aria-pressed={value.displayMode === "guided"} disabled={disabled} onClick={() => changeMode("guided")}>Guided Diagnosis</button>
         <button type="button" aria-pressed={value.displayMode === "advanced"} disabled={disabled} onClick={() => changeMode("advanced")}>Advanced Investigation</button>
       </div>
-    </header>
+    </header>}
     <div className="investigation-summary"><span>{plan?.activeResults.length ?? 0} active {plan?.activeResults.length === 1 ? "answer" : "answers"}</span><span>Root cause: unknown</span><span>{value.epistemicState === "simulated" ? "Simulated evidence" : "User-supplied evidence"}</span></div>
     {failure?.caseId === value.id && <p role="alert" className="error-message">{failure.message}</p>}
     {sourceUnavailable && <p role="status" className="source-unavailable">A capture source is revoked or no eligible manual-report source is available. Retained evidence and history remain readable; new answers are disabled.</p>}
-    {value.displayMode === "advanced" && <div className="investigation-tabs" role="tablist" aria-label="Investigation panels">{panels.map((name, index) => <button type="button" role="tab" key={name} id={`${id}-tab-${name}`} aria-controls={`${id}-panel-${name}`} aria-selected={panel === name} tabIndex={panel === name ? 0 : -1} ref={button => { tabButtons.current[index] = button; }} onClick={() => selectPanel(name)} onKeyDown={event => navigateTabs(event, index)}>{name}</button>)}</div>}
-    {value.displayMode === "guided" ? <div className="investigation-body">{checks()}{evidence}</div>
+    {variant !== "path" && value.displayMode === "advanced" && <div className="investigation-tabs" role="tablist" aria-label="Investigation panels">{panels.map((name, index) => <button type="button" role="tab" key={name} id={`${id}-tab-${name}`} aria-controls={`${id}-panel-${name}`} aria-selected={panel === name} tabIndex={panel === name ? 0 : -1} ref={button => { tabButtons.current[index] = button; }} onClick={() => selectPanel(name)} onKeyDown={event => navigateTabs(event, index)}>{name}</button>)}</div>}
+    {variant === "path" || value.displayMode === "guided" ? <><div className="investigation-body"><div>{decisionPath()}{checks()}</div>{evidence}</div></>
       : <div className="investigation-panel" role="tabpanel" id={`${id}-panel-${panel}`} aria-labelledby={`${id}-tab-${panel}`} tabIndex={0}>{panel === "Checks" ? checks() : panel === "Evidence" ? evidence : panel === "Hypotheses" ? hypotheses() : history()}</div>}
     <details className="permissions-panel"><summary>Sources &amp; permissions</summary><p className="field-hint">These permissions are read-only here. Switching views does not grant access or change retention.</p>
       {value.dataSources.length === 0 && <p>No data source is attached.</p>}
