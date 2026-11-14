@@ -2,7 +2,7 @@
 
 Each Txx is **one bounded Codex deliverable**, not a request to implement everything in this phase. Read only the selected task plus referenced docs.
 
-Exception authorized 2026-11-14: execute T01–T04 sequentially as the bounded Phase A batch described in `PHASE_A.md`, with a verified and pushed checkpoint after each card. That batch is complete. A separate authorization now covers T05–T08 sequentially on `feat/interactive-diagnostics`; see `FRONTEND_BATCH.md`. It does not authorize T09.
+Exception authorized 2026-11-14: execute T01–T04 sequentially as the bounded Phase A batch described in `PHASE_A.md`, with a verified and pushed checkpoint after each card. That batch is complete and integrated. The separately authorized T05–T08 batch on `feat/interactive-diagnostics` is verified and submitted as [PR #3](https://github.com/Lance-Gan/whyscope/pull/3), awaiting review; see `FRONTEND_BATCH.md`. It does not authorize T09.
 
 | Phase | Tasks | Stage gate |
 |---|---|---|

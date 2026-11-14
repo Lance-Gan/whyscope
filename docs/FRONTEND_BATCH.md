@@ -19,7 +19,12 @@ One final PR to main after T08; no automatic merge, deployment or T09.
 | T05 | Repeated headless Chrome reset / real faulty-app TypeError / actual HTTP500; same intake path; all fixture evidence Simulated; raw evidence accessible; no invented server traces | PASS — 0f7a480; remote SHA verified; CI success, 180 tests + 4 E2E |
 | T06 | UI_DESIGN_BRIEF alternatives/chosen system + at-most-one evaluated design skill; English no-login immediate triage; real classifier/unknown handling; desktop/mobile/keyboard E2E and DevTools visual review | PASS — 39651a8; remote SHA verified; CI success, 201 tests + 17 E2E |
 | T07 | Guided one-check+rationale and flexible/direct Advanced; same case/evidence/permissions; repeated switches and reload preserve input, results and scoped verification; simple/technical explanations | PASS — 5c64c07; remote SHA verified; CI success, 201 tests + 26 E2E |
-| T08 | Evidence-supported 2D graph/timeline, typed source links, reader synchronization, time filtering, pan/zoom, list/keyboard alternative, distinct proposed edges, no invented nodes/telemetry; 100+ node responsiveness | Local PASS — 217 tests + 35 E2E; push/CI/PR pending |
+| T08 | Evidence-supported 2D graph/timeline, typed source links, reader synchronization, time filtering, pan/zoom, list/keyboard alternative, distinct proposed edges, no invented nodes/telemetry; 100+ node responsiveness | PASS — acc8cee; remote SHA verified; CI 43576388974 success, 217 tests + 35 E2E |
+
+Final review: [PR #3](https://github.com/Lance-Gan/whyscope/pull/3), targeting main.
+The complete T01–T08 regression gate passed. Design decisions, controlled desktop
+and 390px screenshots, 128-node measurements and limitations are recorded in the
+PR and linked task documents. No automatic merge, deployment or T09 was started.
 
 ## Design and tool boundaries
 

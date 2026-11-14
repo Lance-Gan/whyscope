@@ -2,11 +2,12 @@
 
 Updated: 2026-11-14 (Asia/Shanghai)
 Batch: T05 → T06 → T07 → T08 only; T09 not authorized
-Current task: T08 — local acceptance PASS; checkpoint push and final PR pending
+Current task: T08 — COMPLETE; authorized T05–T08 batch ready for review
 Branch: feat/interactive-diagnostics
 Accepted main: 69616f554eb84d9754eff60976e74161cceda23c (merged PR #2)
-Last verified push: T07 5c64c07ff31af24f32d849cbb7796ffb057c40d6; CI 43574272327 success
+Verified implementation push: T08 acc8cee49cf7641f9e5d95b9f38ac2e8af00ec9b; CI 43576388974 success
 Approved remote: https://github.com/Lance-Gan/whyscope.git — PRIVATE
+Review PR: https://github.com/Lance-Gan/whyscope/pull/3 — OPEN, targets main; not merged
 
 ## Actual results
 
@@ -19,9 +20,10 @@ Approved remote: https://github.com/Lance-Gan/whyscope.git — PRIVATE
 - Existing DevTools MCP reviewed built desktop/actual 500px minimum; isolated Playwright verified true 390px, keyboard alternatives, no overflow/page errors and module-failure fallback. Reviewed screenshots are in docs/visual-review. Small-node labels and control placement were corrected; read-only source/time/security review found no blocking issue.
 - After the final legend refinement, `npm run typecheck`, `npm run lint`, `npm run build` and `npx playwright test tests/e2e/evidence-graph.spec.ts` PASS (9/9, 14.1s). Build emits a non-blocking React Flow `use client` bundler notice. The deliberately aborted module test logs its expected error; browser server exit 143 is controlled SIGTERM cleanup, not a test failure.
 - GitHub account reverified as Lance-Gan (User), HTTPS keyring, approved origin and PRIVATE repository. No new MCP/Skill installation, permission expansion or production access.
+- T08 remote SHA independently matches the implementation commit; complete GitHub CI PASS. The final PR includes design decisions, controlled screenshots, tests and limitations. All 67 changed batch files were scanned for credential patterns with no findings; staged paths and diffs were reviewed. Preview stopped cleanly and released its private store lock.
 
 ## Limits / next action
 
 - Local trusted-device prototype; best-effort redaction; one plan/case; no saved-case listing or account recovery. Retain durable links and delete before losing anonymous session access. Notes not yet recorded are editing drafts, not persisted audit evidence.
 - Graph selection/filter/layout are temporary presentation state; canonical case data remains durable under explicit save. Only Anthropic frontend-design text guidance used; no installed Skill bundles/hooks. T09/import/export/AI/deployment remain outside this batch.
-- Next: push the verified T08 checkpoint and create the single batch review PR; do not merge.
+- No unresolved implementation blocker. Next: review PR #3; do not automatically merge or begin T09.
