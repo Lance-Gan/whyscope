@@ -27,6 +27,12 @@ Build an English-first, evidence-driven Web failure investigation tool. Keep the
 - Exclude credentials, `.env` files, personal browser profiles and real diagnostic captures. Verify the remote commit after pushing; record failures truthfully and stop at the current task boundary.
 
 ## Bounded Phase A authorization (2026-11-14)
-- The user explicitly authorizes T01 → T02 → T03 → T04 as one sequential batch on `codex/phase-A-diagnostic-core`; this is the sole exception to per-card stopping and per-task PR defaults. See `docs/PHASE_A.md`.
+- The user explicitly authorizes T01 → T02 → T03 → T04 as one sequential batch on `codex/phase-A-diagnostic-core`; this was the bounded Phase A exception to per-card stopping and per-task PR defaults. See `docs/PHASE_A.md`.
 - Each task must independently pass acceptance, tests, provenance/security review, status update, commit and verified push before the next dependent task starts. Failed/blocked tasks stop progression.
 - Create one Phase A PR after T04 and the full regression/CI gate. Never auto-merge. All product/security constraints remain unchanged; this exception ends at T04 and does not authorize T05.
+
+## Bounded frontend authorization (2026-11-14)
+- The user authorizes T05 → T06 → T07 → T08 sequentially on `feat/interactive-diagnostics`, based on the accepted Phase A main. See `docs/FRONTEND_BATCH.md`.
+- Preserve each card's acceptance gate: tests, relevant real browser/visual review, status, commit and verified push before the next task. Fix local regressions without routine reconfirmation.
+- Before T06, record deliberate visual alternatives and the chosen system in `docs/UI_DESIGN_BRIEF.md`; evaluate Taste Skill and Anthropic frontend-design, use at most one only for a demonstrated benefit. No large skill collections, extra MCPs or design hooks.
+- Use professional feature-oriented public branch/commit/PR wording while preserving truthful authorship and audit records. Create one PR after T08's full compatibility/browser gate; never auto-merge or start T09.

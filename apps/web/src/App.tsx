@@ -1,0 +1,201 @@
+import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import {
+  classify, demoCatalog, getCasePlanObservationId, getDiagnosticState, setCaseMode,
+  type DiagnosticCase,
+} from "@whyscope/diagnostic-core";
+import { createCaseSession, type SessionState } from "./case-session.ts";
+import { Investigation } from "./Investigation.tsx";
+
+const EvidenceWorkspace = lazy(() => import("./EvidenceWorkspace.tsx"));
+
+class EvidenceBoundary extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() { return this.state.failed ? this.props.fallback : this.props.children; }
+}
+
+export function caseTitle(value: DiagnosticCase): string {
+  const observation = value.observations[0];
+  if (observation?.kind === "browser-connection") return observation.code === "ERR_CONNECTION_RESET" ? "Connection reset" : observation.code ?? "Connection failure";
+  if (observation?.kind === "javascript") return "JavaScript TypeError";
+  if (observation?.kind === "http") return `API HTTP ${observation.httpStatus}`;
+  return "More context needed";
+}
+
+export function EvidenceReader({ value }: { value: DiagnosticCase }) {
+  return <section id="fixture-evidence" className="evidence-section" aria-label="Case evidence">
+    <div className="section-heading"><h3>Captured evidence</h3><span>{value.evidence.length} {value.evidence.length === 1 ? "record" : "records"}</span></div>
+    {value.evidence.map((evidence, index) => <details key={`${value.id}-${evidence.id}`} className="evidence-record">
+      <summary><span>{index === 0 ? "Open raw capture" : `Open emitted log ${index}`}</span><span className="record-kind">{evidence.kind}</span></summary>
+      <div className="source-meta">
+        <p><strong>Source</strong> {evidence.sourceIds.map(id => value.dataSources.find(source => source.id === id)?.label ?? id).join(", ")}</p>
+        <p><strong>Provenance</strong> {evidence.epistemicState} <strong>Event time</strong> {evidence.occurredAt ?? "Unknown"}</p>
+        <p><strong>Collected</strong> {evidence.collectedAt}</p>
+      </div>
+      <pre tabIndex={0} aria-label={`Raw evidence ${index + 1}`}>{evidence.content}</pre>
+    </details>)}
+  </section>;
+}
+
+export function Triage({ value }: { value: DiagnosticCase }) {
+  const recognition = useMemo(() => {
+    const observation = value.observations[0];
+    const evidence = value.evidence.find(item => observation?.evidenceIds.includes(item.id));
+    const source = value.dataSources.find(item => evidence?.sourceIds.includes(item.id) && observation?.sourceIds.includes(item.id));
+    if (!observation || !evidence || !source || source.revokedAt !== null || source.origin === "model" || source.kind === "model") return {
+      explanation: observation?.details ?? "No diagnostic capture is attached to this case yet.",
+      unknowns: [source?.revokedAt ? "The source is revoked. Retained records do not establish the system’s current state." : "The failure category and cause are not established by an available text capture."],
+      safeActions: [{ text: "Inspect retained evidence or add a current error capture.", rationale: "No new access or check is inferred from missing or revoked evidence." }],
+    };
+    return classify(evidence.content, {
+      source, caseId: value.id, ownerId: value.ownerId, observationId: observation.id,
+      evidenceId: evidence.id, recordedAt: value.createdAt,
+    });
+  }, [value]);
+  const planId = getCasePlanObservationId(value);
+  const nextStep = planId ? getDiagnosticState(value, planId).nextStep : null;
+  return <div className="triage-sequence">
+    <section className="triage-row fact"><span className="sequence-mark" aria-hidden="true">1</span><div><h3>What the capture shows</h3><p id="fixture-summary">{recognition.explanation}</p><span className="provenance-note">{value.epistemicState === "simulated" ? "From a simulated capture" : "Derived from your supplied text"}</span></div></section>
+    <section className="triage-row unknown"><span className="sequence-mark" aria-hidden="true">2</span><div><h3>What remains unknown</h3><ul>{recognition.unknowns.map(unknown => <li key={unknown}>{unknown}</li>)}</ul></div></section>
+    <section className="triage-row next"><span className="sequence-mark" aria-hidden="true">3</span><div><h3>Your next safe check</h3><p id="fixture-check">{nextStep?.question ?? recognition.safeActions[0]?.text ?? "Read the original error and add its exact message and context."}</p><p className="muted" id="fixture-rationale">{nextStep?.rationale ?? recognition.safeActions[0]?.rationale}</p></div></section>
+  </div>;
+}
+
+export function App() {
+  const controller = useRef<ReturnType<typeof createCaseSession> | null>(null);
+  if (!controller.current) controller.current = createCaseSession();
+  const session = controller.current;
+  const initialLocation = useRef(new URLSearchParams(location.hash.slice(1)));
+  const initialView = initialLocation.current.get("view");
+  const requestedView = initialView === "guided" || initialView === "advanced" ? initialView : null;
+  const [investigating, setInvestigating] = useState(Boolean(requestedView));
+  const latestView = useRef(investigating);
+  function showInvestigation(next: boolean) { latestView.current = next; setInvestigating(next); }
+  const [helpOpen, setHelpOpen] = useState(false);
+  const viewTouched = useRef(false);
+  const [state, setState] = useState<SessionState>(() => {
+    if (!session.getState().case) session.createDemo("connection");
+    const current = session.getState();
+    if (requestedView && !initialLocation.current.has("case") && current.case && current.case.displayMode !== requestedView && !current.pendingSaveId) return session.update(setCaseMode(current.case, requestedView));
+    return current;
+  });
+  const [draft, setDraft] = useState(() => state.case?.epistemicState !== "simulated" ? state.case?.evidence[0]?.content ?? "" : "");
+  const draftEdited = useRef(false);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [consent, setConsent] = useState(false);
+  const [reloadConsent, setReloadConsent] = useState(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    // Internal actions use replaceState; a newly opened case/view fragment is a
+    // navigation and must restore through the same validated initialization path.
+    const navigate = () => location.reload();
+    window.addEventListener("hashchange", navigate);
+    return () => window.removeEventListener("hashchange", navigate);
+  }, []);
+  useEffect(() => {
+    const id = initialLocation.current.get("case");
+    void session.initialize(id ? { caseId: id } : {}).then(next => {
+      if (!viewTouched.current && requestedView && next.case && next.case.displayMode !== requestedView && !next.pendingSaveId && !next.busy) next = session.update(setCaseMode(next.case, requestedView));
+      setState(next);
+      if (!draftEdited.current) setDraft(next.case?.epistemicState !== "simulated" ? next.case?.evidence[0]?.content ?? "" : "");
+    });
+  }, [session, requestedView]);
+  function writeLocation(next: SessionState, showInvestigation: boolean) {
+    const params = new URLSearchParams();
+    if (next.persistence === "device" && next.case) params.set("case", next.case.id);
+    if (showInvestigation && next.case) params.set("view", next.case.displayMode);
+    history.replaceState(null, "", location.pathname + (params.size ? `#${params}` : ""));
+  }
+  function openMode(mode: "guided" | "advanced") {
+    const current = session.getState().case;
+    if (!current) return;
+    viewTouched.current = true;
+    const next = current.displayMode === mode ? session.getState() : session.update(setCaseMode(current, mode));
+    setState(next); showInvestigation(true); setError(""); writeLocation(next, true);
+  }
+  function updateInvestigation(value: DiagnosticCase) {
+    viewTouched.current = true;
+    const next = session.update(value);
+    setState(next); setError(""); writeLocation(next, true);
+  }
+  function replace(next: SessionState) {
+    showInvestigation(false); viewTouched.current = true;
+    setState(next); setError(""); setConsent(false);
+    history.replaceState(null, "", location.pathname);
+  }
+  function triage(event: FormEvent) {
+    event.preventDefault();
+    if (!draft.trim()) { setError("Add an error message, or choose one of the examples below."); return; }
+    try {
+      const next = session.intake(draft);
+      replace(next); setDraft(next.case?.evidence[0]?.content ?? "");
+      heading.current?.focus();
+    } catch { setError("This input could not be read. Try a shorter text capture without attachments."); }
+  }
+  async function persist(remove = false) {
+    if (restoringCase) return;
+    setBusy(true); setError("");
+    try {
+      const next = await (remove ? session.remove() : session.save());
+      setState(next);
+      writeLocation(next, latestView.current);
+      if (remove) { setConsent(false); replace(session.createDemo("connection")); }
+    } catch (cause) { setState(session.getState()); setError(cause instanceof Error ? cause.message : "The local save failed. Your case is still available in this tab."); }
+    finally { setBusy(false); }
+  }
+  async function reloadSaved() {
+    if (restoringCase) return;
+    setBusy(true); setError("");
+    try { const next = await session.reloadSaved({ discardChanges: reloadConsent }); setState(next); writeLocation(next, latestView.current); setReloadConsent(false); }
+    catch (cause) { setState(session.getState()); setError(cause instanceof Error ? cause.message : "The saved copy could not be loaded. Your work is still here."); }
+    finally { setBusy(false); }
+  }
+  const restoringCase = initialLocation.current.has("case") && !state.initialized;
+  const persistenceBlocked = busy || restoringCase;
+  const editingBlocked = persistenceBlocked || Boolean(state.pendingSaveId);
+  const value = state.case;
+  return <>
+    <a className="skip-link" href="#active-case" onClick={event => { event.preventDefault(); heading.current?.focus(); heading.current?.scrollIntoView(); }}>Skip to active case</a>
+    <header className="site-header"><a className="brand" href="#" aria-label="WhyScope home" onClick={event => { event.preventDefault(); showInvestigation(false); viewTouched.current = true; writeLocation(state, false); }}><span className="brand-symbol" aria-hidden="true"><i /><i /></span>WhyScope</a><a href="#how-it-works" aria-expanded={helpOpen} onClick={event => { event.preventDefault(); setHelpOpen(!helpOpen); }}>How this works</a><span className="local-indicator">Local workspace</span></header>
+    {helpOpen && <section className="help-panel" aria-label="How this works"><h2>Start with what you can inspect.</h2><p>WhyScope reads your supplied capture and keeps its source visible. A suggested check is a question for you, not an automatic action on your system. Confirming a captured symptom does not prove its cause or a repair.</p><p>Guided and Advanced share the same evidence and permissions. Examples stay Simulated throughout.</p><button type="button" onClick={() => setHelpOpen(false)}>Close explanation</button></section>}
+    <main className={`workbench ${investigating ? "is-investigating" : ""}`}>
+      <aside className="intake-rail" aria-label="Start an investigation">
+        <h1>{investigating ? "Follow this case." : "Turn an error into your next check."}</h1>
+        <p className="intro">{investigating ? "One investigation. Shared evidence, permissions and progress." : "See what the evidence says, what it doesn’t, and where to look next."}</p>
+        {investigating && <div className="investigation-context"><button type="button" onClick={() => { showInvestigation(false); viewTouched.current = true; writeLocation(state, false); }}>Back to initial triage</button><h2>Selected input</h2><p>{value ? caseTitle(value) : "No case open"}</p><pre tabIndex={0} aria-label="Selected input">{value?.evidence[0]?.content ?? "No capture attached."}</pre><p className="field-hint">The captured text stays unchanged as you switch workflows.</p></div>}
+        <div hidden={investigating}>
+        <a className="mobile-case-link" href="#active-case" onClick={event => { event.preventDefault(); heading.current?.focus(); heading.current?.scrollIntoView(); }}>Explore a simulated case</a>
+        <form onSubmit={triage}>
+          <label htmlFor="error-input">Your error or log</label>
+          <textarea id="error-input" rows={5} value={draft} onChange={event => { draftEdited.current = true; setDraft(event.target.value); }} placeholder="Paste an error, status line or stack trace…" aria-describedby="input-hint" disabled={editingBlocked} />
+          <p id="input-hint" className="field-hint">Text stays local. Common secrets are redacted; always review the capture.</p>
+          <button className="primary" type="submit" disabled={editingBlocked}>Investigate this error</button>
+        </form>
+        <nav id="demo-picker" className="example-picker" aria-label="Choose a simulated example"><h2>Or open a captured example</h2>
+          {demoCatalog.map(example => <button type="button" key={example.id} aria-label={example.title} aria-pressed={value?.epistemicState === "simulated" && caseTitle(value) === example.title} onClick={() => { replace(session.createDemo(example.id)); setDraft(""); if (matchMedia("(max-width: 720px)").matches) heading.current?.scrollIntoView({ block: "start" }); }} disabled={editingBlocked}>
+            <span>{example.title}</span><small>{example.id === "connection" ? "ERR_CONNECTION_RESET" : example.id === "javascript" ? "TypeError + stack" : "Response + application events"}</small>
+          </button>)}
+          <p className="field-hint">Simulated faults, captured from a controlled app. No sign-up needed.</p>
+        </nav>
+        <details id="how-it-works" className="how-it-works"><summary>How WhyScope reads an error</summary><p>Recognition uses the text you provide. The cause stays unknown until evidence supports it. No system is contacted to run a check.</p><p>Examples contain real output from intentionally triggered failures. They remain labeled Simulated.</p></details>
+        </div>
+      </aside>
+      <div className="case-column">
+        {error && <div role="alert" className="error-message">{error}</div>}
+        {value && <article id="active-case" className="case-sheet" aria-labelledby="fixture-heading">
+          <header className="case-header"><div className="case-context"><span className={`badge ${value.epistemicState === "simulated" ? "simulated" : "derived"}`}>{value.epistemicState === "simulated" ? "Simulated" : "User-supplied"}</span><span>{investigating ? "Investigation" : "Initial triage"}</span></div><h2 id="fixture-heading" ref={heading} tabIndex={-1}>{caseTitle(value)}</h2><p id="fixture-source" className="case-subtitle">{value.epistemicState === "simulated" ? "Simulated example. Explore its capture and limits." : "Classification from supplied text. No independent system access."}</p></header>
+          {restoringCase && <p role="status" className="restore-status">Opening the saved case…</p>}
+          {investigating ? <Investigation value={value} onChange={updateInvestigation} disabled={editingBlocked} evidence={value.displayMode === "advanced" ? <EvidenceBoundary key={value.id} fallback={<><p role="alert" className="error-message">The interactive evidence view could not load. Your source captures remain available below.</p><EvidenceReader value={value} /></>}><Suspense fallback={<p role="status" className="restore-status">Opening the evidence workspace…</p>}><EvidenceWorkspace value={value} /></Suspense></EvidenceBoundary> : <EvidenceReader value={value} />} /> : <><Triage value={value} /><EvidenceReader value={value} /><section className="mode-entry" aria-label="Choose your investigation workflow"><h3>Keep investigating</h3><p>Take one explained check at a time, or explore the available evidence freely.</p><div><button className="primary" type="button" disabled={editingBlocked} onClick={() => openMode("guided")}>Continue in Guided</button><button type="button" disabled={editingBlocked} onClick={() => openMode("advanced")}>Open Advanced</button></div><p className="field-hint">Switch at any time. Your case stays with you.</p></section></>}
+          <footer className="case-footer"><div><strong>{state.pendingSaveId ? "Save not confirmed" : state.persistence === "device" ? (state.dirty ? "Unsaved changes" : "Saved on this device") : "Available in this tab"}</strong><p className="field-hint">{state.persistence === "device" ? "Private local copy. Save changes before leaving. Delete it here before clearing your browser session." : state.storage === "memory" ? "Browser storage is unavailable. Reloading will lose this case." : "Kept in this browser tab, including reloads. Save a device copy for a durable case link."}</p></div>
+            {state.persistence === "tab" && <label className="consent"><input type="checkbox" checked={consent} onChange={event => setConsent(event.target.checked)} disabled={persistenceBlocked} />Keep a private copy on this device until I delete it.</label>}
+            <div className="save-actions"><button type="button" onClick={() => void persist()} disabled={persistenceBlocked || (state.persistence === "tab" && !consent && !state.pendingSaveId)}>{busy ? "Working…" : state.pendingSaveId ? "Retry save" : state.persistence === "device" ? "Save changes" : "Save a copy on this device"}</button>{(state.persistence === "device" || state.pendingSaveId) && <button className="danger" type="button" disabled={persistenceBlocked} onClick={() => void persist(true)}>{state.pendingSaveId ? "Discard pending save" : "Delete saved case"}</button>}</div>
+            {(state.persistence === "device" || state.pendingSaveId) && <div className="reload-actions">{state.dirty && <label className="consent"><input type="checkbox" checked={reloadConsent} onChange={event => setReloadConsent(event.target.checked)} disabled={persistenceBlocked} />Discard my unsaved case changes when reloading.</label>}<button type="button" disabled={persistenceBlocked || (state.dirty && !reloadConsent)} onClick={() => void reloadSaved()}>Reload saved copy</button></div>}
+            <p role="status" className="save-status">{busy ? "Updating your local case…" : state.notice ?? "No account or cloud upload."}</p>
+          </footer>
+        </article>}
+      </div>
+    </main>
+    <footer className="site-footer"><span>Evidence first. Unknowns stay visible.</span><span>No hidden access. No automatic repairs.</span></footer>
+  </>;
+}

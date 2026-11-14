@@ -8,5 +8,10 @@
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort"
   },
-  "dependencies": { "@whyscope/diagnostic-core": "0.0.0" }
+  "dependencies": {
+    "@whyscope/diagnostic-core": "0.0.0",
+    "@xyflow/react": "12.12.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
 }

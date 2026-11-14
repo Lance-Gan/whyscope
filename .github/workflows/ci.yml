@@ -1,10 +1,10 @@
-name: Foundation checks
+name: Repository checks
 
 on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, 'codex/**']
+    branches: [main, 'codex/**', 'feat/**']
 
 permissions:
   contents: read
@@ -25,4 +25,7 @@ jobs:
         run: npm ci
       - name: Typecheck, lint, unit tests, and build
         run: npm run check
-      # test:e2e is a transparent placeholder, not an implemented check.
+      - name: Install isolated browser runtime
+        run: npx playwright install --with-deps chromium
+      - name: Headless browser acceptance
+        run: npm run test:e2e

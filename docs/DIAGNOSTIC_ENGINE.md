@@ -2,13 +2,13 @@
 
 The deterministic engine uses the T01 version 1 schema and T02 recognition output.
 It supports one active diagnostic plan per case, for a recognized connection
-failure or HTTP 500. This is a deliberately small core workflow; it does not
+failure, HTTP 500 or captured JavaScript TypeError (added in T05). This is a deliberately small core workflow; it does not
 implement UI, browser automation, repairs, model calls or arbitrary user-authored
 check execution.
 
 ## What the checks establish
 
-1. Does the existing capture actually show the selected connection error or HTTP 500?
+1. Does the existing capture actually show the selected connection error, HTTP 500 or TypeError?
 2. If yes, does that capture clearly match the intended request/environment?
 
 Each step supplies its question, rationale, expected outcomes, preconditions and
@@ -46,7 +46,7 @@ The current limit of one plan per case keeps the T01 case-wide undo semantics
 unambiguous. A caller must not append another plan's answer history. Multiple
 concurrent investigations inside one case require a later explicit design decision.
 
-Tests include both pathways, yes/no/unknown, repeats and backtracking, invalid
+Tests include all three pathways, yes/no/unknown, repeats and backtracking, invalid
 transitions, provenance and replay. `tests/unit/core-flow.test.ts` exercises the
 recognize → plan → answer → switch mode → serialize/reload → undo/revisit path
 using authored fixtures, without claiming any real fault or successful repair.

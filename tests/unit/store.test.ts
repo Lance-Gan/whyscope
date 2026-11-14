@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { test, type TestContext } from "node:test";
 import { FileCaseStore, StoreError } from "../../apps/api/src/store.ts";
 import {
-  answerDiagnosticStep, getDiagnosticState, initializeDiagnosticPlan, setCaseMode,
+  answerDiagnosticStep, createDemoCase, getCasePlanObservationId, getDiagnosticState, initializeDiagnosticPlan, setCaseMode,
   type DiagnosticCase,
 } from "../../packages/diagnostic-core/src/index.ts";
 import { createRecognizedCaseFixture } from "../fixtures/recognized-case.ts";
@@ -72,6 +72,58 @@ test("private files, hashed session credential, restart and exact evidence/check
     assert.deepEqual(changed.case.evidence, initial.evidence);
     assert.deepEqual(changed.case.stepResults, initial.stepResults);
   } finally { await reopened.close(); }
+});
+
+test("captured demo plans and progress survive FileCaseStore reads and restart", async (t) => {
+  for (const scenario of ["javascript", "http"] as const) {
+    await t.test(scenario, async (scenarioTest) => {
+      const { directory, store } = await localStore(scenarioTest);
+      const session = await store.createSession();
+      const initial = createDemoCase(scenario, {
+        caseId: `saved-demo-${scenario}`, ownerId: session.ownerId,
+        retention: "until-deleted", recordedAt: "2030-01-01T00:00:00.000Z",
+      });
+      const observationId = getCasePlanObservationId(initial)!;
+      const firstStep = getDiagnosticState(initial, observationId).nextStep!;
+      const progressed = answerDiagnosticStep(initial, {
+        observationId, stepId: firstStep.id, answer: "yes", sourceId: initial.dataSources[0]!.id,
+        recordedAt: "2030-01-01T00:01:00.000Z", resultId: `${scenario}-saved-answer-1`,
+        verificationId: `${scenario}-saved-verification-1`,
+        note: "Authored storage regression answer; no real user check occurred.",
+      });
+      const expectedProgress = getDiagnosticState(progressed, observationId);
+      assert.equal(expectedProgress.scopedOutcome, "in-progress");
+      assert.equal(expectedProgress.activeResults.length, 1);
+      assert.equal(expectedProgress.nextStep?.id, initial.steps[1]?.id);
+      const saved = await store.create(session.ownerId, progressed);
+      const read = await store.read(session.ownerId, initial.id);
+      assert.deepEqual(read, saved);
+      assert.equal(getCasePlanObservationId(read.case), observationId);
+      assert.deepEqual(getDiagnosticState(read.case, observationId), expectedProgress);
+      await store.close();
+      const reopened = await FileCaseStore.open(directory);
+      try {
+        assert.equal((await reopened.authenticate(session.token))?.ownerId, session.ownerId);
+        const loaded = await reopened.read(session.ownerId, initial.id);
+        assert.deepEqual(loaded, saved);
+        assert.equal(getCasePlanObservationId(loaded.case), observationId);
+        assert.deepEqual(getDiagnosticState(loaded.case, observationId), expectedProgress);
+        assert.deepEqual(loaded.case.evidence, initial.evidence);
+        assert.deepEqual(loaded.case.relations, initial.relations);
+        const completed = answerDiagnosticStep(loaded.case, {
+          observationId, stepId: expectedProgress.nextStep!.id, answer: "yes", sourceId: initial.dataSources[0]!.id,
+          recordedAt: "2030-01-01T00:02:00.000Z", resultId: `${scenario}-saved-answer-2`,
+          verificationId: `${scenario}-saved-verification-2`,
+          note: "Authored storage regression answer; no real user check occurred.",
+        });
+        const updated = await reopened.update(session.ownerId, initial.id, completed, loaded.revision);
+        assert.equal(updated.revision, 2);
+        assert.equal(updated.case.epistemicState, "simulated");
+        assert.equal(getDiagnosticState(updated.case, observationId).scopedOutcome, "verified");
+        assert.equal(getDiagnosticState(updated.case, observationId).rootCause, "unknown");
+      } finally { await reopened.close(); }
+    });
+  }
 });
 
 test("other owners cannot read, overwrite or delete a case, even with the same public ID", async (t) => {

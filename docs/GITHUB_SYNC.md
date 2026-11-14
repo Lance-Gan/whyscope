@@ -13,7 +13,7 @@ Use GitHub as the durable remote backup and collaboration/review surface for the
 ## Defaults
 - Target repository: `whyscope`, **private**. Determine the authenticated GitHub owner with `gh auth status`; never guess an account or organization.
 - Initial baseline: after checking filenames, `.gitignore`, secrets and git status, push a single documented initial commit to `main` using the authorized account. If a repository/remote already exists, inspect it first: do **not** overwrite, replace, force-push or merge unrelated histories without explicit user instruction.
-- Subsequent product tasks: complete the selected task and pass its relevant validation before publishing. Prefer branch `codex/Txx-brief-name` from the latest reviewed baseline; push the branch and open a PR. **Do not automatically merge**. Keep branch strategy consistent with actual existing repository rules. If the user explicitly authorizes direct-to-main for a solo prototype, allow normal non-force commits only after checks pass.
+- Subsequent product tasks: complete the selected task and pass its relevant validation before publishing. Prefer a descriptive feature branch from the latest reviewed baseline; push the branch and open a PR. **Do not automatically merge**. Keep branch strategy consistent with actual existing repository rules. If the user explicitly authorizes direct-to-main for a solo prototype, allow normal non-force commits only after checks pass.
 - On blocked/incomplete tasks: record truthful status locally and, if a backup is needed, push to a clearly labeled work-in-progress branch; never present it as passing or merged.
 - `docs/STATUS.md` reflects actual results, commit SHA, branch, push success/failed state, PR URL if created, and next step.
 - Never assume a prior Codex cloud task has left uncommitted files available; Git remote and verified commits are the recovery baseline.
@@ -42,3 +42,6 @@ Codex Cloud tasks use isolated workspaces. Publishing an environment, creating a
 
 ## Minimum repository policy
 Private by default; protect secrets. Commit source, plans, tests, lockfiles, small non-sensitive fixtures and CI definitions. Do not commit credentials, user recordings, live production telemetry, environment-specific secrets or huge generated artifacts. Consider GitHub Actions after T00. Never automatically deploy production from a GitHub push.
+
+### Authorized frontend batch (2026-11-14)
+The user authorizes T05–T08 sequentially on `feat/interactive-diagnostics` from accepted main. Verify and push each task checkpoint before the next; produce one PR after T08 with design decisions, screenshots, actual tests and limitations. This supersedes only the per-task stop/PR cadence for this batch. Public names should describe the feature, without unnecessary tool branding. Preserve authorship/audit records; no auto-merge, force push, deployment or T09.
