@@ -1,10 +1,12 @@
 # WhyScope — rolling state
 
 Updated: 2026-11-14 (Asia/Shanghai)
-Current task: T00 — local acceptance verified; branch publication and hosted CI pending
-Last completed task: GitHub synchronization setup; PRE00 results preserved
-Branch: codex/T00-repository-foundation
+Current task: T00 — COMPLETE, verified locally and in GitHub CI; awaiting review
+Last completed task: T00 repository foundation; PRE00 results preserved
+Branch / upstream: codex/T00-repository-foundation / origin/codex/T00-repository-foundation
 Base commit: 0021f9e5dce4a5c4183634141beeee59bce62074 (GitHub API main matched local HEAD)
+Verified implementation commit: eff76b4babd3cb7ff55819abfb99af7a24f778e5 (pushed successfully)
+PR: https://github.com/Lance-Gan/whyscope/pull/1 — OPEN, not merged
 Approved remote: https://github.com/Lance-Gan/whyscope.git — PRIVATE
 T01 and all subsequent tasks: NOT STARTED
 
@@ -23,15 +25,17 @@ T01 and all subsequent tasks: NOT STARTED
 - npm run test:e2e: explicit SKIP, zero browser tests run; not evidence of E2E coverage.
 - Actual Chrome DevTools MCP browser smoke: dev and built preview rendered the Simulated fixture; Enter opened details; preview had no error/warning console messages or horizontal overflow at actual 500px narrow viewport. Screenshot visually inspected. Test pages and servers closed.
 - npm audit: initially 7 moderate findings from one nested minimatch dependency; after scoped override to 11.0.8 and clean lock resolution, 0 vulnerabilities. npm ls minimatch confirms safe version throughout; lint/unit/build rechecked. Scope/compatibility rationale is in README.
-- git diff --check / staged diff check: PASS. Publication scan and GitHub CI results will be recorded after upload; no remote CI pass is claimed yet.
+- git diff --check / staged diff check and credential/scope scan: PASS; no generated output, credentials or unrelated files staged.
+- Hosted Linux CI: push run https://github.com/Lance-Gan/whyscope/actions/runs/43558827917 and PR run https://github.com/Lance-Gan/whyscope/actions/runs/43558862362 both SUCCESS for the implementation commit. Verified steps include Node/npm setup, npm ci and the full check script.
+- This status-only follow-up records the verified implementation SHA above; current branch head including this record is available with git rev-parse HEAD and the PR commit list.
 
 ## Limitations / prior evidence
 
 - Existing MCP HTTP-only loopback allowlist blocks Vite's ws: hot reload in its isolated browser. Built preview smoke passed without HMR; MCP configuration was not changed.
 - npm warns that optional macOS fsevents install scripts are not approved; scripts were not broadly enabled. Locked installation, builds and fresh server startup succeeded with defaults.
-- Git fetch timed out twice; official GitHub API verified the unchanged main SHA before branching. Initial npm override update retained an invalid old lock tree; rebuilding the lock from fixed manifests resolved it, then both clean installs passed.
+- Git fetch and the first push timed out; API verified the baseline and a per-command HTTP/1.1 retry pushed successfully without changing global settings or force-pushing. Initial npm override update retained an invalid old lock tree; clean lock resolution fixed it, then both clean installs passed.
 - PRE00's historical user-config preservation audit remains qualified in docs/TOOL_SETUP_STATUS.md, unchanged. Native MCP browser calls now worked in T00; PRE00 was not rerun.
 
 ## Next action
 
-- Review the T00 pull request once published; do not start T01 in this run.
+- Review PR #1 for T00; T01 requires a separately authorized task after review.
