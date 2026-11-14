@@ -3,30 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="WhyScope controlled diagnostic example inspector." />
-    <link rel="icon" href="data:," />
-    <title>WhyScope — Controlled examples</title>
+    <meta name="theme-color" content="#eef2f6" />
+    <meta name="description" content="Investigate Web failures from captured evidence. Try a simulated case, see what is known, and find your next safe check." />
+    <title>WhyScope — Follow the evidence</title>
   </head>
   <body>
-    <main>
-      <header><span class="wordmark">WhyScope</span><span class="stage">Controlled examples</span></header>
-      <h1>Inspect a reproducible failure</h1>
-      <p class="intro">Recorded output from an intentionally faulty local app. Every example is Simulated; no live customer system is accessed.</p>
-      <nav id="demo-picker" aria-label="Choose a simulated example"></nav>
-      <section aria-labelledby="fixture-heading">
-        <span class="badge">Simulated</span>
-        <h2 id="fixture-heading">Loading example…</h2>
-        <p id="fixture-summary" role="status"></p>
-        <p id="fixture-source"></p>
-        <h3>First safe check</h3>
-        <p id="fixture-check"></p>
-        <p id="fixture-rationale"></p>
-        <h3>Case evidence</h3>
-        <div id="fixture-evidence"></div>
-      </section>
-      <footer>In-memory example inspector · Run the controlled app separately to reproduce each capture</footer>
-      <noscript>This local inspector needs JavaScript to display its simulated cases.</noscript>
-    </main>
-    <script type="module" src="/src/main.ts"></script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

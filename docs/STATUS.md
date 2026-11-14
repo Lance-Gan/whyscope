@@ -2,24 +2,25 @@
 
 Updated: 2026-11-14 (Asia/Shanghai)
 Batch: T05 → T06 → T07 → T08 only; T09 not authorized
-Current task: T05 — verified locally; commit/push checkpoint pending
+Current task: T06 — verified locally; checkpoint push pending; T07/T08 not started
 Branch: feat/interactive-diagnostics
-Accepted base: 69616f554eb84d9754eff60976e74161cceda23c (merged PR #2)
-Approved remote: https://github.com/Lance-Gan/whyscope.git — PRIVATE, reverified
+Accepted main: 69616f554eb84d9754eff60976e74161cceda23c (merged PR #2)
+Last verified push: T05 0f7a48089a8d717a7f5dc378b4f4e9b1fecfc294
+Approved remote: https://github.com/Lance-Gan/whyscope.git — PRIVATE
 
 ## Actual results
 
-- T01–T04 integrated; baseline check passed 133/133. PRE00 and T00 preserved.
-- T05 adds loopback faulty app, actual redacted browser/API capture catalog, shared intake, minimal TypeError plan, raw case inspector and pinned Playwright 1.65.1. No MCP reinstall or new Skill.
-- `npm run capture:demos`: captured three actual controlled faults in isolated Chromium 159.0.8154.6. All entities Simulated; only actually emitted server events; event time unknown stays null. See DEMO_FIXTURES.md.
-- `npm run check`: 180/180 tests PASS, typecheck/lint/build PASS, including parameterized JS/HTTP file-store restart and continued-check regression.
-- `npm run test:e2e`: 4/4 PASS, with each real faulty-app scenario repeated three times and all raw case captures inspected.
-- Chrome DevTools MCP built-preview smoke and screenshot review PASS: example switching, HTTP500 raw evidence and 2 emitted logs; no personal browser/account access.
-- Independent comparison: 72 old connection/HTTP case/replay outputs identical to accepted main.
-- Missing-browser collector cleanup PASS: exit 1 without hanging; initial preview CLI typo produced 404, corrected to documented `npm run preview` and verified working.
-- GitHub authenticated personal Lance-Gan; approved owner/PRIVATE visibility checked. Workflow changes document the bounded batch. No deployment or merge.
+- T05 complete: 180 tests + 4 browser tests, real three-scenario captures, verified push, CI 43571514007 success. T01–T04 preserved; 72 old engine outputs compared identical.
+- T06 adds React initial triage, real classifier/unknown handling, raw source reader, same-origin local API, explicit device-copy retention, tab reload and save/conflict/delete recovery. No MCP changes; only Anthropic text-based frontend-design evaluated/applied after comparison, no Skill installation/hooks. Design: UI_DESIGN_BRIEF.md.
+- `npm run check`: 201/201 tests PASS; typecheck/lint/build PASS, including pending-save navigation guard. `npm audit --audit-level=low`: 0 vulnerabilities.
+- `npm run test:e2e`: 17/17 PASS (8.3s): no-login demos, real classification, unknown/empty/revoked, inert markup/redaction, keyboard, 1440/390px, exact tab reload, actual save/read/delete, multi-tab 409 recovery, draft preservation, delayed/failed save and offline session.
+- Session save recovery tests use actual FileCaseStore: lost response retries the same candidate; dirty changes require explicit discard to reload. No successful save reported before confirmation.
+- Existing DevTools MCP: built desktop/narrow rendering, switches and raw reader reviewed. Actual minimum narrow width 500px; Playwright verified true 390px. Synthetic screenshots and measured contrast in docs/visual-review/.
+- Fixed mobile case discoverability, unsubmitted-draft loss, legal empty/revoked-case rendering and stale revision recovery during review.
+- Playwright default SIGKILL left a synthetic test lock; isolated reproduction confirmed cause. Now sends SIGTERM (5s grace), each run has its own ignored data path. Latest run .cache/e2e-data-68111 lock absent; no user lock removed.
 
 ## Limits / next action
 
-- T05 inspector is not the T06 homepage. UI/API same-origin integration remains T06 work; strict Host/Origin checks preserved. Local-only storage, single-plan and best-effort redaction limits remain.
-- Next: finish the T05 checkpoint commit and verified push, then begin T06 design and triage.
+- Local trusted-device prototype, best-effort redaction, one plan/case, no saved-case listing or account recovery. Keep durable links and delete before losing anonymous cookie access. No production access/deployment/merge.
+- First useful interaction is tested, not a completed user study. Guided/Advanced and graph are not yet implemented. Pending response cannot survive a closed tab if browser storage itself is unavailable; UI reports memory-only limits.
+- Next: commit and verify the T06 push, then implement T07 shared investigation modes.

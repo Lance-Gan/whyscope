@@ -1,4 +1,4 @@
-import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import { createServer, type IncomingMessage, type RequestListener, type Server, type ServerResponse } from "node:http";
 import { MAX_CASE_BYTES } from "../../../packages/diagnostic-core/src/index.ts";
 import { FileCaseStore, StoreError } from "./store.ts";
 
@@ -229,17 +229,27 @@ async function route(request: IncomingMessage, response: ServerResponse, store: 
   }
 }
 
-export async function startApiServer({ store, port = 0 }: { store: FileCaseStore; port?: number }): Promise<{ server: Server; origin: string; close(): Promise<void> }> {
-  if (!Number.isInteger(port) || port < 0 || port > 65_535) throw new TypeError("The local API port must be an integer from 0 to 65535.");
-  let origin = "";
-  const server = createServer({ maxHeaderSize: 16_384 }, (request, response) => {
-    void route(request, response, store, origin).catch((error: unknown) => {
+/** Reuse the exact API boundary on a trusted loopback HTTP listener, without a proxy. */
+export function createApiHandler(store: FileCaseStore, getOrigin: () => string): RequestListener {
+  return (request, response) => {
+    void (async () => {
+      const origin = getOrigin();
+      const parsed = /^http:\/\/127\.0\.0\.1:([1-9]\d{0,4})$/.exec(origin);
+      if (!parsed || Number(parsed[1]) > 65_535) throw new ApiError(503, "LOCAL_LISTENER_REQUIRED");
+      await route(request, response, store, origin);
+    })().catch((error: unknown) => {
       if (!response.headersSent && !response.destroyed) {
         response.once("finish", () => { if (!request.complete) request.destroy(); });
         reject(response, error);
       } else response.destroy();
     });
-  });
+  };
+}
+
+export async function startApiServer({ store, port = 0 }: { store: FileCaseStore; port?: number }): Promise<{ server: Server; origin: string; close(): Promise<void> }> {
+  if (!Number.isInteger(port) || port < 0 || port > 65_535) throw new TypeError("The local API port must be an integer from 0 to 65535.");
+  let origin = "";
+  const server = createServer({ maxHeaderSize: 16_384 }, createApiHandler(store, () => origin));
   server.headersTimeout = 5_000;
   server.requestTimeout = 10_000;
   server.keepAliveTimeout = 1_000;

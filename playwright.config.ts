@@ -1,4 +1,5 @@
 import { defineConfig } from "@playwright/test";
+import { fileURLToPath } from "node:url";
 
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -18,7 +19,7 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   webServer: [
-    { command: "npm run demo", url: "http://127.0.0.1:5174/health", reuseExistingServer: false, timeout: 20_000 },
-    { command: "npm run dev", url: "http://127.0.0.1:5173", reuseExistingServer: false, timeout: 20_000 },
+    { command: "npm run demo", url: "http://127.0.0.1:5174/health", reuseExistingServer: false, gracefulShutdown: { signal: "SIGTERM", timeout: 5_000 }, timeout: 20_000 },
+    { command: "npm run dev", env: { WHYSCOPE_DATA_DIR: fileURLToPath(new URL(`./.cache/e2e-data-${process.pid}/`, import.meta.url)) }, url: "http://127.0.0.1:5173", reuseExistingServer: false, gracefulShutdown: { signal: "SIGTERM", timeout: 5_000 }, timeout: 20_000 },
   ],
 });
