@@ -1,3 +1,4 @@
+import { confirmReviewedImport } from "./import-helpers.ts";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { createDemoCase, getActiveStepResults, getCasePlanObservationId, getDiagnosticState, parseDiagnosticCase, type DiagnosticCase } from "../../packages/diagnostic-core/src/index.ts";
 
@@ -116,6 +117,7 @@ test("mobile intake expands with the keyboard without losing a draft or changing
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "Investigate this error", exact: true })).toBeFocused();
   await page.keyboard.press("Enter");
+  await confirmReviewedImport(page);
   await expect(page.getByRole("heading", { name: "Connection reset", exact: true })).toBeFocused();
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await expect(input).toBeHidden();

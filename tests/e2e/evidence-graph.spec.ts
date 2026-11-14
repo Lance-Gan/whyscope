@@ -1,3 +1,4 @@
+import { confirmReviewedImport } from "./import-helpers.ts";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { createDemoCase, parseDiagnosticCase, type DiagnosticCase } from "../../packages/diagnostic-core/src/index.ts";
 import { createEvidenceGraphFixture } from "../fixtures/evidence-graph.ts";
@@ -51,6 +52,7 @@ test("a simple captured error stays a single evidence record without invented gr
   await page.getByRole("button", { name: "Add an error", exact: true }).click();
   await page.getByRole("textbox", { name: "Your error or log" }).fill("ERR_CONNECTION_RESET");
   await page.getByRole("button", { name: "Investigate this error", exact: true }).click();
+  await confirmReviewedImport(page);
   await openAdvancedEvidence(page);
   const value = await currentCase(page);
   expect(value.evidence).toHaveLength(1);

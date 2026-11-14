@@ -93,6 +93,7 @@ they should not remain in the private data directory.
 | `DELETE /api/session` | Empty body or `{}`; revoke cookie session |
 | `POST /api/cases` | Version 1 DiagnosticCase; returns `{revision: 1, case}` |
 | `GET /api/cases/:id` | Owned `{revision, case}` and quoted revision ETag |
+| `GET /api/cases/:id/report` | Owner-only redacted JSON report of the saved revision; fixed attachment name |
 | `PUT /api/cases/:id` | Strict `{revision, case}`; revision must match saved state |
 | `DELETE /api/cases/:id` | Empty body or `{}`; `If-Match: "<revision>"` required |
 
@@ -104,8 +105,9 @@ generic codes, not request content, cookies, paths or internal stack traces.
 
 The request limit is the 1 MiB case budget plus 1 KiB for an update envelope.
 Schema, owner, redacted flags/text, update invariants and complete diagnostic-engine
-replay are checked before saving. Unredacted text is rejected; use the local T02
-preview and review it before saving. Check history needs a supported replayable
+replay are checked before saving. Unredacted text is rejected; use the local T09
+[import preview](IMPORT_AND_REPORTS.md) and review it before saving. New capture
+text must also pass the supported format boundary. Check history needs a supported replayable
 plan for a connection error, HTTP 500 or captured JavaScript TypeError; an
 environment edit cannot silently invalidate old verification. Optimistic revisions
 reject stale writes with 409. Files are published atomically and validated on read;

@@ -522,3 +522,33 @@ pre { font-family: Menlo, Consolas, monospace; font-size: 11px; line-height: 1.6
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
+
+/* Capture review stays local and outside the primary investigation canvas. */
+.import-tools { margin-top: 18px; }
+.import-tools input[type=file] { width: 100%; min-width: 0; font-size: 11px; color: var(--muted); }
+.import-tools input::file-selector-button { padding: 8px; border: 1px solid var(--stroke); border-radius: 5px; background: var(--paper); color: var(--ink); cursor: pointer; font: inherit; }
+.import-tools details > summary { color: var(--muted); font-size: 11px; }
+.import-tools .error-message { margin-top: 8px; font-size: 12px; }
+.capture-review { width: min(640px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 24px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); background: var(--paper); box-shadow: 0 20px 80px #232a3226; }
+.capture-review::backdrop { background: #232a3270; }
+.capture-review header .badge { margin-bottom: 10px; }
+.capture-review h2 { max-width: none; font-size: 24px; letter-spacing: -.6px; line-height: 1.25; }
+.capture-review > p { margin: 12px 0; font-size: 13px; line-height: 1.6; }
+.capture-review .review-state { font-size: 12px; color: var(--action); }
+.capture-review pre { margin: 12px 0; max-height: 260px; }
+.review-warnings { padding-left: 18px; margin: 10px 0; font-size: 12px; color: var(--muted); }
+.review-warnings li + li { margin-top: 6px; }
+.capture-review .consent { display: flex; align-items: center; min-height: 44px; font-size: 13px; }
+.review-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.capture-review .primary { width: auto; }
+.case-data-actions { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 22px; padding: 16px 0; }
+.case-data-actions h3 { font-size: 14px; }
+.case-data-actions .field-hint { max-width: 70ch; margin: 6px 0 0; }
+.case-data-actions > div:last-child { display: flex; flex-shrink: 0; gap: 8px; }
+.case-data-actions .danger { color: var(--error); }
+@media (max-width: 760px) {
+  .import-tools input::file-selector-button { min-height: 44px; }
+  .capture-review { padding: 18px; }
+  .case-data-actions { align-items: stretch; flex-direction: column; }
+  .case-data-actions > div:last-child { flex-wrap: wrap; }
+}

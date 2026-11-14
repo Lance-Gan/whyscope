@@ -1,3 +1,4 @@
+import { confirmReviewedImport } from "./import-helpers.ts";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { createDemoCase, parseDiagnosticCase, type DiagnosticCase } from "../../packages/diagnostic-core/src/index.ts";
 
@@ -36,6 +37,7 @@ async function investigate(page: Page, input: string) {
   await openIntake(page);
   await page.getByRole("textbox", { name: "Your error or log" }).fill(input);
   await page.getByRole("button", { name: "Investigate this error", exact: true }).click();
+  await confirmReviewedImport(page);
 }
 
 test("the first case is interactive without registration and every example is clearly simulated", async ({ page }) => {
@@ -96,25 +98,28 @@ test("supplied text goes through the classifier and unrecognized input keeps its
   expect(snapshot.case.verifications).toHaveLength(0);
 });
 
-test("untrusted capture markup stays text and common secrets never enter the displayed or cached case", async ({ page }) => {
+test("malicious capture markup is rejected without executing or caching its secrets", async ({ page }) => {
   const dialogs: string[] = [];
+  const injectedRequests: string[] = [];
   page.on("dialog", dialog => { dialogs.push(dialog.message()); void dialog.dismiss(); });
+  page.on("request", request => { if (request.url().includes("/injected-image")) injectedRequests.push(request.url()); });
   await page.goto("/");
+  const before = await tabSnapshot(page);
   const markup = '<img src="/injected-image" onerror="document.body.dataset.injected=\'yes\'">';
   const input = ["HTTP/1.1 500 Internal Server Error", markup, "Authorization: Bearer e2e-secret-never-store", "Cookie: session=e2e-cookie-never-store"].join("\n");
-  await investigate(page, input);
-  await expect(page.getByRole("heading", { name: "API HTTP 500", exact: true })).toBeVisible();
-  await openRawCapture(page);
-  const raw = page.getByLabel("Raw evidence 1", { exact: true });
-  await expect(raw).toContainText(markup);
-  await expect(raw).toContainText("[REDACTED]");
+  await openIntake(page);
+  await page.getByRole("textbox", { name: "Your error or log" }).fill(input);
+  await page.getByRole("button", { name: "Investigate this error", exact: true }).click();
+  await expect(page.getByRole("alert")).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Review imported capture", exact: true })).toHaveCount(0);
   await expect(page.locator("#active-case img")).toHaveCount(0);
   await expect(page.locator("body")).not.toHaveAttribute("data-injected", "yes");
   expect(dialogs).toEqual([]);
-  const snapshot = await tabSnapshot(page);
-  for (const content of [await raw.innerText(), await page.getByRole("textbox", { name: "Your error or log" }).inputValue(), JSON.stringify(snapshot)]) {
-    expect(content).not.toContain("e2e-secret-never-store");
-    expect(content).not.toContain("e2e-cookie-never-store");
+  expect(injectedRequests).toEqual([]);
+  expect(await tabSnapshot(page)).toEqual(before);
+  for (const secret of ["e2e-secret-never-store", "e2e-cookie-never-store"]) {
+    expect(JSON.stringify(await tabSnapshot(page))).not.toContain(secret);
+    await expect(page.getByRole("alert")).not.toContainText(secret);
   }
 });
 
@@ -133,6 +138,12 @@ test("keyboard users can reach the intake, submit it and open evidence", async (
   await page.keyboard.insertText("HTTP/1.1 500 Internal Server Error");
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "Investigate this error", exact: true })).toBeFocused();
+  await page.keyboard.press("Enter");
+  const review = page.getByRole("dialog", { name: "Review imported capture", exact: true });
+  await expect(review).toBeVisible();
+  await tabTo(page, review.getByRole("checkbox", { name: "I reviewed the redacted capture.", exact: true }));
+  await page.keyboard.press("Space");
+  await tabTo(page, review.getByRole("button", { name: "Use reviewed capture", exact: true }));
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { name: "API HTTP 500", exact: true })).toBeFocused();
   await tabTo(page, page.locator("summary").filter({ hasText: "Open raw capture" }));
@@ -316,6 +327,8 @@ test("a pending save exposes loading and a failed save preserves the working cas
     await expect(page.getByRole("button", { name: "Working…", exact: true })).toBeDisabled();
     await expect(page.getByRole("status")).toContainText("Updating your local case…");
     await expect(page.getByRole("textbox", { name: "Your error or log" })).toBeDisabled();
+    await expect(page.getByLabel("Choose a diagnostic file", { exact: true })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Clear this tab", exact: true })).toBeDisabled();
     await expect(page.getByRole("button", { name: "Connection reset", exact: true })).toBeDisabled();
     expect((await tabSnapshot(page)).case).toEqual(before.case);
   } finally { release(); }
@@ -326,6 +339,8 @@ test("a pending save exposes loading and a failed save preserves the working cas
   await expect(page.getByText("Save not confirmed", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Retry save", exact: true })).toBeEnabled();
   await expect(page.getByRole("textbox", { name: "Your error or log" })).toBeDisabled();
+  await expect(page.getByLabel("Choose a diagnostic file", { exact: true })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Clear this tab", exact: true })).toBeDisabled();
   const after = await tabSnapshot(page);
   expect(after.case).toEqual(before.case);
   expect(after.persistence).toBe("tab");

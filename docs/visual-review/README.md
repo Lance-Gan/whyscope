@@ -165,3 +165,15 @@ Known non-blocking output: the existing React Flow `use client` bundler notice,
 expected module-abort message in the lazy fallback test, and test-server SIGTERM
 143 after passing teardown. The first unprivileged API test attempt received
 loopback `EPERM`; the same full check passed using the normal permission mechanism.
+
+## T09 import review (2026-11-14)
+
+- `t09-import-desktop.png`: 1440×1000.
+- `t09-import-mobile.png`: actual Playwright viewport 390×844.
+- Controlled HTTP 500 text and a synthetic Authorization specimen only; token
+  redacted before screenshot, no real capture or personal account. Native review
+  dialog, clear consent, keyboard cancellation/confirmation and bounded overflow
+  verified. Chrome DevTools also reviewed the desktop and narrow modal; its
+  minimum window width was 500px, so it is not claimed as a 390px device test.
+- T09 preserves the accepted investigation layout. Separate real user feedback
+  about first-use information density is recorded for T11 in PHASE_B2.md.

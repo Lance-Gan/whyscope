@@ -1,9 +1,10 @@
-import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
-  buildEvidenceView, classify, demoCatalog, getCasePlanObservationId, getDiagnosticState, setCaseMode,
-  type DiagnosticCase,
+  buildDiagnosticReport, buildEvidenceView, classify, demoCatalog, getCasePlanObservationId, getDiagnosticState, setCaseMode,
+  type DiagnosticCase, type ImportPreview,
 } from "@whyscope/diagnostic-core";
 import { createCaseSession, type SessionState } from "./case-session.ts";
+import { ImportPanel } from "./ImportPanel.tsx";
 import { Investigation } from "./Investigation.tsx";
 
 const EvidenceWorkspace = lazy(() => import("./EvidenceWorkspace.tsx"));
@@ -128,15 +129,29 @@ export function App() {
     setState(next); setError(""); setConsent(false);
     history.replaceState(null, "", location.pathname);
   }
-  function triage(event: FormEvent) {
-    event.preventDefault();
-    if (!draft.trim()) { setError("Add an error message, or choose one of the examples below."); return; }
+  function acceptImport(preview: ImportPreview) {
+    const next = session.intake(preview.text, { sourceLabel: preview.sourceLabel });
+    replace(next); setDraft(next.case?.evidence[0]?.content ?? "");
+    if (matchMedia("(max-width: 760px)").matches) setInputOpen(false);
+    requestAnimationFrame(() => heading.current?.focus());
+  }
+  function exportReport() {
+    if (!state.case || editingBlocked) return;
     try {
-      const next = session.intake(draft);
-      replace(next); setDraft(next.case?.evidence[0]?.content ?? "");
-      if (matchMedia("(max-width: 760px)").matches) setInputOpen(false);
-      heading.current?.focus();
-    } catch { setError("This input could not be read. Try a shorter text capture without attachments."); }
+      const report = buildDiagnosticReport(state.case);
+      const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: "application/json" }));
+      const link = document.createElement("a");
+      link.href = url; link.download = "whyscope-report.json"; link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1_000);
+      setError("");
+    } catch { setError("This report could not be exported safely. The case has been kept; inspect its evidence and source permissions."); }
+  }
+  function clearTab() {
+    if (editingBlocked || state.persistence !== "tab") return;
+    const cleared = session.clear(); setDraft(""); draftEdited.current = true;
+    replace(session.createDemo("http")); setInputOpen(false);
+    if (cleared.notice) setError(cleared.notice);
+    requestAnimationFrame(() => heading.current?.focus());
   }
   async function persist(remove = false) {
     if (restoringCase) return;
@@ -145,7 +160,7 @@ export function App() {
       const next = await (remove ? session.remove() : session.save());
       setState(next);
       writeLocation(next, latestView.current);
-      if (remove) { setConsent(false); replace(session.createDemo("http")); }
+      if (remove) { setConsent(false); setDraft(""); draftEdited.current = true; replace(session.createDemo("http")); if (next.notice) setError(next.notice); }
     } catch (cause) { setState(session.getState()); setError(cause instanceof Error ? cause.message : "The local save failed. Your case is still available in this tab."); }
     finally { setBusy(false); }
   }
@@ -174,12 +189,7 @@ export function App() {
         <div className="input-dock">
         <button className="mobile-input-toggle" type="button" aria-label={inputOpen ? "Close input" : "Add an error"} aria-expanded={inputOpen} aria-controls="intake-content" onClick={() => setInputOpen(!inputOpen)}>{inputOpen ? "Close input" : "Add an error"}</button>
         <div id="intake-content" className="intake-content" hidden={!inputOpen}>
-        <form onSubmit={triage}>
-          <label htmlFor="error-input">Your error or log</label>
-          <textarea id="error-input" rows={3} value={draft} onChange={event => { draftEdited.current = true; setDraft(event.target.value); }} placeholder="Paste an error or stack trace…" aria-describedby="input-hint" disabled={editingBlocked} />
-          <p id="input-hint" className="field-hint">Text stays local. Common secrets are redacted; always review the capture.</p>
-          <button className="primary" type="submit" disabled={editingBlocked}>Investigate this error</button>
-        </form>
+        <ImportPanel draft={draft} onDraft={text => { draftEdited.current = true; setDraft(text); }} onAccept={acceptImport} disabled={editingBlocked} resetKey={investigationKey} />
         </div></div>
         <nav id="demo-picker" className="example-picker" aria-label="Choose a simulated example"><h2>Example investigations</h2>
           {demoCatalog.map(example => <button type="button" key={example.id} aria-label={example.title} aria-pressed={value?.epistemicState === "simulated" && caseTitle(value) === example.title} onClick={() => { replace(session.createDemo(example.id)); setDraft(""); if (matchMedia("(max-width: 760px)").matches) heading.current?.scrollIntoView({ block: "start" }); }} disabled={editingBlocked}>
@@ -201,6 +211,7 @@ export function App() {
           {(investigating || !hasGraph) && <Investigation key={investigationKey} variant={investigating ? "workspace" : "path"} value={value} onChange={updateInvestigation} disabled={editingBlocked} evidence={investigating && value.displayMode === "advanced" ? evidenceWorkspace : <EvidenceReader value={value} />} />}
           {!investigating && hasGraph && <><div className="triage-evidence-workspace">{evidenceWorkspace}</div><details className="original-capture"><summary>All original captures</summary><EvidenceReader value={value} /></details></>}
 
+          <section className="case-data-actions" aria-label="Report and privacy"><div><h3>Report &amp; privacy</h3><p className="field-hint">Export a redacted JSON summary with evidence references. Raw captures are excluded; review before sharing. Downloaded copies remain on your device after case deletion.</p></div><div><button type="button" onClick={exportReport} disabled={editingBlocked}>Export redacted report</button>{state.persistence === "tab" && <button type="button" className="danger" onClick={clearTab} disabled={editingBlocked}>Clear this tab</button>}</div></section>
           <footer className="case-footer"><div><strong>{state.pendingSaveId ? "Save not confirmed" : state.persistence === "device" ? (state.dirty ? "Unsaved changes" : "Saved on this device") : "Available in this tab"}</strong><p className="field-hint">{state.persistence === "device" ? "Private local copy. Save changes before leaving. Delete it here before clearing your browser session." : state.storage === "memory" ? "Browser storage is unavailable. Reloading will lose this case." : "Kept in this browser tab, including reloads. Save a device copy for a durable case link."}</p></div>
             {state.persistence === "tab" && <label className="consent"><input type="checkbox" checked={consent} onChange={event => setConsent(event.target.checked)} disabled={persistenceBlocked} />Keep a private copy on this device until I delete it.</label>}
             <div className="save-actions"><button type="button" onClick={() => void persist()} disabled={persistenceBlocked || (state.persistence === "tab" && !consent && !state.pendingSaveId)}>{busy ? "Working…" : state.pendingSaveId ? "Retry save" : state.persistence === "device" ? "Save changes" : "Save a copy on this device"}</button>{(state.persistence === "device" || state.pendingSaveId) && <button className="danger" type="button" disabled={persistenceBlocked} onClick={() => void persist(true)}>{state.pendingSaveId ? "Discard pending save" : "Delete saved case"}</button>}</div>

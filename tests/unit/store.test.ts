@@ -4,7 +4,7 @@ import * as fs from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test, type TestContext } from "node:test";
-import { FileCaseStore, StoreError } from "../../apps/api/src/store.ts";
+import { FileCaseStore, StoreError, type StoredCase } from "../../apps/api/src/store.ts";
 import {
   answerDiagnosticStep, createDemoCase, getCasePlanObservationId, getDiagnosticState, initializeDiagnosticPlan, setCaseMode,
   type DiagnosticCase,
@@ -158,6 +158,60 @@ test("invalid, secret-bearing and semantically broken updates leave the saved ca
   await assert.rejects(store.update(ownerId, initial.id, { ...initial, schemaVersion: 2 }, 1), errorStatus(422));
   await assert.rejects(store.update(ownerId, initial.id, { ...initial, redacted: false }, 1), errorStatus(422));
   assert.deepEqual(await store.read(ownerId, initial.id), saved);
+});
+
+test("new captures must satisfy the text boundary independently of canonical redaction flags", async (t) => {
+  const { directory, store } = await localStore(t);
+  const { ownerId } = await store.createSession();
+  const initial = owned(ownerId);
+  const invalid = structuredClone(initial);
+  invalid.evidence[0]!.content = 'HTTP 500\n{"headers":[{"name":"Cookie","value":"authored-private-marker"}]}';
+  assert.equal(invalid.redacted, true);
+  assert.equal(invalid.evidence[0]!.redacted, true);
+  await assert.rejects(store.create(ownerId, invalid), errorStatus(422));
+  assert.deepEqual(await fs.readdir(join(directory, "cases")), []);
+  const saved = await store.create(ownerId, initial);
+  const appended = structuredClone(initial);
+  appended.evidence.push({ ...initial.evidence[0]!, id: "unsafe-import", content: invalid.evidence[0]!.content });
+  await assert.rejects(store.update(ownerId, initial.id, appended, 1), errorStatus(422));
+  assert.deepEqual(await store.read(ownerId, initial.id), saved);
+  const demo = createDemoCase("http", { caseId: "controlled-json-case", ownerId, retention: "until-deleted", recordedAt: "2026-11-14T00:00:00.000Z" });
+  const tampered = structuredClone(demo);
+  const event = JSON.parse(tampered.evidence[1]!.content) as Record<string, unknown>;
+  event["message"] = "Unreviewed JSON content cannot be whitelisted by a simulated flag.";
+  tampered.evidence[1]!.content = JSON.stringify(event, null, 2);
+  await assert.rejects(store.create(ownerId, tampered), errorStatus(422));
+  assert.deepEqual((await store.create(ownerId, demo)).case, demo);
+});
+
+test("legacy text remains readable and deletable while unchanged bytes cannot authorize unrelated record changes", async (t) => {
+  const { directory, store } = await localStore(t);
+  const { ownerId } = await store.createSession();
+  const initial = owned(ownerId);
+  await store.create(ownerId, initial);
+  const filename = createHash("sha256").update(`${ownerId}\0${initial.id}`).digest("hex");
+  const path = join(directory, "cases", `${filename}.json`);
+  // Represent a pre-import-policy record; the current create path rejects this.
+  const legacy = JSON.parse(await fs.readFile(path, "utf8")) as StoredCase;
+  legacy.case.evidence[0]!.content = "HTTP 500\n<script>legacyLiteralMarker()</script>";
+  await fs.writeFile(path, JSON.stringify(legacy), "utf8");
+  assert.deepEqual(await store.read(ownerId, initial.id), legacy);
+  const updated = await store.update(ownerId, initial.id, setCaseMode(legacy.case, "advanced"), 1);
+  assert.equal(updated.revision, 2);
+  assert.deepEqual(updated.case.evidence, legacy.case.evidence);
+  const changedMetadata = structuredClone(updated.case);
+  changedMetadata.evidence[0]!.scope = "Attempted provenance rewrite with identical capture bytes";
+  await assert.rejects(store.update(ownerId, initial.id, changedMetadata, 2), errorStatus(422));
+  const changedBytes = structuredClone(updated.case);
+  changedBytes.evidence[0]!.content += "\n<iframe>new active content</iframe>";
+  await assert.rejects(store.update(ownerId, initial.id, changedBytes, 2), errorStatus(422));
+  const copiedBytes = structuredClone(updated.case);
+  copiedBytes.evidence.push({ ...updated.case.evidence[0]!, id: "new-legacy-copy" });
+  await assert.rejects(store.update(ownerId, initial.id, copiedBytes, 2), errorStatus(422));
+  assert.deepEqual(await store.read(ownerId, initial.id), updated);
+  await store.delete(ownerId, initial.id, 2);
+  await assert.rejects(store.read(ownerId, initial.id), errorStatus(404));
+  assert.deepEqual(await fs.readdir(join(directory, "cases")), []);
 });
 
 test("concurrent stale writes cannot silently replace each other, and deletion checks revisions", async (t) => {
