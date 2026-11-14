@@ -1,3 +1,4 @@
+import { openWorkspace } from "./workspace-helpers.ts";
 import { confirmReviewedImport } from "./import-helpers.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { getActiveStepResults, getCasePlanObservationId, getDiagnosticState, type DiagnosticCase } from "../../packages/diagnostic-core/src/index.ts";
@@ -22,7 +23,7 @@ async function sameCaseExceptMode(page: Page, expected: DiagnosticCase, mode: "g
 }
 
 async function beginHttpCase(page: Page) {
-  await page.goto("/");
+  await openWorkspace(page);
   if (!await page.getByRole("textbox", { name: "Your error or log" }).isVisible()) {
     await page.getByRole("button", { name: "Add an error", exact: true }).click();
   }

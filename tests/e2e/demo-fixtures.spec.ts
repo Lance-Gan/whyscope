@@ -1,3 +1,4 @@
+import { openWorkspace } from "./workspace-helpers.ts";
 import { test, expect, type Page } from "@playwright/test";
 import { captureControlledScenario } from "../support/demo-browser.ts";
 import { createCaseFromText, createDemoCase, demoCatalog, getDemoRawEvidence, getCasePlanObservationId, getDiagnosticState } from "../../packages/diagnostic-core/src/index.ts";
@@ -40,7 +41,7 @@ for (const scenario of ["connection", "javascript", "http"] as const) {
 }
 
 test("each saved simulated case opens its own captured raw evidence", async ({ page }) => {
-  await page.goto("/");
+  await openWorkspace(page);
   for (const example of demoCatalog) {
     await page.getByRole("button", { name: example.title, exact: true }).click();
     await expect(page.getByRole("heading", { name: example.title, exact: true })).toBeVisible();

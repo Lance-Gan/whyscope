@@ -1,3 +1,4 @@
+import { openWorkspace } from "./workspace-helpers.ts";
 import { confirmReviewedImport } from "./import-helpers.ts";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { createDemoCase, parseDiagnosticCase, type DiagnosticCase } from "../../packages/diagnostic-core/src/index.ts";
@@ -48,7 +49,7 @@ async function openSourceEvidence(page: Page, id: string) {
 }
 
 test("a simple captured error stays a single evidence record without invented graph structure", async ({ page }) => {
-  await page.goto("/");
+  await openWorkspace(page);
   await page.getByRole("button", { name: "Add an error", exact: true }).click();
   await page.getByRole("textbox", { name: "Your error or log" }).fill("ERR_CONNECTION_RESET");
   await page.getByRole("button", { name: "Investigate this error", exact: true }).click();
@@ -65,7 +66,7 @@ test("a simple captured error stays a single evidence record without invented gr
 });
 
 test("the controlled HTTP capture exposes only its three recorded nodes and two sourced computed associations", async ({ page }) => {
-  await page.goto("/");
+  await openWorkspace(page);
   await page.getByRole("button", { name: "API HTTP 500", exact: true }).click();
   await openAdvancedEvidence(page);
   const value = await currentCase(page);
@@ -207,7 +208,7 @@ test("graph zoom, pan and node dragging change the view without mutating the dia
   page.on("console", message => {
     if (["warning", "error"].includes(message.type()) && message.text().includes("[React Flow]")) browserErrors.push(message.text());
   });
-  await page.goto("/");
+  await openWorkspace(page);
   await page.getByRole("button", { name: "API HTTP 500", exact: true }).click();
   await openAdvancedEvidence(page);
   const before = await currentCase(page);
@@ -325,7 +326,7 @@ test("the lazy evidence workspace shows loading while keeping the same case", as
   let intercepted!: () => void;
   const requested = new Promise<void>(resolve => { intercepted = resolve; });
   await page.route("**/src/EvidenceWorkspace.tsx*", async route => { intercepted(); await gate; await route.continue(); });
-  await page.goto("/");
+  await openWorkspace(page);
   await page.getByRole("button", { name: "Open Advanced", exact: true }).click();
   const before = await currentCase(page);
   await page.getByRole("tab", { name: "Evidence", exact: true }).click();
@@ -340,7 +341,7 @@ test("the lazy evidence workspace shows loading while keeping the same case", as
 
 test("a failed lazy evidence module retains a readable source capture and reports no false success", async ({ page }) => {
   await page.route("**/src/EvidenceWorkspace.tsx*", route => route.abort("connectionfailed"));
-  await page.goto("/");
+  await openWorkspace(page);
   await page.getByRole("button", { name: "API HTTP 500", exact: true }).click();
   await page.getByRole("button", { name: "Open Advanced", exact: true }).click();
   const before = await currentCase(page);
@@ -359,7 +360,7 @@ test("the mobile demonstration keeps graph labels readable and preserves evidenc
     if (["warning", "error"].includes(message.type()) && message.text().includes("[React Flow]")) browserErrors.push(message.text());
   });
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
+  await openWorkspace(page);
   await expect(page.locator(".react-flow__node")).toHaveCount(3);
   const before = await currentCase(page);
   const measurements: { viewport: number; minRenderedLabelPx: number }[] = [];

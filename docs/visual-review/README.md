@@ -177,3 +177,25 @@ loopback `EPERM`; the same full check passed using the normal permission mechani
   minimum window width was 500px, so it is not claimed as a 390px device test.
 - T09 preserves the accepted investigation layout. Separate real user feedback
   about first-use information density is recorded for T11 in PHASE_B2.md.
+
+## T11 focused entry and source handoff (2026-11-14)
+
+Compared with the previous `canvas-after-desktop.png` first viewport, a fresh
+visitor now chooses a simulated investigation or their own error before entering
+the same evidence workspace. Existing cases and direct mode links retain access.
+
+- `t11-start-desktop.png`: fresh entry, 1440×1000.
+- `t11-start-mobile.png`: fresh entry, actual 390×844.
+- `t11-guided-entry-desktop.png`: selected HTTP sample and source-first cue, 1440×1000.
+- `t11-first-source-mobile.png`: actual source opened with the nearby Guided action, 390×844.
+
+All four final screenshots were inspected. They contain only the checked-in
+simulated case and controlled local application. No real user capture is shown.
+No page horizontal overflow was observed. Chrome DevTools separately verified
+desktop and its minimum-500px narrow window; source opening focuses the inspector
+and simple connection checks remain unresolved when an answer is unknown.
+The final 83-test suite passed twice on identical UI source hashes.
+
+Visual inspection and automated click timing are not a completed human study.
+The user's initial confusion and pending revised-flow/baseline follow-up remain
+explicit in P0_ACCEPTANCE.md.

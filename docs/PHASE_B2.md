@@ -19,8 +19,8 @@ No T12 or product expansion. Preserve the approved UI and diagnostic engine.
 | Task | Scope | State | Verification / commit |
 | --- | --- | --- | --- |
 | T09 | Secure bounded import, reviewable redaction, report export and deletion | Complete; remote verified | `26ff517`; check: 232/232; browser: 65/65; CI 43594409578 SUCCESS |
-| T10 | Structured optional advice boundary, evidence validation, deterministic fallback; test-only mocks | Verified locally | check: 248/248; browser: 71/71; checkpoint push pending; live AI deferred |
-| T11 | Full non-AI P0 regression, security/accessibility/visual/performance review | Not started | Pending |
+| T10 | Structured optional advice boundary, evidence validation, deterministic fallback; test-only mocks | Complete; remote verified | `e57f35c`; check: 248/248; browser: 71/71 + final affected 6/6; CI 43595470060 SUCCESS; live AI deferred |
+| T11 | Full non-AI P0 regression, security/accessibility/visual/performance review | Engineering verified; human gate pending | check: 248/248; browser: 83/83 twice; see P0_ACCEPTANCE.md |
 
 Complete and push a verified checkpoint before starting the next task. Record
 passed, failed, blocked and deferred checks separately. Human usability evidence

@@ -1,3 +1,4 @@
+import { openWorkspace } from "./workspace-helpers.ts";
 import { confirmReviewedImport } from "./import-helpers.ts";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { createDemoCase, getActiveStepResults, getCasePlanObservationId, getDiagnosticState, parseDiagnosticCase, type DiagnosticCase } from "../../packages/diagnostic-core/src/index.ts";
@@ -22,7 +23,7 @@ async function expectNoOverflow(page: Page) {
 
 test("a simple error offers its actual diagnostic path without a synthetic graph", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
+  await openWorkspace(page);
   await page.getByRole("button", { name: "Connection reset", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Investigation workspace", exact: true })).toBeInViewport();
   await expect(page.getByRole("heading", { name: "Connection reset", exact: true })).toBeInViewport();
@@ -47,7 +48,7 @@ test("the default HTTP demonstration connects its actual graph, timeline and sou
   page.on("request", request => {
     if (new URL(request.url()).pathname.startsWith("/api/cases") && request.method() !== "GET") uploads.push(request.url());
   });
-  await page.goto("/");
+  await openWorkspace(page);
   await expect(page.getByRole("heading", { name: "API HTTP 500", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Add an error", exact: true })).toBeInViewport();
   await expect(page.getByRole("textbox", { name: "Your error or log" })).toBeHidden();
@@ -57,8 +58,12 @@ test("the default HTTP demonstration connects its actual graph, timeline and sou
   await expect(workspace).toBeVisible();
   await expect(page.locator(".evidence-graph")).toBeInViewport();
   await expect(timeline).toBeInViewport();
-  await expect(timeline.getByRole("button", { name: /^Select event:/ }).first()).toBeInViewport({ ratio: 1 });
   await expect(inspector).toBeInViewport();
+  // The first-use guide takes one compact row; dismissing it restores the full event viewport.
+  const beforeGuideDismiss = await currentCase(page);
+  await page.getByRole("button", { name: "Hide guide", exact: true }).click();
+  expect(await currentCase(page)).toEqual(beforeGuideDismiss);
+  await expect(timeline.getByRole("button", { name: /^Select event:/ }).first()).toBeInViewport({ ratio: 1 });
   await expect(page.getByRole("heading", { name: "Capture summary", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Continue in Guided", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Guided Diagnosis", exact: true })).toHaveCount(0);
@@ -90,7 +95,7 @@ test("the default HTTP demonstration connects its actual graph, timeline and sou
 
 test("mobile intake expands with the keyboard without losing a draft or changing the active case", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
+  await openWorkspace(page);
   const toggle = page.locator('button[aria-controls="intake-content"]');
   await expect(toggle).toHaveAccessibleName("Add an error");
   const input = page.locator("#error-input");
@@ -157,7 +162,7 @@ async function expectReadableText(locator: Locator) {
 }
 
 test("warm surfaces retain readable actions, uncertainty, errors and scoped confirmation", async ({ page }) => {
-  await page.goto("/");
+  await openWorkspace(page);
   await page.getByRole("button", { name: "Add an error", exact: true }).click();
   await page.locator(".triage-limits > summary").click();
   for (const locator of [
@@ -180,7 +185,7 @@ test("warm surfaces retain readable actions, uncertainty, errors and scoped conf
 
 for (const response of ["Yes", "No", "Not sure"] as const) {
   test(`the simple decision path records ${response} through the existing engine and preserves its audit across modes`, async ({ page }) => {
-    await page.goto("/");
+    await openWorkspace(page);
     await page.getByRole("button", { name: "Connection reset", exact: true }).click();
     const original = await currentCase(page);
     const planId = getCasePlanObservationId(original)!;
@@ -228,7 +233,7 @@ test("a retained tab case takes precedence over the richer fresh demonstration",
   await page.addInitScript(cachedCase => {
     sessionStorage.setItem("whyscope.case-session.v1", JSON.stringify({ version: 1, case: cachedCase, persistence: "tab", revision: null, dirty: true, pendingSave: null }));
   }, value);
-  await page.goto("/");
+  await openWorkspace(page);
   await expect(page.getByRole("heading", { name: "JavaScript TypeError", exact: true })).toBeVisible();
   expect(await currentCase(page)).toEqual(value);
   await page.reload();
@@ -237,7 +242,7 @@ test("a retained tab case takes precedence over the richer fresh demonstration",
 });
 
 test("the original brand assets load at small sizes and preserve the accessible home control", async ({ page }) => {
-  await page.goto("/");
+  await openWorkspace(page);
   const home = page.getByRole("link", { name: "WhyScope home", exact: true });
   await expect(home).toBeVisible();
   await expect.poll(() => home.locator("img").evaluate(image => (image as HTMLImageElement).complete && (image as HTMLImageElement).naturalWidth > 0)).toBe(true);
@@ -271,7 +276,7 @@ test("the original brand assets load at small sizes and preserve the accessible 
 });
 
 test("a simple-path draft follows the same check into Guided and Advanced without recording an answer", async ({ page }) => {
-  await page.goto("/");
+  await openWorkspace(page);
   await page.getByRole("button", { name: "Connection reset", exact: true }).click();
   const original = await currentCase(page);
   const note = "Draft inspection only; I have not recorded an answer.";
@@ -300,7 +305,7 @@ test("the diagnostic path follows valid check dependencies even when stored step
   await page.addInitScript(cachedCase => {
     sessionStorage.setItem("whyscope.case-session.v1", JSON.stringify({ version: 1, case: cachedCase, persistence: "tab", revision: null, dirty: true, pendingSave: null }));
   }, value);
-  await page.goto("/");
+  await openWorkspace(page);
   const path = page.getByRole("region", { name: "Diagnostic decision path", exact: true });
   await expect(path.locator("li").first()).toHaveAttribute("aria-current", "step");
   await expect(path.locator("li").first()).toHaveAttribute("data-step-id", first.id);

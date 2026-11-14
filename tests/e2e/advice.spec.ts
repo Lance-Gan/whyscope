@@ -1,3 +1,4 @@
+import { openWorkspace } from "./workspace-helpers.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { getCasePlanObservationId, getDiagnosticState, type DiagnosticCase } from "../../packages/diagnostic-core/src/index.ts";
 import { confirmReviewedImport } from "./import-helpers.ts";
@@ -16,7 +17,7 @@ async function requestAdvice(page: Page) {
 }
 
 async function importText(page: Page, input: string) {
-  await page.goto("/");
+  await openWorkspace(page);
   await page.getByRole("button", { name: "Add an error", exact: true }).click();
   await page.getByRole("textbox", { name: "Your error or log", exact: true }).fill(input);
   await page.getByRole("button", { name: "Investigate this error", exact: true }).click();
@@ -24,7 +25,7 @@ async function importText(page: Page, input: string) {
 }
 
 test("AI remains an opt-in unavailable disclosure with local rule-based guidance and no request or case change", async ({ page }) => {
-  await page.goto("/");
+  await openWorkspace(page);
   await expect(page.locator(".react-flow__node")).toHaveCount(3);
   await expect(page.getByRole("button", { name: "Request AI explanation", exact: true })).toBeHidden();
   await expect(fallback(page)).toHaveCount(0);
@@ -100,7 +101,7 @@ test("an unsupported capture receives a clear non-AI fallback without an invente
 
 test("AI availability is keyboard accessible on mobile without overflow or state loss", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
+  await openWorkspace(page);
   const before = await snapshot(page);
   await summary(page).focus();
   await page.keyboard.press("Enter");
@@ -115,7 +116,7 @@ test("AI availability is keyboard accessible on mobile without overflow or state
 });
 
 test("AI requests stay disabled while a save is pending and do not bypass its case guard", async ({ page }) => {
-  await page.goto("/");
+  await openWorkspace(page);
   await summary(page).click();
   const before = await snapshot(page);
   let release!: () => void;

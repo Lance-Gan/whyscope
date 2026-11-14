@@ -1,10 +1,55 @@
 # WhyScope interface direction
 
-## Current direction — evidence canvas and trace identity
+## Current first-use revision — T11 formative feedback
+
+The real user reported on 2026-11-14 that the first screen had too much information,
+no clear starting point and no guidance. This is an observed usability failure,
+not evidence that an elapsed-time target was achieved. The approved canvas, brand,
+diagnostic engine and shared case remain the workspace after entry.
+
+Two bounded alternatives were considered:
+
+| Entry | Benefit | Decision |
+| --- | --- | --- |
+| Tour overlay on the existing workspace | Exposes the canvas immediately | Still exposes all unfamiliar controls underneath and adds a modal to navigate. |
+| **Focused starting point** | One clear sample action, own-error intake and quiet Advanced shortcut | Selected. Adds one deliberate click before the rich demo; no signup/upload, and returning cases/deep links bypass it. |
+
+Fresh sessions now begin with **Start an investigation**, a brief purpose statement,
+a clearly simulated HTTP 500 sample and **Use my own error**. The latter opens the
+same redaction-review input in a focused surface; it creates no case before review.
+The sample creates the existing richest reproducible fixture, with its three
+records and two supported associations. Advanced remains directly accessible.
+
+A dismissible two-step cue in the sample opens the actual selected source and
+then the existing Guided check. Source inspection waits until the lazy inspector
+is mounted. Initial-triage raw capture detail starts collapsed; Advanced retains
+its open source view. On mobile, source inspection aligns the inspector at the top
+and offers the Guided handoff beside it. Graph, timeline, provenance and alternative
+list remain meaningful interactions rather than onboarding artwork.
+
+**Start → Return to current case** hides/inerts the mounted workbench instead of
+recreating it. This preserves unsubmitted check notes, panel/technical selection,
+filters, selected evidence and canvas state. Only the intake component changes
+mounts between the two entry surfaces, preventing duplicate input IDs and cancelling
+stale file reads; its text draft stays in the existing parent state.
+
+Visual tokens, custom Trace W branding and system typography below are retained.
+The entry uses a 34px desktop / 29px narrow heading, one restrained sample surface,
+compact controls and ≥44px mobile action targets. No new font, icon library,
+dependency, Skill or MCP was added. AI availability and report controls remain
+secondary, collapsed or below the investigation.
+
+Actual automated and browser results belong in P0_ACCEPTANCE.md / STATUS.md. A
+follow-up was requested from the real user with a simple HTTP-500 text baseline;
+until feedback is received, user-study acceptance remains open. No timing or
+comparison result is inferred from browser automation.
+
+## Established workspace — evidence canvas and trace identity
 
 User-authorized structural redesign, 2026-11-14. This section supersedes the
 previous visual revisions below. Preserve the completed T05–T08 engine, data
-provenance, permissions, saved cases and diagnostic state. T09 is not authorized.
+provenance, permissions, saved cases and diagnostic state. T09 was outside this
+earlier redesign authorization; the later Phase B2 work is recorded above.
 
 ### Audit, research and alternatives
 

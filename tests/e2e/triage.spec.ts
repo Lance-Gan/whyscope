@@ -1,3 +1,4 @@
+import { openWorkspace } from "./workspace-helpers.ts";
 import { confirmReviewedImport } from "./import-helpers.ts";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { createDemoCase, parseDiagnosticCase, type DiagnosticCase } from "../../packages/diagnostic-core/src/index.ts";
@@ -45,7 +46,7 @@ test("the first case is interactive without registration and every example is cl
   page.on("request", request => {
     if (new URL(request.url()).pathname.startsWith("/api/cases") && request.method() !== "GET") contentWrites.push(request.url());
   });
-  await page.goto("/");
+  await openWorkspace(page);
   await expect(page.getByRole("heading", { name: "Investigation workspace" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "API HTTP 500", exact: true })).toBeVisible();
   await openIntake(page);
@@ -71,7 +72,7 @@ test("the first case is interactive without registration and every example is cl
 });
 
 test("supplied text goes through the classifier and unrecognized input keeps its uncertainty", async ({ page }) => {
-  await page.goto("/");
+  await openWorkspace(page);
   await openIntake(page);
   await page.getByRole("button", { name: "Investigate this error", exact: true }).click();
   await expect(page.getByRole("alert")).toContainText("Add an error message");
@@ -103,7 +104,7 @@ test("malicious capture markup is rejected without executing or caching its secr
   const injectedRequests: string[] = [];
   page.on("dialog", dialog => { dialogs.push(dialog.message()); void dialog.dismiss(); });
   page.on("request", request => { if (request.url().includes("/injected-image")) injectedRequests.push(request.url()); });
-  await page.goto("/");
+  await openWorkspace(page);
   const before = await tabSnapshot(page);
   const markup = '<img src="/injected-image" onerror="document.body.dataset.injected=\'yes\'">';
   const input = ["HTTP/1.1 500 Internal Server Error", markup, "Authorization: Bearer e2e-secret-never-store", "Cookie: session=e2e-cookie-never-store"].join("\n");
@@ -124,13 +125,13 @@ test("malicious capture markup is rejected without executing or caching its secr
 });
 
 test("keyboard users can reach the intake, submit it and open evidence", async ({ page }) => {
-  await page.goto("/");
-  await page.keyboard.press("Tab");
+  await openWorkspace(page);
+  // Entering the sample now focuses its heading; start the workspace tab-order check at its skip link.
+  await page.getByRole("link", { name: "Skip to active case", exact: true }).focus();
   await expect(page.getByRole("link", { name: "Skip to active case", exact: true })).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "WhyScope home", exact: true })).toBeFocused();
-  await page.keyboard.press("Tab");
-  await expect(page.getByRole("link", { name: "How this works", exact: true })).toBeFocused();
+  await tabTo(page, page.getByRole("link", { name: "How this works", exact: true }));
   await tabTo(page, page.getByRole("button", { name: "Add an error", exact: true }));
   await page.keyboard.press("Enter");
   await page.keyboard.press("Tab");
@@ -154,7 +155,7 @@ test("keyboard users can reach the intake, submit it and open evidence", async (
 for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844 }]) {
   test(`triage and expanded evidence fit a ${viewport.width}px viewport`, async ({ page }) => {
     await page.setViewportSize(viewport);
-    await page.goto("/");
+    await openWorkspace(page);
     await page.getByRole("button", { name: "API HTTP 500", exact: true }).click();
     await openRawCapture(page);
     await expect(page.getByLabel("Raw evidence 1", { exact: true })).toBeVisible();
@@ -171,7 +172,7 @@ for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844
 }
 
 test("reloading the tab preserves the same unsaved case and evidence", async ({ page }) => {
-  await page.goto("/");
+  await openWorkspace(page);
   await investigate(page, "TypeError: Cannot read properties of undefined (reading 'title')\n    at renderExample (controlled-example.js:4:8)");
   await expect(page.getByRole("heading", { name: "JavaScript TypeError", exact: true })).toBeVisible();
   const before = await tabSnapshot(page);
@@ -201,7 +202,7 @@ for (const condition of ["empty", "revoked"] as const) {
     await page.addInitScript(cachedCase => {
       sessionStorage.setItem("whyscope.case-session.v1", JSON.stringify({ version: 1, case: cachedCase, persistence: "tab", revision: null, dirty: true, pendingSave: null }));
     }, checked);
-    await page.goto("/");
+    await openWorkspace(page);
     await expect(page.getByRole("heading", { name: "Capture summary", exact: true })).toBeVisible();
     await expect(page.locator("#fixture-summary")).not.toBeEmpty();
     await expect(page.locator("#fixture-check")).not.toBeEmpty();
@@ -221,7 +222,7 @@ for (const condition of ["empty", "revoked"] as const) {
 }
 
 test("saving the active demo preserves an unsubmitted input draft", async ({ page }) => {
-  await page.goto("/");
+  await openWorkspace(page);
   const before = await tabSnapshot(page);
   const draft = "HTTP/1.1 503 Service Unavailable\nThis is a new draft, not the active case.";
   await openIntake(page);
@@ -241,7 +242,7 @@ test("saving the active demo preserves an unsubmitted input draft", async ({ pag
 });
 
 test("explicit consent saves a new same-origin copy that can be reopened from the server and deleted", async ({ page, context }) => {
-  await page.goto("/");
+  await openWorkspace(page);
   await investigate(page, "HTTP/1.1 500 Internal Server Error\nGET /api/controlled-example");
   const before = await tabSnapshot(page);
   const save = page.getByRole("button", { name: "Save a copy on this device", exact: true });
@@ -305,7 +306,7 @@ test("explicit consent saves a new same-origin copy that can be reopened from th
 });
 
 test("a pending save exposes loading and a failed save preserves the working case without fake success", async ({ page }) => {
-  await page.goto("/");
+  await openWorkspace(page);
   await investigate(page, "HTTP/1.1 500 Internal Server Error\nGET /api/unsaved-example");
   const before = await tabSnapshot(page);
   let release!: () => void;
@@ -360,7 +361,7 @@ test("unavailable session service leaves local investigation usable and does not
     if (new URL(request.url()).pathname.startsWith("/api/cases")) writes.push(request.url());
   });
   await page.route("**/api/session", route => route.abort("connectionfailed"));
-  await page.goto("/");
+  await openWorkspace(page);
   await expect(page.getByRole("status").filter({ hasText: "local save service is unavailable" })).toBeVisible();
   await page.getByRole("button", { name: "JavaScript TypeError", exact: true }).click();
   await expect(page.getByRole("heading", { name: "JavaScript TypeError", exact: true })).toBeVisible();

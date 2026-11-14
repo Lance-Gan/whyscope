@@ -1,4 +1,4 @@
-import { Component, Suspense, lazy, useCallback, useId, useMemo, useRef, useState, type FormEvent, type ReactNode, type RefObject } from "react";
+import { Component, Suspense, lazy, useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode, type RefObject } from "react";
 import {
   buildEvidenceView, filterEvidenceView, getEvidenceSelection,
   type DiagnosticCase, type Evidence,
@@ -45,15 +45,16 @@ function RawSource({ evidence, selected, first }: { evidence: Evidence; selected
   </details>;
 }
 
-function EvidenceDetail({ selected, headingRef }: { selected: Selection | null; headingRef: RefObject<HTMLHeadingElement | null> }) {
+function EvidenceDetail({ selected, headingRef, compact, onStartCheck }: { selected: Selection | null; headingRef: RefObject<HTMLHeadingElement | null>; compact: boolean; onStartCheck?: () => void }) {
   return <section className="evidence-detail" aria-label="Evidence detail" data-selection-key={selected?.key ?? ""}>
     <h3 ref={headingRef} tabIndex={-1}>Evidence inspector</h3>
+    {onStartCheck && <button className="source-next-check" type="button" onClick={onStartCheck}>Check this capture in Guided</button>}
     {!selected ? <p className="selection-placeholder">Select an event, record or relationship to inspect its evidence and source.</p> : <>
       <header className="section-heading"><h4>{selected.label}</h4><span className={`badge ${selected.epistemicState}`}>{selected.epistemicState}</span></header>
       <p>{selected.description}</p>
       <p className="inspector-event-time"><span>Event time · UTC</span><strong>{selected.occurredAt ?? "Unknown — not supplied"}</strong></p>
       <h4>Supporting raw evidence</h4>
-      {selected.evidence.length === 0 ? <p>No supporting raw evidence is attached to this record.</p> : selected.evidence.map((evidence, index) => <RawSource key={`${selected.key}:${evidence.id}`} evidence={evidence} selected={selected} first={index === 0} />)}
+      {selected.evidence.length === 0 ? <p>No supporting raw evidence is attached to this record.</p> : selected.evidence.map((evidence, index) => <RawSource key={`${selected.key}:${evidence.id}`} evidence={evidence} selected={selected} first={!compact && index === 0} />)}
       <details className="inspector-metadata"><summary>Record details</summary>
       <dl className="technical-facts"><dt>Record</dt><dd>{selected.ref.kind}: {selected.ref.id}</dd><dt>Event time (UTC)</dt><dd>{selected.occurredAt ?? "Unknown — not supplied"}</dd>
         {selected.relation && <><dt>Relationship type</dt><dd>{relationLabels[selected.relation.kind]}</dd><dt>Rationale</dt><dd>{selected.relation.rationale}</dd><dt>Trace ID</dt><dd>{selected.relation.traceId ?? "None supplied; no trace inferred"}</dd></>}
@@ -76,7 +77,8 @@ function RecordList({ view, selection, select }: { view: View; selection: string
   </section>;
 }
 
-function Workspace({ value }: { value: DiagnosticCase }) {
+function Workspace({ value, compact, onReady, onStartCheck }: { value: DiagnosticCase; compact: boolean; onReady?: () => void; onStartCheck?: () => void }) {
+  useEffect(() => { onReady?.(); }, [onReady]);
   const id = useId();
   const readerHeading = useRef<HTMLHeadingElement>(null);
   const view = useMemo(() => buildEvidenceView(value), [value]);
@@ -145,10 +147,10 @@ function Workspace({ value }: { value: DiagnosticCase }) {
           </button>
         </li>)}</ul>}
       </section></details>
-    </div><EvidenceDetail selected={selected} headingRef={readerHeading} /></div>
+    </div><EvidenceDetail selected={selected} headingRef={readerHeading} compact={compact} onStartCheck={onStartCheck} /></div>
   </section>;
 }
 
-export default function EvidenceWorkspace({ value }: { value: DiagnosticCase }) {
-  return <Workspace key={value.id} value={value} />;
+export default function EvidenceWorkspace({ value, compact = false, onReady, onStartCheck }: { value: DiagnosticCase; compact?: boolean; onReady?: () => void; onStartCheck?: () => void }) {
+  return <Workspace key={value.id} value={value} compact={compact} onReady={onReady} onStartCheck={onStartCheck} />;
 }

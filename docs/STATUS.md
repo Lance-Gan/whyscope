@@ -1,32 +1,34 @@
 # WhyScope — rolling state
 
 Updated: 2026-11-14 (Asia/Shanghai)
-Current task: Phase B2 / T10 — VERIFIED; checkpoint push pending
+Current task: Phase B2 / T11 — ENGINEERING VERIFIED; HUMAN ACCEPTANCE PENDING
 Branch: feat/diagnostic-completion
 Accepted base: 3d049a7faf094d6b79d6473b56efc126ed5b2fb9 (main)
 Approved remote: https://github.com/Lance-Gan/whyscope.git — PRIVATE
-Boundary: T09 → T10 → T11, one final PR to main, no automatic merge or T12
+Boundary: T09 → T10 → T11; one review PR, no auto-merge, T12 or live AI
 
 ## Completed checkpoints
 
-- T09: `26ff517ea2391e19d6be4ece8ccddcfb60d49091`, pushed and remote SHA verified. Secure local import/review, private report and deletion. `npm run check`: 232/232; browser: 65/65. GitHub CI 43594409578 SUCCESS.
-- Accepted UI/T05–T08 are integrated in main by user-merged PR #6; baseline CI 43592242051 SUCCESS. No completed work discarded.
+- T09: `26ff517ea2391e19d6be4ece8ccddcfb60d49091`, pushed and remote SHA verified. Secure local import/review, private reports and deletion. 232 core/API +65 browser tests; CI 43594409578 SUCCESS.
+- T10: `e57f35c2410d43bfba5d53d93fc3747fc8d7e188`, pushed and remote SHA verified. Structured advice validation and deterministic unavailable/fallback; mocks only in tests. 248 core/API +71 browser tests (final affected 6/6 rechecked); CI 43595470060 SUCCESS.
+- Accepted UI/T05–T08 remain integrated in main via user-merged PR #6; baseline CI 43592242051 SUCCESS.
 
-## T10 actual results
+## T11 actual results
 
-- Added provider-independent structured advice request/reply interfaces, current-case SHA snapshot binding, evidence/source/check validation and bounded rate limiting. No canonical evidence mutation. See OPTIONAL_AI.md.
-- Production AI request always returns unavailable plus deterministic current explanation/check. Mock provider and invocation harness exist only under tests/fixtures; no provider, SDK, key, AI route or external request is activated.
-- `npm run check`: PASS — typecheck, lint, 248/248 core/API tests, build. Includes 16 advice tests for malformed replies, injections, fabricated/conflicting references, revoked/model-tainted lineage, stale content, immutable case state, quotas and timeout fallback.
-- Security review found an asynchronous validation race; request/output now become independent copies before awaiting SHA. Regression proves later-installed getters are never executed.
-- `npm run test:e2e`: PASS — 71/71 Chromium tests. The six advice flows prove no added network request, current-check fallback, shared Guided/Advanced state, pending-save guards and actual 390px keyboard/overflow behavior.
-- Chrome DevTools reviewed actual desktop unavailable/fallback disclosure; no external resource requests and no overflow. Production bundle scan found no mock provider/harness markers or OpenAI/Anthropic endpoints. No new dependencies/tools. `git diff --check` passed.
+- Addressed real first-use confusion with a focused start, sample/own-error/Advanced entry, actual source-to-check guidance and collapsed initial raw detail. Kept the warm-white identity, graph/timeline/inspector and diagnostic engine.
+- Browser QA found and fixed lazy source-readiness, lost offline-service notice and Start/Return draft/view loss. The workbench now stays mounted and inert while hidden. Notes, selected tabs, evidence and filters survive returning.
+- `npm run check`: PASS — typecheck, lint, 248/248 core/API tests, production build. Final frozen `npm run test:e2e`: 83/83 twice (35.1s, 34.5s), zero retries, matching UI source hashes. Prior failed/interrupted runs are not counted as final passes.
+- Native security/API/demo checks: 120/120 PASS. Official `npm audit`: 181 dependencies, 0 known vulnerabilities, no installs/updates. Exact commands, limits and repaired defects are in P0_ACCEPTANCE.md and P0_SECURITY_REVIEW.md.
+- Chrome DevTools checked actual desktop/narrow entry, source opening, Guided handoff and connection Yes/Not sure → unresolved with no fabricated graph. Final console error/warning list empty. MCP minimum width is 500px; actual 390×844 screenshots and keyboard/overflow tests use Playwright.
+- Four controlled T11 screenshots reviewed in visual-review. 128-node graph sanity: cold719–764ms, warm150–159ms, selection102–110ms, filter106–107ms including Playwright waits; not human timing/FPS/production claims.
+- No new dependency, Skill, MCP, AI key/provider, production access or external deployment. Temporary test listeners are stopped; isolated local preview remains http://127.0.0.1:4183/.
 
-## Incomplete / deferred
+## Pending / deferred
 
-- T10 checkpoint push pending. T11 not started. Live model integration/verification remains deferred, not tested or complete.
-- Real first-use feedback reported excessive information and no clear starting point. T11 must fix and re-evaluate; user study is not passed, and no timed/baseline comparison was supplied.
-- Redaction is best effort; HAR/JSON/image/OCR imports remain unavailable. No public hosting/deployment. Local OS isolation limits and the known non-failing ReactFlow build notice remain.
+- T11/P0 is NOT marked complete. Initial real-user feedback was negative; the revised entry and simple-text baseline follow-up was requested and remains unanswered. This required human gate cannot be inferred from passing tests.
+- T11 engineering checkpoint commit/push and a single draft review PR are being prepared; references will be recorded after remote verification.
+- Live AI integration/verification remains deferred and untested. Redaction is best effort, HAR/JSON/image/OCR imports unavailable, downloaded reports cannot be recalled, local OS isolation limits remain. No public deployment. Existing non-failing ReactFlow build notice remains.
 
 ## Next action
 
-Commit and verify the T10 checkpoint push, then start T11 P0 hardening and the first-use fix.
+Obtain the real revised-flow/baseline feedback and resolve any remaining P0 usability issue before completing T11 or marking the review PR ready.
