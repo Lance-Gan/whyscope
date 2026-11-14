@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { parseDiagnosticCase, type DiagnosticCase } from "../../packages/diagnostic-core/src/index.ts";
+import { createDemoCase, parseDiagnosticCase, type DiagnosticCase } from "../../packages/diagnostic-core/src/index.ts";
 import { createEvidenceGraphFixture } from "../fixtures/evidence-graph.ts";
 
 async function currentCase(page: Page): Promise<DiagnosticCase> {
@@ -48,6 +48,7 @@ async function openSourceEvidence(page: Page, id: string) {
 
 test("a simple captured error stays a single evidence record without invented graph structure", async ({ page }) => {
   await page.goto("/");
+  await page.getByRole("button", { name: "Add an error", exact: true }).click();
   await page.getByRole("textbox", { name: "Your error or log" }).fill("ERR_CONNECTION_RESET");
   await page.getByRole("button", { name: "Investigate this error", exact: true }).click();
   await openAdvancedEvidence(page);
@@ -92,6 +93,7 @@ test("the controlled HTTP capture exposes only its three recorded nodes and two 
   await page.getByRole("button", { name: "Graph and timeline", exact: true }).click();
   await expect(graphNode(page, response.id)).toHaveClass(/selected/);
   const relation = value.relations[0]!;
+  await openDetails(page.locator(".relationship-disclosure"));
   await page.getByRole("button", { name: `Inspect relationship: Computed association ${relation.id}`, exact: true }).click();
   await expect(graphEdge(page, relation.id)).toHaveClass(/selected/);
   const reader = page.getByRole("region", { name: "Evidence detail", exact: true });
@@ -122,7 +124,9 @@ test("suggestions are visibly dashed and distinct from explicit sourced trace me
   expect(suggestedDash).not.toBe("none");
   expect(suggestedDash).not.toBe(explicitDash);
   await expect(graphEdge(page, suggested.id)).toHaveClass(/relation-suggested/);
-  await expect(page.getByText("Dashed: suggestion, not established", { exact: true })).toBeVisible();
+  await expect(page.locator(".graph-legend .legend-suggested")).toHaveText("Suggested relationship");
+  await expect(page.locator(".graph-legend")).toContainText("Associations, not proven causes");
+  await openDetails(page.locator(".relationship-disclosure"));
   await page.getByRole("button", { name: `Inspect relationship: Explicit trace link ${explicit.id}`, exact: true }).click();
   const reader = page.getByRole("region", { name: "Evidence detail", exact: true });
   await expect(reader).toHaveAttribute("data-selection-key", `relation:${explicit.id}`);
@@ -133,6 +137,7 @@ test("suggestions are visibly dashed and distinct from explicit sourced trace me
     await openSourceEvidence(page, id);
     await expect(reader.getByLabel(`Raw evidence ${id}`, { exact: true })).toHaveText(fixture.evidence.find(evidence => evidence.id === id)!.content);
   }
+  await openDetails(page.locator(".relationship-disclosure"));
   await page.getByRole("button", { name: `Inspect relationship: Suggested relationship ${suggested.id}`, exact: true }).click();
   await expect(reader).toContainText("unproven hypothesis");
   await openDetails(reader.locator(".inspector-metadata"));
@@ -309,6 +314,10 @@ test("128 authored nodes render and warm selection and filtering finish within t
 });
 
 test("the lazy evidence workspace shows loading while keeping the same case", async ({ page }) => {
+  const simple = createDemoCase("connection", { caseId: "case-lazy-simple", ownerId: "lazy-boundary-fixture", retention: "session" });
+  await page.addInitScript(value => {
+    sessionStorage.setItem("whyscope.case-session.v1", JSON.stringify({ version: 1, case: value, persistence: "tab", revision: null, dirty: true, pendingSave: null }));
+  }, simple);
   let release!: () => void;
   const gate = new Promise<void>(resolve => { release = resolve; });
   let intercepted!: () => void;
@@ -339,4 +348,44 @@ test("a failed lazy evidence module retains a readable source capture and report
   await page.getByText("Open raw capture", { exact: true }).click();
   await expect(page.getByLabel("Raw evidence 1", { exact: true })).toHaveText(before.evidence[0]!.content);
   expect(await currentCase(page)).toEqual(before);
+});
+
+test("the mobile demonstration keeps graph labels readable and preserves evidence through responsive layout changes", async ({ page }, testInfo) => {
+  const browserErrors: string[] = [];
+  page.on("pageerror", error => browserErrors.push(error.message));
+  page.on("console", message => {
+    if (["warning", "error"].includes(message.type()) && message.text().includes("[React Flow]")) browserErrors.push(message.text());
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await expect(page.locator(".react-flow__node")).toHaveCount(3);
+  const before = await currentCase(page);
+  const measurements: { viewport: number; minRenderedLabelPx: number }[] = [];
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+    await page.setViewportSize(viewport);
+    await expect.poll(() => page.locator(".react-flow__node").first().evaluate(element => (element as HTMLElement).style.width)).toBe(viewport.width === 390 ? "150px" : "232px");
+    const renderedLabelSize = () => page.locator(".react-flow__node").evaluateAll(nodes => Math.min(...nodes.map(node => {
+      const label = node.querySelector(".graph-node-label")!;
+      const scale = node.getBoundingClientRect().width / (node as HTMLElement).offsetWidth;
+      return Number.parseFloat(getComputedStyle(label).fontSize) * scale;
+    })));
+    // A nominal 15px CSS font is not enough if fit-to-view scales it down.
+    await expect.poll(renderedLabelSize).toBeGreaterThanOrEqual(12);
+    measurements.push({ viewport: viewport.width, minRenderedLabelPx: await renderedLabelSize() });
+    const widths = await page.evaluate(() => ({ viewport: innerWidth, root: document.documentElement.scrollWidth, body: document.body.scrollWidth }));
+    expect(widths.root).toBeLessThanOrEqual(widths.viewport);
+    expect(widths.body).toBeLessThanOrEqual(widths.viewport);
+    expect(await currentCase(page)).toEqual(before);
+  }
+  const event = before.observations.find(observation => observation.occurredAt !== null)!;
+  await graphNode(page, event.id).click();
+  const reader = page.getByRole("region", { name: "Evidence detail", exact: true });
+  await expect(reader).toHaveAttribute("data-selection-key", `observation:${event.id}`);
+  const evidence = before.evidence.find(record => event.evidenceIds.includes(record.id))!;
+  await openSourceEvidence(page, evidence.id);
+  await expect(reader.getByLabel(`Raw evidence ${evidence.id}`, { exact: true })).toHaveText(evidence.content);
+  await expect(page.getByRole("button", { name: `Select event: ${event.summary}`, exact: true })).toHaveAttribute("aria-pressed", "true");
+  expect(await currentCase(page)).toEqual(before);
+  expect(browserErrors).toEqual([]);
+  await testInfo.attach("responsive-label-size.json", { body: Buffer.from(JSON.stringify(measurements, null, 2)), contentType: "application/json" });
 });

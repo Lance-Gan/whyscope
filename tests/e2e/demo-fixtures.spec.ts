@@ -1,6 +1,14 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 import { captureControlledScenario } from "../support/demo-browser.ts";
 import { createCaseFromText, createDemoCase, demoCatalog, getDemoRawEvidence, getCasePlanObservationId, getDiagnosticState } from "../../packages/diagnostic-core/src/index.ts";
+
+async function openRawCapture(page: Page) {
+  const collection = page.locator("details.original-capture");
+  if (await collection.count() && !await collection.evaluate(element => (element as HTMLDetailsElement).open)) {
+    await collection.locator(":scope > summary").click();
+  }
+  await page.getByText("Open raw capture", { exact: true }).click();
+}
 
 for (const scenario of ["connection", "javascript", "http"] as const) {
   test(`controlled ${scenario} example repeats through the real intake path`, async ({ page }) => {
@@ -36,8 +44,8 @@ test("each saved simulated case opens its own captured raw evidence", async ({ p
   for (const example of demoCatalog) {
     await page.getByRole("button", { name: example.title, exact: true }).click();
     await expect(page.getByRole("heading", { name: example.title, exact: true })).toBeVisible();
-    await expect(page.locator("#fixture-source")).toContainText("Simulated");
-    await page.getByText("Open raw capture", { exact: true }).click();
+    await expect(page.locator("#active-case > .case-header .badge")).toHaveText("Simulated");
+    await openRawCapture(page);
     const value = createDemoCase(example.id, { caseId: `example-${example.id}`, ownerId: "local-example-reader", retention: "session" });
     await expect(page.locator("#fixture-evidence details").first().locator("pre")).toHaveText(getDemoRawEvidence(value));
     await expect(page.locator("#fixture-check")).not.toBeEmpty();

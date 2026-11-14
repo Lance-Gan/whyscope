@@ -105,7 +105,7 @@ function Workspace({ value }: { value: DiagnosticCase }) {
   }
 
   return <section className="evidence-workspace" aria-label="Evidence workspace">
-    <header className="evidence-toolbar"><div><h3>Evidence workspace</h3><p className="field-hint">Select a record to trace it to its source.</p></div>
+    <header className="evidence-toolbar"><div><h3>Investigation canvas</h3><p className="field-hint">Select a record to trace it to its source.</p></div>
       <div className="evidence-view-switch" role="group" aria-label="Evidence display">
         <button type="button" aria-pressed={display === "graph"} onClick={() => setDisplay("graph")}>Graph and timeline</button>
         <button type="button" aria-pressed={display === "list"} onClick={() => setDisplay("list")}>Evidence list</button>
@@ -121,13 +121,14 @@ function Workspace({ value }: { value: DiagnosticCase }) {
     </form></details>
     <p role="status" className="evidence-counts" data-visible-nodes={filtered.nodes.length} data-visible-edges={filtered.edges.length}>{filtered.nodes.length} records · {filtered.edges.length} sourced relationships · {filtered.timeline.unknown.length} with unknown event time</p>
     {(filter.from || filter.to || !filter.includeUnknown) && <span className="filter-active">Time filter active</span>}</div>
-    {selected && <div className="selected-source-shortcut"><p role="status" className="field-hint">Selected: {selected.label}</p><button type="button" onClick={() => { readerHeading.current?.focus({ preventScroll: true }); readerHeading.current?.scrollIntoView({ block: "start" }); }}>Open selected source</button></div>}
+
     {view.excludedRelationIds.length > 0 && <p className="field-hint">{view.excludedRelationIds.length} {view.excludedRelationIds.length === 1 ? "relationship lacks" : "relationships lack"} supporting evidence and {view.excludedRelationIds.length === 1 ? "is" : "are"} not drawn.</p>}
     <div className="evidence-layout"><div className="evidence-overview">
       {display === "list" ? list : filtered.graphSupported ? <>
-        <div className="graph-legend"><span>Solid: recorded or computed association</span><span>Dashed: suggestion, not established</span><span>Dotted: time correlation only</span></div>
         <CanvasBoundary fallback={list}><Suspense fallback={<><p role="status">Loading the evidence graph. The record list is available now.</p>{list}</>}><EvidenceCanvas view={filtered} selectedKey={activeKey} onSelect={select} /></Suspense></CanvasBoundary>
+        <div className="graph-legend" aria-label="Relationship legend">{[...new Set(filtered.edges.map(edge => edge.kind))].map(kind => <span key={kind} className={`legend-${kind}`}>{relationLabels[kind]}</span>)}<span>Associations, not proven causes</span></div>
       </> : <><p className="graph-empty">{view.graphSupported ? "No sourced relationships remain in this filter. Inspect the matching records below." : "This capture has no sourced relationships to draw. Inspect its evidence without inventing a graph."}</p>{list}</>}
+    {selected && <div className="selected-source-shortcut"><p role="status" className="field-hint">Selected: {selected.label}</p><button type="button" onClick={() => { readerHeading.current?.focus({ preventScroll: true }); readerHeading.current?.scrollIntoView({ block: "start" }); }}>Open selected source</button></div>}
       <section className="incident-timeline" aria-label="Incident timeline"><h4>Incident timeline</h4><p className="field-hint">Recorded event times in UTC. Proximity or ordering does not establish cause.</p>
         <ol className="timeline-known">{filtered.timeline.known.map(node => <li key={node.key} className="timeline-event">
           <button type="button" aria-label={`Select event: ${node.label}`} aria-pressed={activeKey === node.key} data-record-key={node.key} onClick={() => select(node.key)}><time dateTime={node.occurredAt!}>{node.occurredAt}</time><strong>{node.label}</strong><span>{node.epistemicState}</span></button>
@@ -137,13 +138,13 @@ function Workspace({ value }: { value: DiagnosticCase }) {
           <button type="button" aria-label={`Select event: ${node.label}`} aria-pressed={activeKey === node.key} data-record-key={node.key} onClick={() => select(node.key)}><strong>{node.label}</strong><span>{node.epistemicState} · Time unknown</span></button>
         </li>)}</ul></div>}
       </section>
-      <section className="evidence-relations" aria-label="Evidence relationships"><h4>Relationships &amp; sources</h4>
+      <details className="relationship-disclosure"><summary>Relationships &amp; sources <span>{filtered.edges.length}</span></summary><section className="evidence-relations" aria-label="Evidence relationships">
         {filtered.edges.length === 0 ? <p>No sourced relationship is available in this view.</p> : <ul>{filtered.edges.map(edge => <li key={edge.key}>
           <button type="button" aria-label={`Inspect relationship: ${relationLabels[edge.kind]} ${edge.ref.id}`} aria-pressed={activeKey === edge.key} data-relation-key={edge.key} data-kind={edge.kind} onClick={() => select(edge.key)}>
             <span className={`relation-kind relation-${edge.kind}`}>{relationLabels[edge.kind]}</span><span>{edge.rationale}</span><small>{edge.epistemicState} · {edge.evidenceIds.length} supporting {edge.evidenceIds.length === 1 ? "record" : "records"}</small>
           </button>
         </li>)}</ul>}
-      </section>
+      </section></details>
     </div><EvidenceDetail selected={selected} headingRef={readerHeading} /></div>
   </section>;
 }

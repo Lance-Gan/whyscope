@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <style>
+    .trace { stroke: #293846; }
+    .endpoint { fill: #426b91; }
+    @media (prefers-color-scheme: dark) {
+      .trace { stroke: #f7f8fa; }
+      .endpoint { fill: #9abddd; }
+    }
+  </style>
+  <path class="trace" d="M5 7 10 25 16 14 22 25 25.5 13" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect class="endpoint" x="25" y="5" width="5" height="5" rx="1"/>
+</svg>

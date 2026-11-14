@@ -104,3 +104,64 @@ After: [simple case](revision-desktop-simple.png),
 All images use the existing controlled Simulated examples. The local preview
 remains available for user review at `http://127.0.0.1:4173/`; no public deployment,
 personal browser profile, account or production capture is involved.
+
+## Evidence canvas / original identity redesign — 2026-11-14
+
+This is a separate, user-authorized structural revision on top of the first warm
+workspace revision. The previous images and review records above are preserved.
+All new screenshots use only existing controlled **Simulated** fixtures; there
+are no personal accounts, production captures or invented graph data.
+
+| View | Before | After |
+| --- | --- | --- |
+| HTTP desktop, 1440×900 | [Before](canvas-before-desktop.png) | [Canvas + inspector + timeline](canvas-after-desktop.png) |
+| HTTP mobile, true 390×844 | [Before](canvas-before-mobile.png) | [Entry](canvas-after-mobile.png) |
+| Source selection | — | [Desktop selected event](canvas-after-desktop-selected.png), [mobile canvas](canvas-after-mobile-canvas.png), [mobile inspector](canvas-after-mobile-inspector.png) |
+| Simple / Guided / Advanced | — | [Simple decision path](canvas-after-simple.png), [Guided](canvas-after-guided.png), [Advanced](canvas-after-advanced.png), [mobile path](canvas-after-mobile-path.png) |
+| Original identity | Previous CSS document symbol | [Three concepts and small-size review](canvas-brand-review.png), [SVG concepts](brand-directions.svg), [decision](brand-exploration.md) |
+
+Actual review and refinements:
+
+- Chrome DevTools inspected desktop and narrow rendering, selected a captured
+  timeline event and confirmed the same graph node/raw source; expanded time
+  filtering; used the mobile source jump and confirmed focus on the inspector;
+  answered Not sure, undid the answer and opened Advanced without manufacturing
+  relationships. The inspected page reported no console warnings/errors.
+- The MCP browser enforces an actual 500px minimum even when 390px is requested.
+  Therefore true 390px screenshots, filter expansion, keyboard navigation and
+  responsive measurements use isolated Playwright Chromium. No MCP permissions
+  were broadened and no personal browser profile was used.
+- First review showed the timeline slightly below the desktop viewport and
+  mobile graph text too small. The final layout removes a duplicate overview
+  row, integrates mode controls with the case header, reduces navigation height
+  and gives mobile nodes their own width/spacing. These are presentation changes.
+- At 1440×900 the graph and inspector start at y=346.98 (previous graph y=463);
+  graph height is 360px and the two timed event buttons end at y=888.72. At
+  390×844 the case starts at y=207.5 (previous y=409) and canvas at y=647.5.
+  Mobile requires scrolling between the canvas, timeline and inspector, with a
+  labeled source-jump action; it is not claimed to show all three at once.
+- Actual widths 320, 390, 768, 1024, 1280, 1440 and 1920 all matched document width;
+  screenshot capture reported zero page errors. At 390px the expanded UTC filter
+  also stays within the viewport. A responsive test measures node font size
+  multiplied by the actual render scale and requires ≥12px through
+  390→1440→390, while checking unchanged canonical case data.
+- Body/secondary/action/semantic text contrast is sampled from rendered styles
+  against actual background colors; the existing ≥4.5:1 assertions pass. Mobile
+  primary controls remain 44px high; visible keyboard focus and reduced motion
+  are retained. This is focused accessibility verification, not a full audit.
+- 217 core/API tests pass. Final browser suite: **47/47**, retaining the preceding
+  39 and adding eight path/default/state/brand/responsive checks. Typecheck,
+  lint and build pass. Valid reversed step arrays are ordered by actual
+  prerequisites for display without modifying their stored order. Revoked
+  captures cannot be answered from the new initial path.
+- Latest 128-node/127-relation headless test: cold 764ms, warm 147ms, selection
+  119ms, filter 97ms, including test waits. These are local end-to-end observations,
+  not production latency, frame rate or a timed novice usability study.
+- SVG XML/no-script/no-external-resource validation passed. The original mark
+  was visually checked at 16/20/24/32px, monochrome and three near-white surfaces;
+  light and dark favicons and the path-based wordmark all loaded correctly.
+
+Known non-blocking output: the existing React Flow `use client` bundler notice,
+expected module-abort message in the lazy fallback test, and test-server SIGTERM
+143 after passing teardown. The first unprivileged API test attempt received
+loopback `EPERM`; the same full check passed using the normal permission mechanism.
