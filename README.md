@@ -8,9 +8,12 @@ source are inspectable without registration. Explicitly saved cases use private
 local files behind an anonymous, owner-scoped loopback API.
 
 Guided and Advanced workflows share the same case, check engine and permissions;
-see [investigation modes](docs/INVESTIGATION_MODES.md). Advanced evidence includes
-a sourced 2D graph, synchronized timeline, UTC filters and keyboard-accessible
-record list; see [evidence workspace](docs/EVIDENCE_WORKSPACE.md).
+see [investigation modes](docs/INVESTIGATION_MODES.md). The compact warm workspace
+puts complex evidence beside initial triage: choose API HTTP 500 to explore its
+sourced graph, synchronized timeline and inspector immediately. Simple errors
+retain a lightweight capture/check flow. Advanced includes the same evidence
+workspace with UTC filters and a keyboard-accessible list; see
+[evidence workspace](docs/EVIDENCE_WORKSPACE.md).
 File upload, AI services and deployment are outside the
 current implementation.
 

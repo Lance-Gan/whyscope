@@ -1,10 +1,15 @@
 # Sourced evidence workspace (T08)
 
-Open Advanced → Evidence to inspect the existing case through a 2D graph,
-incident timeline, record list and raw source reader. All four share one selected
+Choose the HTTP example to inspect its evidence alongside initial triage, or open
+Advanced → Evidence for the existing case's 2D graph, incident timeline, record
+list and raw source reader. Simple errors retain a lightweight capture/check flow.
+All four evidence views share one selected
 record. Selecting a timeline event highlights its graph node when that node has a
 sourced relationship; selecting a relationship opens its rationale and support.
-The list and source shortcut provide keyboard and narrow-screen alternatives.
+The first actual record is selected for reading without changing the case. Its
+first raw capture opens immediately; secondary record/source metadata stays
+available in disclosures. The list and source shortcut provide keyboard and
+narrow-screen alternatives. Desktop uses the adjacent inspector directly.
 
 ## Evidence contract
 
@@ -31,7 +36,8 @@ source text never becomes executable markup or an instruction.
 
 ## Time, display and failure behavior
 
-From/To are inclusive **UTC event-time** bounds. Unknown-time records have a
+Expand **Filter by event time** for inclusive **UTC event-time** From/To bounds.
+An active-filter label remains visible when the controls are collapsed. Unknown-time records have a
 separate group and explicit inclusion control; collection time never fills gaps.
 An edge remains only when both endpoints remain. Support can still be opened in
 the reader even if its timestamp is outside the visible interval; it is not added
@@ -40,7 +46,8 @@ back to the filtered timeline. Invalid intervals leave the previous filter intac
 Selection, filters and dragged positions are local display state and may reset
 when leaving the panel, changing cases or reloading. They do not change case
 identity, diagnostic progress, permissions, evidence or saved revisions. Pan,
-zoom and drag use pinned React Flow 12.12.1. The workspace and canvas load lazily;
+zoom and drag use pinned React Flow 12.12.1. Complex initial triage and Advanced
+reuse one workspace component. The workspace and canvas load lazily when needed;
 loading states preserve the case, and module failures retain a readable record or
 raw capture fallback. No new schema, persistence route or external service is used.
 
@@ -54,13 +61,19 @@ raw capture fallback. No new schema, persistence route or external service is us
   2 computed associations, no trace IDs), reader/list/timeline synchronization,
   suggested styling, filters, real pan/zoom/drag, 390px keyboard navigation,
   lazy-load success/failure and 128-node responsiveness.
-- Full T01–T08 regression gate: 217 core/API tests and 35 browser checks passed.
+- At the T08 checkpoint, 217 core/API tests and 35 browser checks passed.
   The 128-node run measured 726ms cold load, 146ms warm mount, 101ms selection and
   101ms filtering. These include Playwright waits on one local headless run, not
   frame-rate benchmarks, a user study or production latency guarantees.
 - Build passes with a non-blocking Rolldown notice about React Flow's `use client`
   directive in this client-only Vite application. The graph's separate JS chunk
-  is about 61kB gzip; home/Guided do not eagerly download it.
+  is about 61kB gzip at that checkpoint.
+
+The subsequent UI revision preserves these checks and adds four focused tests:
+first-screen investigation, complex source continuity, mobile input/keyboard
+state and rendered text contrast. The actual latest totals and screenshot
+measurements are recorded in STATUS and visual-review. Simple initial triage and
+Guided still avoid eager graph loading; a complex triage preview loads it on demand.
 
 Actual checkpoint/CI state is in [STATUS](STATUS.md), and controlled screenshots
 and visual review are in [visual-review](visual-review/README.md).
