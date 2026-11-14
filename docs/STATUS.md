@@ -2,25 +2,24 @@
 
 Updated: 2026-11-14 (Asia/Shanghai)
 Batch: T05 → T06 → T07 → T08 only; T09 not authorized
-Current task: T06 — verified locally; checkpoint push pending; T07/T08 not started
+Current task: T07 — verified locally; checkpoint push pending; T08 not started
 Branch: feat/interactive-diagnostics
 Accepted main: 69616f554eb84d9754eff60976e74161cceda23c (merged PR #2)
-Last verified push: T05 0f7a48089a8d717a7f5dc378b4f4e9b1fecfc294
+Last verified push: T06 39651a87827d1b027ef2fc2c5c51236bdf690902; CI 43573044019 success
 Approved remote: https://github.com/Lance-Gan/whyscope.git — PRIVATE
 
 ## Actual results
 
-- T05 complete: 180 tests + 4 browser tests, real three-scenario captures, verified push, CI 43571514007 success. T01–T04 preserved; 72 old engine outputs compared identical.
-- T06 adds React initial triage, real classifier/unknown handling, raw source reader, same-origin local API, explicit device-copy retention, tab reload and save/conflict/delete recovery. No MCP changes; only Anthropic text-based frontend-design evaluated/applied after comparison, no Skill installation/hooks. Design: UI_DESIGN_BRIEF.md.
-- `npm run check`: 201/201 tests PASS; typecheck/lint/build PASS, including pending-save navigation guard. `npm audit --audit-level=low`: 0 vulnerabilities.
-- `npm run test:e2e`: 17/17 PASS (8.3s): no-login demos, real classification, unknown/empty/revoked, inert markup/redaction, keyboard, 1440/390px, exact tab reload, actual save/read/delete, multi-tab 409 recovery, draft preservation, delayed/failed save and offline session.
-- Session save recovery tests use actual FileCaseStore: lost response retries the same candidate; dirty changes require explicit discard to reload. No successful save reported before confirmation.
-- Existing DevTools MCP: built desktop/narrow rendering, switches and raw reader reviewed. Actual minimum narrow width 500px; Playwright verified true 390px. Synthetic screenshots and measured contrast in docs/visual-review/.
-- Fixed mobile case discoverability, unsubmitted-draft loss, legal empty/revoked-case rendering and stale revision recovery during review.
-- Playwright default SIGKILL left a synthetic test lock; isolated reproduction confirmed cause. Now sends SIGTERM (5s grace), each run has its own ignored data path. Latest run .cache/e2e-data-68111 lock absent; no user lock removed.
+- T05: 180 tests + 4 browser checks, actual controlled captures; 0f7a480 verified push/CI. T06: 201 tests + 17 browser checks, desktop/390px review; 39651a8 verified push/CI. Full ledger: FRONTEND_BATCH.md.
+- T07 adds optional Guided/direct Advanced on the same CaseSession; one allowed check/rationale, evidence/hypotheses/history panels, simple/technical explanations, explicit undo, read-only source permissions and scoped outcomes. No core/schema/API change or new dependency.
+- `npm run check`: 201/201 PASS; typecheck/lint/build PASS. `npm run test:e2e`: 26/26 PASS (10.1s), including 9 investigation tests and all T05/T06 regressions.
+- Browser tests compare the entire case allowing only displayMode differences across repeated switches/reloads: identity, input, evidence, permissions, active answers and verification remain identical. Actual POST/PUT/GET/DELETE confirms saved recovery.
+- No/Not sure remain unresolved; undo retains history. Missing/revoked sources do not grant new access. Two Yes answers confirm captured symptom/context only; root cause remains unknown and repairs untested. Fixture answers remain Simulated.
+- Reviewed saved-link loading, same-mode clean reload, internal link/hash preservation, draft notes surviving copy-save and delayed-save return navigation; all targeted browser regressions PASS.
+- Existing DevTools MCP inspected actual desktop and narrow mode switching/permissions. Isolated Playwright verified 390px, keyboard controls and no overflow. Screenshots reviewed and saved under docs/visual-review; no MCP reinstall or permission broadening.
 
 ## Limits / next action
 
-- Local trusted-device prototype, best-effort redaction, one plan/case, no saved-case listing or account recovery. Keep durable links and delete before losing anonymous cookie access. No production access/deployment/merge.
-- First useful interaction is tested, not a completed user study. Guided/Advanced and graph are not yet implemented. Pending response cannot survive a closed tab if browser storage itself is unavailable; UI reports memory-only limits.
-- Next: commit and verify the T06 push, then implement T07 shared investigation modes.
+- Local trusted-device prototype; best-effort redaction; one plan/case; no saved-case listing or account recovery. Retain durable links and delete before losing anonymous session access. Notes not yet recorded are editing drafts, not persisted audit evidence.
+- Graph/timeline remain T08. No user-study claim, production access, deployment or automatic merge. Only Anthropic frontend-design text guidance used; no installed Skill bundles/hooks.
+- Next: commit and verify the T07 push, then implement the T08 sourced graph and timeline.

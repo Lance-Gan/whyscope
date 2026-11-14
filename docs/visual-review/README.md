@@ -25,5 +25,17 @@ Images: [desktop](t06-desktop.png), [mobile entry](t06-mobile-entry.png),
 [mobile active case](t06-mobile-case.png).
 
 This review is engineering verification, not a user study or proof that novices
-complete an investigation in 20 seconds. Guided/Advanced and graph review follow
-only after their task checkpoints.
+complete an investigation in 20 seconds. Graph review follows its task checkpoint.
+
+## T07 shared workflows
+
+DevTools inspected Advanced checks and switched the same captured HTTP case to
+Guided; source permissions and identity remained readable. Desktop styling keeps
+the evidence sheet, while Advanced tabs add direct access to evidence, hypotheses
+and audit history. Screenshot review verified readable raw/source metadata and
+clear uncertainty. True 390px Guided and keyboard/tab flows had no page overflow.
+26/26 combined E2E passed, including loading, saved-link navigation and conflicts.
+
+Images: [Guided desktop](t07-guided-desktop.png),
+[Advanced evidence](t07-advanced-desktop.png),
+[Guided mobile](t07-guided-mobile.png).

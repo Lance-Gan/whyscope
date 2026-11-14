@@ -7,9 +7,10 @@ reported signal, remaining unknowns, and a safe next check. Raw evidence and its
 source are inspectable without registration. Explicitly saved cases use private
 local files behind an anonymous, owner-scoped loopback API.
 
-Guided/Advanced investigation workflows and the interactive graph/timeline are
-not yet implemented; they remain T07/T08. File upload, AI services, and deployment
-are also outside the current implementation.
+Guided and Advanced workflows share the same case, check engine and permissions;
+see [investigation modes](docs/INVESTIGATION_MODES.md). The interactive graph and
+timeline remain T08. File upload, AI services and deployment are outside the
+current implementation.
 
 ## Local setup
 
@@ -103,6 +104,5 @@ See [README_START_HERE.md](README_START_HERE.md) for the planning-document index
 [docs/GITHUB_SYNC.md](docs/GITHUB_SYNC.md) for the approved private branch/PR workflow.
 The authorized Phase A checkpoint ledger is [docs/PHASE_A.md](docs/PHASE_A.md).
 The current frontend checkpoint ledger is [docs/FRONTEND_BATCH.md](docs/FRONTEND_BATCH.md).
-The homepage implementation does not imply final T06 acceptance or completion of
-later tasks; observed commands, browser review and checkpoint results are recorded
-in `docs/STATUS.md`.
+Observed commands, browser review, task boundaries and verified checkpoint results
+are recorded in `docs/STATUS.md`.

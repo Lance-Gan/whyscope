@@ -34,8 +34,8 @@ public hosting of either the development server or preview.
 Opening an example or submitting text creates a case in the browser. The shared
 intake redacts text and uses the same classifier as the controlled fixtures;
 examples remain Simulated. The page shows initial triage and raw/source evidence,
-not a completed diagnosis or tested repair. Guided/Advanced workflows and the
-graph/timeline remain T07/T08.
+not a completed diagnosis or tested repair. Guided/Advanced workflows share this
+same case and persistence boundary; the graph/timeline remains T08.
 
 The redacted working case uses tab session storage, with an explicit memory-only
 notice when storage is unavailable. Reloading can restore that tab case. Input
@@ -117,8 +117,7 @@ dev/preview API boundaries and native command shutdown checks, plus the core sui
 `npm run test:e2e` exercises browser flows separately. Some sandboxes require
 normal permission approval to bind local test ports. The standalone API is also
 tested through `npm run api`, since compiled test output alone does not validate
-Node's native TypeScript runtime. These describe the checks, not an assertion that
-the current T06 acceptance gate has passed; consult `docs/STATUS.md` for results.
+Node's native TypeScript runtime. Consult `docs/STATUS.md` for the actual task acceptance results.
 
 This protects sessions within a trusted local OS account; local files are not
 encrypted, cookies have no port isolation, and an attacker controlling the same

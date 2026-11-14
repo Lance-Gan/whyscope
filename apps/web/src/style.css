@@ -592,3 +592,122 @@ pre {
   padding:8px 12px;
   background:transparent;
 }
+
+/* Investigation extends the same evidence sheet; no second case or permission model. */
+.mode-entry { padding: 24px 32px; border-top: 1px solid var(--line); }
+.mode-entry > p { font-size: 13px; color: var(--muted); margin: 8px 0 16px; }
+.mode-entry > div { display: flex; gap: 10px; flex-wrap: wrap; }
+.mode-entry button.primary { width: auto; }
+.mode-entry .field-hint { margin: 10px 0 0; font-size: 11px; }
+.is-investigating { grid-template-columns: minmax(210px,260px) minmax(0,1fr); gap: 36px; }
+.is-investigating h1 { font-size: 38px; }
+.investigation-context > button { background: transparent; font-size: 12px; }
+.investigation-context h2 { font-size: 13px; letter-spacing: 0; margin: 30px 0 8px; }
+.investigation-context > p { font-size: 16px; font-weight: 600; margin: 8px 0 13px; }
+.investigation-context pre { max-height: 220px; font-size: 10px; background: #e5ebf3; }
+.investigation-context p.field-hint { font-size: 12px; font-weight: 400; }
+.restore-status { padding: 20px 32px; font-size: 14px; background: #eef1ff; }
+.investigation { min-width: 0; }
+.investigation-mode-switch { display: flex; padding: 20px 28px; gap: 8px; border-bottom: 1px solid var(--line); }
+.investigation-mode-switch button { flex: 1; background: #f7f9fc; font-size: 13px; }
+.investigation-mode-switch button[aria-pressed=true] { background: #374bc2; border-color: #374bc2; color: white; }
+.investigation-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 18px 28px; }
+.investigation-body { padding: 24px 28px; }
+.guided-check { padding: 0; }
+.check-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; margin-bottom: 18px; }
+.check-header h3 { font-size: 20px; line-height: 1.4; }
+.check-header .badge { flex-shrink: 0; }
+.check-rationale { color: var(--muted); font-size: 14px; line-height: 1.6; margin: 13px 0; }
+.check-action { padding: 14px 16px; margin: 16px 0; background: #eef2fc; border-left: 3px solid #374bc2; font-size: 14px; }
+.check-note { display: block; margin: 18px 0 14px; font-size: 13px; font-weight: 600; }
+.check-note textarea { display: block; width: 100%; min-height: 76px; resize: vertical; margin-top: 8px; padding: 11px; border: 1px solid #acbbce; border-radius: 6px; color: #172438; background: #f9fbfd; font-size: 13px; font-weight: 400; }
+.check-answers { display: flex; gap: 10px; flex-wrap: wrap; margin: 18px 0; }
+.check-answers button { min-width: 88px; }
+.check-answers button:first-child { background: #374bc2; color: white; border-color: #374bc2; }
+.check-outcome { border-left: 3px solid #51796e; background: #eef6f4; padding: 17px 18px; margin: 18px 0; font-size: 13px; }
+.check-outcome h3 { margin-bottom: 8px; }
+.check-outcome p + p { margin-top: 8px; }
+.investigation-tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--line); padding: 0 24px; }
+.investigation-tabs button { border: none; border-radius: 0; border-bottom: 3px solid transparent; font-size: 13px; padding: 12px 16px; }
+.investigation-tabs button[aria-selected=true] { border-bottom-color: var(--action); color: var(--action); background: #f2f4fd; }
+.investigation-panel { min-width: 0; }
+.investigation-summary { font-size: 13px; color: var(--muted); margin: 12px 0 20px; }
+.hypothesis-list { margin: 0; padding: 0; list-style: none; }
+.hypothesis-list > li { padding: 16px 0; border-bottom: 1px solid var(--line); }
+.hypothesis-list p { font-size: 14px; margin: 10px 0; }
+.audit-history { padding-left: 20px; font-size: 13px; }
+.audit-entry { padding: 13px 0; border-bottom: 1px solid var(--line); }
+.audit-entry p { margin: 7px 0; }
+.permissions-panel { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 10px; font-size: 12px; }
+.permissions-panel ul { padding-left: 18px; }
+.permissions-panel li { margin-bottom: 12px; }
+.explanation-toggle { padding: 9px 0; font-size: 12px; }
+.explanation-toggle p { color: var(--muted); margin: 8px 0; font-size: 13px; }
+.explanation-toggle button { color: var(--action); border: 0; background: transparent; min-height: 36px; padding: 6px 0; font-size: 12px; text-decoration: underline; text-underline-offset: 3px; }
+@media(max-width: 1000px) {
+  .is-investigating { grid-template-columns: minmax(180px,220px) minmax(0,1fr); gap: 24px; }
+  .is-investigating h1 { font-size: 32px; }
+}
+@media(max-width: 720px) {
+  .is-investigating .intro { margin-bottom: 17px; }
+  .investigation-context pre, .investigation-context > .field-hint { display: none; }
+  .investigation-context h2 { margin-top: 18px; }
+  .is-investigating { gap: 20px; }
+  .mode-entry, .investigation-body { padding: 22px 20px; }
+  .mode-entry > div { flex-direction: column; }
+  .investigation-mode-switch { padding: 16px; gap: 6px; }
+  .investigation-mode-switch button { font-size: 12px; padding: 10px 8px; }
+  .investigation-tabs { padding: 0 12px; }
+  .investigation-tabs button { flex: 1; padding: 10px 8px; font-size: 12px; }
+  .check-header { flex-direction: column; gap: 8px; }
+}
+
+.help-panel { max-width:850px; margin:24px auto 0; padding:24px 28px; background:#fff; border:1px solid var(--line); border-radius:10px; }
+.help-panel h2 { font-size:22px; margin-bottom:12px; }
+.help-panel p { font-size:14px; margin:10px 0; }
+.help-panel button { margin-top:6px; }
+@media(max-width:720px){.help-panel{margin:20px 18px 0;padding:20px;}}
+.investigation-toolbar { flex-direction: column; align-items: stretch; border-bottom: 1px solid var(--line); padding: 20px 28px; }
+.investigation-toolbar .field-hint { margin-bottom: 0; }
+.investigation-mode-switch { padding: 0; border: 0; }
+.investigation-summary { display: flex; flex-wrap: wrap; gap: 9px 20px; padding: 14px 28px; margin: 0; background: #f6f8fc; border-bottom: 1px solid var(--line); font-size: 11px; }
+.investigation-panel { padding: 24px 28px; }
+.investigation-panel > .evidence-section { padding: 0; border: 0; background: transparent; }
+.guided-check > h3 { font-size: 21px; line-height: 1.45; letter-spacing: -.35px; }
+.check-number { font-size: 12px; color: var(--muted); }
+.check-header { margin-bottom: 12px; }
+.investigation-explanation p { font-size: 14px; line-height: 1.6; }
+.explanation-toggle { display: inline-block; border: 0; min-height: 36px; background: transparent; padding: 7px 0; color: var(--action); font-size: 12px; text-decoration: underline; text-underline-offset: 3px; }
+.check-action h4 { margin: 0 0 7px; font-size: 12px; }
+.guided-check > textarea { display: block; width: 100%; min-height: 76px; resize: vertical; padding: 11px; border: 1px solid #acbbce; border-radius: 6px; color: #172438; background: #f9fbfd; font-size: 13px; }
+.check-note { margin-bottom: 8px; }
+.technical-facts { display: grid; grid-template-columns: 110px minmax(0,1fr); gap: 7px 14px; font-size: 12px; margin: 14px 0; }
+.technical-facts dt { color: var(--muted); }
+.technical-facts dd { margin: 0; overflow-wrap: anywhere; }
+.recorded-answers { margin: 24px 0; padding-top: 18px; border-top: 1px solid var(--line); }
+.recorded-answers h4 { font-size: 14px; margin: 0 0 8px; }
+.recorded-answers ol { padding-left: 20px; }
+.recorded-answers li { padding: 10px 0; font-size: 13px; }
+.recorded-answers li > div { margin-bottom: 8px; }
+.recorded-answers button, .audit-entry > button { font-size: 12px; padding: 8px 12px; }
+.answer-label { display: inline-block; margin-left: 10px; font-size: 12px; color: #374bc2; background: #eef1ff; border-radius: 3px; padding: 2px 7px; }
+.investigation-body > .evidence-section { margin: 24px -28px -24px; }
+.permissions-panel { padding: 4px 28px 12px; margin: 0; }
+.permissions-panel h4 { margin: 16px 0 10px; }
+.source-unavailable { padding: 15px 28px; font-size: 13px; color: #795218; background: #fff7e5; }
+.no-plan p { margin-top: 12px; font-size: 14px; }
+.audit-history { padding: 0; }
+.audit-history > ol { padding-left: 20px; }
+.audit-entry h4 { margin: 0; }
+.audit-status { color: var(--muted); }
+.hypothesis-list article { border-top: 1px solid var(--line); padding: 12px 0; }
+.hypothesis-list h4 { font-size: 14px; margin: 7px 0; }
+.verification-history { font-size: 12px; }
+@media(max-width: 720px) {
+  .investigation-toolbar, .investigation-panel { padding: 20px; }
+  .investigation-summary { padding: 12px 20px; gap: 6px 14px; }
+  .investigation-body > .evidence-section { margin-left: -20px; margin-right: -20px; }
+  .permissions-panel { padding-left: 20px; padding-right: 20px; }
+  .technical-facts { grid-template-columns: 90px minmax(0,1fr); gap: 7px 10px; }
+  .check-header { flex-direction: row; }
+}

@@ -17,8 +17,8 @@ One final PR to main after T08; no automatic merge, deployment or T09.
 | Task | Acceptance evidence | State |
 | --- | --- | --- |
 | T05 | Repeated headless Chrome reset / real faulty-app TypeError / actual HTTP500; same intake path; all fixture evidence Simulated; raw evidence accessible; no invented server traces | PASS — 0f7a480; remote SHA verified; CI success, 180 tests + 4 E2E |
-| T06 | UI_DESIGN_BRIEF alternatives/chosen system + at-most-one evaluated design skill; English no-login immediate triage; real classifier/unknown handling; desktop/mobile/keyboard E2E and DevTools visual review | Local PASS — 201 tests + 17 E2E; final checkpoint pending |
-| T07 | Guided one-check+rationale and flexible/direct Advanced; same case/evidence/permissions; repeated switches and reload preserve input, results and scoped verification; simple/technical explanations | Not started |
+| T06 | UI_DESIGN_BRIEF alternatives/chosen system + at-most-one evaluated design skill; English no-login immediate triage; real classifier/unknown handling; desktop/mobile/keyboard E2E and DevTools visual review | PASS — 39651a8; remote SHA verified; CI success, 201 tests + 17 E2E |
+| T07 | Guided one-check+rationale and flexible/direct Advanced; same case/evidence/permissions; repeated switches and reload preserve input, results and scoped verification; simple/technical explanations | Local PASS — 201 tests + 26 E2E; checkpoint pending |
 | T08 | Evidence-supported 2D graph/timeline, typed source links, reader synchronization, time filtering, pan/zoom, list/keyboard alternative, distinct proposed edges, no invented nodes/telemetry; 100+ node responsiveness | Not started |
 
 ## Design and tool boundaries
