@@ -22,6 +22,9 @@ async function sameCaseExceptMode(page: Page, expected: DiagnosticCase, mode: "g
 
 async function beginHttpCase(page: Page) {
   await page.goto("/");
+  if (!await page.getByRole("textbox", { name: "Your error or log" }).isVisible()) {
+    await page.getByRole("button", { name: "Add an error", exact: true }).click();
+  }
   await page.getByRole("textbox", { name: "Your error or log" }).fill(selectedInput);
   await page.getByRole("button", { name: "Investigate this error", exact: true }).click();
   await expect(page.getByRole("heading", { name: "API HTTP 500", exact: true })).toBeVisible();

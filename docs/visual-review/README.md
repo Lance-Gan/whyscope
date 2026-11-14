@@ -61,3 +61,46 @@ Images: [selected graph and reader](t08-evidence-desktop.png),
 [mobile records](t08-evidence-mobile.png), [mobile source reader](t08-source-mobile.png).
 Only the existing controlled Simulated HTTP example is shown; IDs are generated
 local example IDs. No user diagnostic data was captured or uploaded.
+
+## Warm workspace revision (2026-11-14)
+
+Compared a compact investigation desk with a linear investigation document and
+selected the desk. The existing built UI was inspected before edits: at desktop
+1440 × 900, workflow entry started at y=885; at the actual 500px DevTools minimum,
+the case began at y=981. The revision removes the marketing-sized heading and
+outer card, narrows intake, folds mobile input and time filters, and places the
+timeline before long relationship explanations. Guided pairs its check with
+existing raw captures; Advanced shares the same quiet surfaces and controls.
+
+DevTools reviewed actual desktop and narrow layouts, mode switching, event/source
+selection, filter disclosure and the keyboard-focus source shortcut. An intermediate
+revision still put the timeline at y=889; further header/selection consolidation
+and a two-column desktop event strip now make both real controlled HTTP events
+fully visible (bottom y=895), with graph top y=463 and inspector top y=428. These
+measurements are for 1440 × 900, not a promise for every screen size.
+
+Isolated Playwright verified and captured true 390 × 844: the initial case begins
+at y=409, document width equals 390px, and the screenshot session has zero page
+errors. The original 35 E2E checks remain, with four additional checks covering
+first-screen interaction, real source selection/case immutability, mobile draft
+and focus continuity, and actual rendered text contrast ≥4.5:1. A strengthened
+test requires a whole first timeline event in the viewport before any scrolling.
+The final gate is 217 core/API tests and 39 browser checks (18.1s), all passed.
+
+Final 128-node/127-edge headless measurements: cold 759ms, warm 170ms, selection
+147ms, filtering 91ms, including Playwright waits. These are local engineering
+measurements, not FPS, production latency or a 10–20-second novice user study.
+The 10–20-second interaction target is supported by an immediate real case and
+one-click complex evidence access; no user timing study was performed.
+
+Before: [desktop](revision-before-desktop.png), [390px mobile](revision-before-mobile.png).
+
+After: [simple case](revision-desktop-simple.png),
+[complex initial triage](revision-desktop-investigation.png),
+[Guided](revision-desktop-guided.png), [Advanced](revision-desktop-advanced.png),
+[mobile entry](revision-mobile-entry.png), [mobile evidence](revision-mobile-evidence.png),
+[mobile inspector](revision-mobile-inspector.png).
+
+All images use the existing controlled Simulated examples. The local preview
+remains available for user review at `http://127.0.0.1:4173/`; no public deployment,
+personal browser profile, account or production capture is involved.

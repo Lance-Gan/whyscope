@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { createDemoCase, parseDiagnosticCase, type DiagnosticCase } from "../../packages/diagnostic-core/src/index.ts";
 
 interface TabSnapshot {
@@ -11,7 +11,21 @@ async function tabSnapshot(page: Page): Promise<TabSnapshot> {
   return page.evaluate(() => JSON.parse(sessionStorage.getItem("whyscope.case-session.v1") ?? "null") as TabSnapshot);
 }
 
+async function openIntake(page: Page) {
+  if (!await page.getByRole("textbox", { name: "Your error or log" }).isVisible()) {
+    await page.getByRole("button", { name: "Add an error", exact: true }).click();
+  }
+}
+
+async function tabTo(page: Page, target: Locator) {
+  for (let press = 0; press < 12 && !await target.evaluate(element => element === document.activeElement); press++) {
+    await page.keyboard.press("Tab");
+  }
+  await expect(target).toBeFocused();
+}
+
 async function investigate(page: Page, input: string) {
+  await openIntake(page);
   await page.getByRole("textbox", { name: "Your error or log" }).fill(input);
   await page.getByRole("button", { name: "Investigate this error", exact: true }).click();
 }
@@ -22,7 +36,7 @@ test("the first case is interactive without registration and every example is cl
     if (new URL(request.url()).pathname.startsWith("/api/cases") && request.method() !== "GET") contentWrites.push(request.url());
   });
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Turn an error into your next check." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Investigation workspace" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Connection reset", exact: true })).toBeVisible();
   await expect(page.getByRole("textbox", { name: "Your error or log" })).toBeEnabled();
   await expect(page.getByRole("button", { name: /sign in|sign up|register/i })).toHaveCount(0);
@@ -30,7 +44,7 @@ test("the first case is interactive without registration and every example is cl
   for (const title of ["Connection reset", "JavaScript TypeError", "API HTTP 500"]) {
     await page.getByRole("button", { name: title, exact: true }).click();
     await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
-    await expect(page.locator("#active-case .badge")).toHaveText("Simulated");
+    await expect(page.locator("#active-case > .case-header .badge")).toHaveText("Simulated");
     for (const heading of ["What the capture shows", "What remains unknown", "Your next safe check"]) {
       await expect(page.getByRole("heading", { name: heading, exact: true })).toBeVisible();
     }
@@ -52,7 +66,7 @@ test("supplied text goes through the classifier and unrecognized input keeps its
   await expect(page.getByRole("heading", { name: "Connection reset", exact: true })).toBeVisible();
   await investigate(page, "HTTP/1.1 500 Internal Server Error\nGET /api/report");
   await expect(page.getByRole("heading", { name: "API HTTP 500", exact: true })).toBeVisible();
-  await expect(page.locator("#active-case .badge")).toHaveText("User-supplied");
+  await expect(page.locator("#active-case > .case-header .badge")).toHaveText("User-supplied");
   await expect(page.locator("#fixture-summary")).toContainText("500");
   let snapshot = await tabSnapshot(page);
   expect(snapshot.case.observations[0]?.kind).toBe("http");
@@ -102,15 +116,13 @@ test("keyboard users can reach the intake, submit it and open evidence", async (
   await expect(page.getByRole("link", { name: "WhyScope home", exact: true })).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "How this works", exact: true })).toBeFocused();
-  await page.keyboard.press("Tab");
-  await expect(page.getByRole("textbox", { name: "Your error or log" })).toBeFocused();
+  await tabTo(page, page.getByRole("textbox", { name: "Your error or log" }));
   await page.keyboard.insertText("HTTP/1.1 500 Internal Server Error");
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "Investigate this error", exact: true })).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { name: "API HTTP 500", exact: true })).toBeFocused();
-  await page.keyboard.press("Tab");
-  await expect(page.locator("summary").filter({ hasText: "Open raw capture" })).toBeFocused();
+  await tabTo(page, page.locator("summary").filter({ hasText: "Open raw capture" }));
   await page.keyboard.press("Enter");
   await expect(page.getByLabel("Raw evidence 1", { exact: true })).toBeVisible();
 });
@@ -122,6 +134,7 @@ for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844
     await page.getByRole("button", { name: "API HTTP 500", exact: true }).click();
     await page.getByText("Open raw capture", { exact: true }).click();
     await expect(page.getByLabel("Raw evidence 1", { exact: true })).toBeVisible();
+    await openIntake(page);
     await expect(page.getByRole("textbox", { name: "Your error or log" })).toBeVisible();
     const width = await page.evaluate(() => ({ viewport: innerWidth, document: document.documentElement.scrollWidth, body: document.body.scrollWidth }));
     expect(width.document).toBeLessThanOrEqual(width.viewport);

@@ -6,7 +6,8 @@ import "@xyflow/react/dist/style.css";
 type View = ReturnType<typeof buildEvidenceView>;
 interface Props { view: View; selectedKey: string | null; onSelect: (key: string) => void }
 const labels = { "explicit-trace": "Explicit trace link", computed: "Computed association", "occurred-near-in-time": "Time correlation", suggested: "Suggested relationship" } as const;
-const edgeColors = { "explicit-trace": "#32726c", computed: "#596bb5", "occurred-near-in-time": "#64748b", suggested: "#936521" } as const;
+const canvasLabels = { "explicit-trace": "Trace link", computed: "Computed", "occurred-near-in-time": "Time correlation", suggested: "Suggested" } as const;
+const edgeColors = { "explicit-trace": "var(--verified)", computed: "var(--action)", "occurred-near-in-time": "var(--muted)", suggested: "var(--hypothesis)" } as const;
 
 function SelectionViewport({ selectedKey, edges, container }: { selectedKey: string | null; edges: View["edges"]; container: RefObject<HTMLDivElement | null> }) {
   const flow = useReactFlow();
@@ -43,7 +44,7 @@ function Canvas({ view, selectedKey, onSelect }: Props) {
     selected: node.key === selectedKey,
     data: { label: <><span className="graph-node-kind">{node.category}</span><strong className="graph-node-label">{node.label}</strong><span className="graph-node-state">{node.epistemicState}</span></> },
     ariaLabel: `${node.label}. ${node.epistemicState}. Select to inspect evidence.`,
-    style: { width: 220, minHeight: 90, borderColor: node.key === selectedKey ? "#374bc2" : "#aab9cc", background: node.key === selectedKey ? "#eef1ff" : "#fff" },
+    style: { width: 220, minHeight: 90, borderColor: node.key === selectedKey ? "var(--action)" : "var(--stroke)", background: node.key === selectedKey ? "var(--selection)" : "var(--paper)" },
     draggable: true, connectable: false, deletable: false,
   })), [graphNodes, selectedKey]);
   const [nodes, setNodes] = useState<Node[]>(definitions);
@@ -57,11 +58,11 @@ function Canvas({ view, selectedKey, onSelect }: Props) {
     });
   }, [definitions]);
   const edges = useMemo<Edge[]>(() => view.edges.map(edge => ({
-    id: edge.key, source: edge.from, target: edge.to, label: labels[edge.kind],
+    id: edge.key, source: edge.from, target: edge.to, label: canvasLabels[edge.kind],
     selected: edge.key === selectedKey, className: `relation-${edge.kind}`,
     ariaLabel: `${labels[edge.kind]}. ${edge.epistemicState}. Select to inspect source evidence.`,
     style: { stroke: edgeColors[edge.kind], strokeWidth: edge.key === selectedKey ? 3 : 1.7, strokeDasharray: edge.kind === "suggested" ? "8 5" : edge.kind === "occurred-near-in-time" ? "2 5" : undefined },
-    labelStyle: { fill: "#31445f", fontSize: 12 }, labelBgStyle: { fill: "#f8fafc", fillOpacity: 0.95 },
+    labelStyle: { fill: "var(--ink)", fontSize: 12 }, labelBgStyle: { fill: "var(--canvas)", fillOpacity: 0.95 },
     focusable: true, deletable: false, reconnectable: false,
   })), [view.edges, selectedKey]);
   const changeNodes = useCallback((changes: NodeChange[]) => {
@@ -84,7 +85,7 @@ function Canvas({ view, selectedKey, onSelect }: Props) {
         "edge.a11yDescription.default": "Press Enter or Space to inspect the relationship and its supporting evidence. Relationships cannot be edited or deleted here.",
       }}>
       <SelectionViewport selectedKey={selectedKey} edges={view.edges} container={container} />
-      <Background color="#d9e1eb" gap={22} /><Controls position="bottom-right" showInteractive={false} />
+      <Background color="var(--line)" gap={22} /><Controls position="bottom-right" showInteractive={false} />
     </ReactFlow>
   </div>;
 }

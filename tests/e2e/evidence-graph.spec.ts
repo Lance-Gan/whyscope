@@ -36,6 +36,16 @@ async function transform(locator: Locator) {
   return locator.evaluate(element => (element as HTMLElement).style.transform);
 }
 
+async function openDetails(details: Locator) {
+  if (!await details.evaluate(element => (element as HTMLDetailsElement).open)) {
+    await details.locator(":scope > summary").click();
+  }
+}
+
+async function openSourceEvidence(page: Page, id: string) {
+  await openDetails(page.getByRole("region", { name: "Evidence detail", exact: true }).locator(`.raw-source[data-evidence-id="${id}"]`));
+}
+
 test("a simple captured error stays a single evidence record without invented graph structure", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("textbox", { name: "Your error or log" }).fill("ERR_CONNECTION_RESET");
@@ -71,13 +81,13 @@ test("the controlled HTTP capture exposes only its three recorded nodes and two 
   const timeline = page.getByRole("region", { name: "Incident timeline", exact: true });
   await timeline.getByRole("button", { name: `Select event: ${event.summary}`, exact: true }).click();
   await expect(graphNode(page, event.id)).toHaveClass(/selected/);
-  await page.getByText(`Open source evidence ${evidence.id}`, { exact: true }).click();
+  await openSourceEvidence(page, evidence.id);
   await expect(page.getByLabel(`Raw evidence ${evidence.id}`, { exact: true })).toHaveText(evidence.content);
   await expect(timeline.getByRole("button", { name: `Select event: ${event.summary}`, exact: true })).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Evidence list", exact: true }).click();
   await expect(page.getByRole("button", { name: `Select evidence: ${event.summary}`, exact: true })).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: `Select evidence: ${response.summary}`, exact: true }).click();
-  await page.getByText(`Open source evidence ${value.evidence[0]!.id}`, { exact: true }).click();
+  await openSourceEvidence(page, value.evidence[0]!.id);
   await expect(page.getByLabel(`Raw evidence ${value.evidence[0]!.id}`, { exact: true })).toHaveText(value.evidence[0]!.content);
   await page.getByRole("button", { name: "Graph and timeline", exact: true }).click();
   await expect(graphNode(page, response.id)).toHaveClass(/selected/);
@@ -87,9 +97,10 @@ test("the controlled HTTP capture exposes only its three recorded nodes and two 
   const reader = page.getByRole("region", { name: "Evidence detail", exact: true });
   await expect(reader).toHaveAttribute("data-selection-key", `relation:${relation.id}`);
   await expect(reader).toContainText(relation.rationale);
+  await openDetails(reader.locator(".inspector-metadata"));
   await expect(reader).toContainText("None supplied; no trace inferred");
   for (const id of relation.evidenceIds) {
-    await reader.getByText(`Open source evidence ${id}`, { exact: true }).click();
+    await openSourceEvidence(page, id);
     await expect(reader.getByLabel(`Raw evidence ${id}`, { exact: true })).toHaveText(value.evidence.find(record => record.id === id)!.content);
   }
   expect(await currentCase(page)).toEqual(value);
@@ -115,14 +126,16 @@ test("suggestions are visibly dashed and distinct from explicit sourced trace me
   await page.getByRole("button", { name: `Inspect relationship: Explicit trace link ${explicit.id}`, exact: true }).click();
   const reader = page.getByRole("region", { name: "Evidence detail", exact: true });
   await expect(reader).toHaveAttribute("data-selection-key", `relation:${explicit.id}`);
+  await openDetails(reader.locator(".inspector-metadata"));
   await expect(reader).toContainText(explicit.traceId!);
   await expect(reader).toContainText("simulated");
   for (const id of explicit.evidenceIds) {
-    await reader.getByText(`Open source evidence ${id}`, { exact: true }).click();
+    await openSourceEvidence(page, id);
     await expect(reader.getByLabel(`Raw evidence ${id}`, { exact: true })).toHaveText(fixture.evidence.find(evidence => evidence.id === id)!.content);
   }
   await page.getByRole("button", { name: `Inspect relationship: Suggested relationship ${suggested.id}`, exact: true }).click();
   await expect(reader).toContainText("unproven hypothesis");
+  await openDetails(reader.locator(".inspector-metadata"));
   await expect(reader).toContainText("None supplied; no trace inferred");
   expect(await currentCase(page)).toEqual(fixture);
 });
@@ -133,6 +146,7 @@ test("event-time filters include boundaries and never substitute collection time
   const timeline = page.getByRole("region", { name: "Incident timeline", exact: true });
   await expect(counts).toHaveAttribute("data-visible-nodes", "16");
   await timeline.getByRole("button", { name: "Select event: Authored event 000", exact: true }).click();
+  await openDetails(page.locator(".time-controls"));
   await page.getByLabel("From (UTC)", { exact: true }).fill("2026-11-14T01:00:04");
   await page.getByLabel("To (UTC)", { exact: true }).fill("2026-11-14T01:00:08");
   await page.getByRole("checkbox", { name: "Include unknown event times", exact: true }).uncheck();
@@ -167,7 +181,8 @@ test("event-time filters include boundaries and never substitute collection time
   await timeline.getByRole("button", { name: "Select event: Authored event 003", exact: true }).click();
   const reader = page.getByRole("region", { name: "Evidence detail", exact: true });
   await expect(reader).toContainText("Unknown — not supplied");
-  await reader.getByText("Open source evidence graph-evidence-003", { exact: true }).click();
+  await openSourceEvidence(page, "graph-evidence-003");
+  await openDetails(reader.locator('.raw-source[data-evidence-id="graph-evidence-003"] .raw-metadata'));
   await expect(reader).toContainText("2026-11-14T02:00:00.000Z");
   await page.getByRole("button", { name: "Clear time filter", exact: true }).click();
   await expect(counts).toHaveAttribute("data-visible-nodes", "16");
@@ -236,8 +251,14 @@ test("the mobile evidence list offers keyboard selection and source access synch
   const reader = page.getByRole("region", { name: "Evidence detail", exact: true });
   await expect(reader).toHaveAttribute("data-selection-key", "observation:graph-observation-001");
   await expect(page.getByRole("button", { name: "Select event: Authored event 001", exact: true })).toHaveAttribute("aria-pressed", "true");
-  await reader.locator("summary").filter({ hasText: "Open source evidence graph-evidence-001" }).focus();
+  const sourceDetails = reader.locator('.raw-source[data-evidence-id="graph-evidence-001"]');
+  await sourceDetails.locator(":scope > summary").focus();
+  if (await sourceDetails.evaluate(element => (element as HTMLDetailsElement).open)) {
+    await page.keyboard.press("Enter");
+    await expect(reader.getByLabel("Raw evidence graph-evidence-001", { exact: true })).toBeHidden();
+  }
   await page.keyboard.press("Enter");
+  await expect(reader.getByLabel("Raw evidence graph-evidence-001", { exact: true })).toBeVisible();
   await expect(reader.getByLabel("Raw evidence graph-evidence-001", { exact: true })).toHaveText(fixture.evidence[1]!.content);
   for (const mode of ["Graph and timeline", "Evidence list"]) {
     await page.getByRole("button", { name: mode, exact: true }).focus();
@@ -256,7 +277,7 @@ test("128 authored nodes render and warm selection and filtering finish within t
   await expect(page.locator(".react-flow__node")).toHaveCount(128);
   await expect(page.locator(".react-flow__edge")).toHaveCount(127);
   const coldLoadMs = performance.now() - coldStart;
-  await expect(page.locator("#active-case .badge").first()).toHaveText("Simulated");
+  await expect(page.locator("#active-case > .case-header .badge").first()).toHaveText("Simulated");
   await page.getByRole("tab", { name: "Checks", exact: true }).click();
   const warmStart = performance.now();
   await page.getByRole("tab", { name: "Evidence", exact: true }).click();
@@ -268,6 +289,7 @@ test("128 authored nodes render and warm selection and filtering finish within t
   await expect(page.getByRole("region", { name: "Evidence detail", exact: true })).toHaveAttribute("data-selection-key", "observation:graph-observation-064");
   await expect(graphNode(page, "graph-observation-064")).toHaveClass(/selected/);
   const selectionMs = performance.now() - selectionStart;
+  await openDetails(page.locator(".time-controls"));
   await page.getByLabel("From (UTC)", { exact: true }).fill("2026-11-14T01:00:30");
   await page.getByLabel("To (UTC)", { exact: true }).fill("2026-11-14T01:01:00");
   await page.getByRole("checkbox", { name: "Include unknown event times", exact: true }).uncheck();
