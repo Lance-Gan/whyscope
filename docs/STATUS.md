@@ -20,6 +20,7 @@ Draft PR: https://github.com/Lance-Gan/whyscope/pull/7 → main (OPEN, not merge
 - Practice answers cannot replace the current case or carry into a fresh case. Browser coverage verifies saved case, mode, evidence selection/time filter, unsubmitted note/input and pending-save protection.
 - `npm run check`: PASS — typecheck/lint, 248/248 core/API tests, production build. Focused browser checks: 20/20 PASS. Final full `npm run test:e2e`: 91/91 PASS (38.2s), zero retries. Earlier full91 run also passed before the last desktop-focus refinement.
 - Actual desktop and narrow Chrome DevTools walkthrough plus Playwright true390 keyboard/layout checks; four new controlled screenshots reviewed. Tightened mobile spacing/focus and kept exit/restart visible. Original case snapshot unchanged after tutorial; final MCP warning/error list empty.
+- Tutorial checkpoint `4ef98d8f13d0205ca7a727af3d2d632fe61a7938` committed and pushed; remote SHA independently matched. Staged paths/diff, credential patterns and PNG metadata reviewed. PR #7 stays OPEN/draft. Push CI43618331489 and PR CI43618337830 are in progress at this checkpoint; see PR checks for their final status.
 - No external AI, install, public deployment or next task. Preview remains http://127.0.0.1:4183/; use Start → Start the tutorial for an existing case.
 
 ## Earlier T11 results (2026-11-14)
