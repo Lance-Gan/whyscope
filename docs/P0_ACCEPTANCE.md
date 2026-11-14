@@ -3,7 +3,9 @@
 Reviewed 2026-11-14 on `feat/diagnostic-completion`, after verified T09 `26ff517`
 and T10 `e57f35c`. **Engineering checks pass; overall P0 acceptance is still open
 for the real-user follow-up and baseline comparison.** This is not a production
-release, a completed user study or live-model verification.
+release, a completed user study or live-model verification. Engineering checkpoint
+`b66fe81` is pushed and remotely verified; [draft PR #7](https://github.com/Lance-Gan/whyscope/pull/7)
+targets main and has not been merged.
 
 ## Executed checks
 

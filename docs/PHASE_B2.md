@@ -20,7 +20,7 @@ No T12 or product expansion. Preserve the approved UI and diagnostic engine.
 | --- | --- | --- | --- |
 | T09 | Secure bounded import, reviewable redaction, report export and deletion | Complete; remote verified | `26ff517`; check: 232/232; browser: 65/65; CI 43594409578 SUCCESS |
 | T10 | Structured optional advice boundary, evidence validation, deterministic fallback; test-only mocks | Complete; remote verified | `e57f35c`; check: 248/248; browser: 71/71 + final affected 6/6; CI 43595470060 SUCCESS; live AI deferred |
-| T11 | Full non-AI P0 regression, security/accessibility/visual/performance review | Engineering verified; human gate pending | check: 248/248; browser: 83/83 twice; see P0_ACCEPTANCE.md |
+| T11 | Full non-AI P0 regression, security/accessibility/visual/performance review | Engineering verified; human gate pending | `b66fe81` pushed, remote verified; check: 248/248; browser: 83/83 twice; draft PR #7; see P0_ACCEPTANCE.md |
 
 Complete and push a verified checkpoint before starting the next task. Record
 passed, failed, blocked and deferred checks separately. Human usability evidence
@@ -36,3 +36,9 @@ not a passed P0 user study. T11 must provide a focused first-use starting point
 and progressive disclosure while retaining the evidence workspace and direct
 Advanced access, then request a real follow-up. No baseline preference or timed
 result was supplied; neither may be invented.
+
+## Review
+
+One [draft PR #7](https://github.com/Lance-Gan/whyscope/pull/7) targets main.
+It remains unmerged and draft until the real revised-flow/baseline response is
+received and the T11 usability gate is resolved. No T12 or live AI work began.

@@ -6,6 +6,7 @@ Branch: feat/diagnostic-completion
 Accepted base: 3d049a7faf094d6b79d6473b56efc126ed5b2fb9 (main)
 Approved remote: https://github.com/Lance-Gan/whyscope.git — PRIVATE
 Boundary: T09 → T10 → T11; one review PR, no auto-merge, T12 or live AI
+Draft PR: https://github.com/Lance-Gan/whyscope/pull/7 → main (OPEN, not merged)
 
 ## Completed checkpoints
 
@@ -26,7 +27,7 @@ Boundary: T09 → T10 → T11; one review PR, no auto-merge, T12 or live AI
 ## Pending / deferred
 
 - T11/P0 is NOT marked complete. Initial real-user feedback was negative; the revised entry and simple-text baseline follow-up was requested and remains unanswered. This required human gate cannot be inferred from passing tests.
-- T11 engineering checkpoint commit/push and a single draft review PR are being prepared; references will be recorded after remote verification.
+- T11 engineering checkpoint `b66fe816c5d4521cbad53dc0f575546b422f5500` pushed and remote SHA verified. Draft PR #7 created and verified OPEN, targeting main from feat/diagnostic-completion; no merge. GitHub CI is pending at this documentation checkpoint; the PR check list records its eventual result.
 - Live AI integration/verification remains deferred and untested. Redaction is best effort, HAR/JSON/image/OCR imports unavailable, downloaded reports cannot be recalled, local OS isolation limits remain. No public deployment. Existing non-failing ReactFlow build notice remains.
 
 ## Next action
