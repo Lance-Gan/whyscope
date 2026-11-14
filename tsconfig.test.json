@@ -6,5 +6,5 @@
     "noEmitOnError": true,
     "rewriteRelativeImportExtensions": true
   },
-  "include": ["packages/diagnostic-core/src/**/*.ts", "tests/fixtures/**/*.ts", "tests/unit/**/*.ts"]
+  "include": ["apps/api/src/**/*.ts", "packages/diagnostic-core/src/**/*.ts", "tests/fixtures/**/*.ts", "tests/unit/**/*.ts"]
 }

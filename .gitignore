@@ -62,6 +62,7 @@ Thumbs.db
 .idea/
 
 # Private diagnostic data — never commit real captures
+.whyscope-data/
 local-diagnostics/
 private-logs/
 diagnostic-captures/

@@ -1,38 +1,39 @@
 # WhyScope — rolling state
 
 Updated: 2026-11-14 (Asia/Shanghai)
-Current batch: Phase A — authorized T01 → T02 → T03 → T04 only
-Current checkpoint: T03 — acceptance PASS; commit/push checkpoint pending
+Current batch: Phase A — T01/T02/T03/T04 acceptance PASS; final sync/CI/PR pending
 Branch: codex/phase-A-diagnostic-core / origin/codex/phase-A-diagnostic-core
 Approved remote: https://github.com/Lance-Gan/whyscope.git — PRIVATE
-Verified pushed checkpoints: T01 0fe4fa6574f5ef0f9ca4788cfb44a13fcca72120; T02 d7ccea8d71fe268c691e0f45c305964dafa26355
-T04: NOT STARTED; T05 not authorized; PRE00/T00 preserved
+Verified pushed checkpoints: T01 0fe4fa6; T02 d7ccea8; T03 2f0c66c (remote SHAs matched)
+T04: local acceptance PASS, checkpoint push pending
+T05 not started or authorized; PRE00/T00 preserved
 
-## T03 changes
+## T04 changes
 
-- Deterministic connection-error and HTTP500 plans: manual read-only symptom check, then request/environment context check; explicit rationale, preconditions and yes/no/unknown branches.
-- Scoped hypothesis status/support/refutation derives from active answers. Two yes answers verify only the user-reported captured symptom/context; root cause remains unknown, no repair or live check claimed.
-- Append-only answer/undo events preserve historical verification; undo invalidates downstream active answers, enables revisit, and removes stale current verification/hypothesis support.
-- Replay validates every history prefix, complete safe templates, named manual sources and exact scoped verification; arbitrary imported instructions or illegal branches cannot become executable checks.
-- Mode changes and serialize/reload preserve progress. Single plan per case; T01 schema unchanged. docs/DIAGNOSTIC_ENGINE.md records API and scope.
-- Fixed a T02 redaction regression uncovered by engine replay: preserve quoted secret-value delimiters so structured notes remain stable on subsequent validation.
+- Minimum Node loopback API + atomic private JSON files, with persisted anonymous sessions and per-request owner isolation. No database, external dependency or production operation added.
+- Create/read/update/delete owned cases; revision conflicts reject stale writes. Session cookies are HttpOnly/SameSite=Strict; only token hashes are used on disk; session revocation/expiry enforced.
+- Schema, redaction, provenance/update invariants and complete T03 replay validated before save and on read. Unsafe text, false verification, environment/history corruption and cross-owner access rejected without overwriting good data.
+- Exact loopback Host/Origin, fetch-site, JSON MIME/UTF-8/size limits and generic no-store responses; no CORS, URL fetching or public sharing. Files 0600/directories 0700; one writer per directory.
+- Durable saving requires explicit source retention until-deleted; session-only sources rejected. Case deletion and session revocation remain separate; documented in docs/LOCAL_API.md.
+- Native Node TypeScript startup and shutdown supported; default private data directory ignored by Git. Sample web UI unchanged; T01 schema unchanged.
 
-## Observed checks
+## Observed final local verification
 
-- Final npm run check PASS: typecheck, lint, 117/117 unit/integration tests, Vite build.
-- Both paths cover every yes/no/unknown combination, repeat/undo/backtrack, old invalid branches hidden behind undo, template/provenance/verification tampering, source revocation and explicit IDs/times.
-- Cross-module tests cover recognition → plan → answers → mode switch → JSON reload → undo/revisit with both observed-label schema specimens and simulated fixtures; structured secret-bearing notes redact and replay successfully.
-- Independent engine/core-flow review: 36/36 tests PASS plus direct adversarial assertions; no remaining T03 blocker. History remains readable after later source revocation; new events from that source are denied.
-- T01 CI 43562047853 and T02 CI 43562663956 SUCCESS at their exact pushed commits.
-- git diff --check PASS. Staged scope/credential review follows before commit; sample production JS remains 1.35 kB, UI unchanged.
+- npm ci PASS from the updated lockfile; npm run check PASS: strict typecheck, lint, 133/133 tests, Vite build. npm audit: 0 vulnerabilities.
+- Tests include all prior core/recognition/replay cases, real loopback HTTP owner CRUD/denial, cookie/session/revision checks, invalid JSON/MIME/UTF-8/oversize/Host/Origin, retention, corruption preservation and identical verified evidence/check state after server/store restart.
+- Actual npm run api regression: native TS startup, HTTP health 200, empty stderr, signal shutdown and lock removal PASS; temporary servers/data cleaned up. Independent store/API review 15/15 PASS.
+- Initial HTTP tests hit sandbox listen EPERM; normal approved execution passed without weakening loopback restrictions. Found/fixed unsupported TS parameter properties and duplicate forwarded shutdown signals retaining the lock; native CLI regression now covers both.
+- Found/fixed session-retention mismatch by requiring explicit until-deleted before durable save. No unresolved acceptance failure remains.
+- T01 CI 43562047853, T02 CI 43562663956, T03 CI 43563543406 all SUCCESS at exact checkpoints. T04 hosted CI is pending its push.
+- git diff --check PASS; staged scope/credential review precedes checkpoint commit. Existing optional fsevents script warning remains; installation/build/startup pass without enabling broad scripts.
 
-## Limitations / handoff
+## Limitations
 
-- One diagnostic plan per case; supported paths are connection errors and HTTP500. A verified scope is neither root-cause proof nor fix verification. No browser automation, AI, deployment or persistence yet.
-- T04 persistence must validate complete engine replay as well as schema/update invariants; e.g. editing environment after checks cannot invalidate historical verification silently.
-- Redaction is best effort; synthetic tests are not real observations. E2E remains an explicit zero-test placeholder; existing PRE00/MCP limitations unchanged.
-- Direct github.com:443 is unreliable. Reused existing system proxy 127.0.0.1:7890 via per-command Git http.proxy + HTTP/1.1; no global network/Git settings changed.
+- One diagnostic plan per case, for connection errors or HTTP500; verified means matching user-reported symptom/context, not a root cause or tested fix. No P0 UI or browser E2E claim; E2E placeholder remains zero tests.
+- Trusted local OS account only: files are not encrypted and cookies lack port isolation. Losing/expiring/revoking a session loses API access but does not delete until-deleted cases; delete before ending access if desired. No account recovery or public deployment.
+- Text redaction remains best effort. All tests use authored fixtures, not actual fault observations. PRE00/MCP historical limitations unchanged.
+- Git direct github.com:443 timed out; verified existing system proxy 127.0.0.1:7890 is used per command with HTTP/1.1. Global Git/network settings unchanged.
 
 ## Next action
 
-- Commit/push and verify T03, then implement T04 persistence and the safe local API boundary.
+- Commit/push and verify T04, check hosted Phase A CI, then create the single PR to main and stop for review; never auto-merge or start T05.

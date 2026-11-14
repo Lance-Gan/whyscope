@@ -2,8 +2,9 @@
 
 A minimal TypeScript monorepo with a versioned, validated DiagnosticCase core and deterministic error recognition,
 a deterministic manual-check engine, a local sample page, and explicitly
-**Simulated** fixtures. Product diagnostic UI, user-facing evidence import, AI
-service, persistence, and deployment are not implemented.
+**Simulated** fixtures. A loopback API saves owned cases to private local files.
+Product diagnostic UI, user-facing evidence import, AI service, and deployment
+are not implemented.
 
 ## Local setup
 
@@ -22,11 +23,12 @@ occupied. Stop it with Ctrl+C. No credentials or `.env` file are required.
 
 | Command | Actual behavior |
 | --- | --- |
-| `npm run typecheck` | Strict TypeScript check of app, core, fixtures, and unit tests |
+| `npm run typecheck` | Strict TypeScript check of web/API, core, fixtures, and tests |
 | `npm run lint` | ESLint recommended JavaScript/TypeScript rules; warnings fail |
-| `npm test` / `npm run test:unit` | Compile tests and run real Node unit tests; delete stale compiled tests first |
+| `npm test` / `npm run test:unit` | Compile and run Node core/file/real loopback HTTP tests; delete stale compiled tests first |
 | `npm run build` | Build the sample into `apps/web/dist` |
 | `npm run preview` | Serve the built sample at http://127.0.0.1:4173 |
+| `npm run api` | Start the separate anonymous local API at http://127.0.0.1:3080 |
 | `npm run check` | Typecheck, lint, unit tests, then build; stop at the first failure |
 | `npm run test:e2e` | Print **SKIP**, exit 0; no E2E tests run, and CI does not invoke this placeholder |
 
@@ -35,14 +37,18 @@ The simulated HTTP 503 is fixture data; the app does not issue a failing request
 
 ## Layout and tooling
 
-- `apps/web`: Vite + plain TypeScript sample; no UI framework or backend needed for T00.
+- `apps/web`: Vite + plain TypeScript T00 sample; no product diagnostic UI yet.
+- `apps/api`: Node built-in HTTP and atomic private JSON files; session/owner checks,
+  revisions and restart recovery. See [local API setup and retention](docs/LOCAL_API.md).
 - `packages/diagnostic-core`: strict versioned case schemas, provenance and update
   invariants, bounded JSON round trips, redacted error recognition, scoped manual
   diagnostic checks with replay, and the original fixture summary helper.
   See [the model contract](docs/DIAGNOSTIC_MODEL.md) and
   [recognition contract](docs/ERROR_RECOGNITION.md), and
   [check/replay contract](docs/DIAGNOSTIC_ENGINE.md); Zod validates unknown inputs.
-- `tests/fixtures`, `tests/unit`: shared synthetic data and the Node test harness.
+- `tests/fixtures`, `tests/unit`: shared synthetic data and the Node test harness,
+  including real HTTP integration tests. A sandbox may request permission for
+  loopback test ports; no production service or personal browser is contacted.
 - `scripts`: test-output cleanup and the explicit E2E placeholder.
 - `.github/workflows/ci.yml`: locked install and only the implemented checks, on
   pushes to main/task branches and PRs into main. No deployment or automatic merge.
@@ -50,7 +56,8 @@ The simulated HTTP 503 is fixture data; the app does not issue a failing request
 Direct development dependencies and the npm lockfile are pinned. TypeScript 5.9.3
 is used because the selected typescript-eslint release supports it; its current
 peer range excludes TypeScript 7. Node supplies the test runner, avoiding another
-test dependency. Additional apps/packages are deferred until their task needs them.
+test dependency. The API uses native TypeScript in pinned Node; strict typechecking, native startup
+smoke and HTTP tests verify it. Build output currently refers to the web bundle.
 
 The scoped minimatch 11.0.8 override removes
 [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249)
