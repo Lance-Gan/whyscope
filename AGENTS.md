@@ -42,3 +42,9 @@ Build an English-first, evidence-driven Web failure investigation tool. Keep the
 - Each task must pass its acceptance and compatibility checks, update STATUS, commit and verify its remote push before the next task starts. Create one PR targeting main after the batch; never automatically merge.
 - T10 is provider-independent architecture and deterministic test-only mocks. No live AI API, keys, external model requests, paid services or billing configuration are authorized. Record live-provider integration/verification as deferred.
 - Preserve the approved evidence workspace and all provenance/permission rules. Stop after T11; no T12, product expansion or external deployment.
+
+## Bounded Phase C authorization (2026-11-15)
+- The user authorizes T12 → T13 → T14 → T15 sequentially on `feat/professional-diagnostics` from accepted main containing T09–T11. See `docs/PHASE_C.md`.
+- Each task must independently pass its acceptance, actual integration tests and compatibility checks, update STATUS, commit and verify its push before the next task begins. Create one Phase C PR after T15; never auto-merge.
+- Use disposable browser profiles and controlled local services/repositories. No external AI APIs, paid services or production modifications. Preserve evidence honesty and minimal explicit permissions.
+- Record noncritical visual/usability follow-ups for T17; do not implement T16 or T17. This batch stops after T15.

@@ -17,7 +17,7 @@
     "capture:demos": "node scripts/capture-demos.ts",
     "api": "npm run start --workspace @whyscope/api",
     "dev": "npm run dev --workspace @whyscope/web",
-    "build": "npm run build --workspace @whyscope/web",
+    "build": "npm run build --workspace @whyscope/web && npm run build --workspace @whyscope/extension",
     "preview": "npm run preview --workspace @whyscope/web",
     "typecheck": "tsc --project tsconfig.json",
     "lint": "eslint . --max-warnings 0",

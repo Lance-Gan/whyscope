@@ -2,6 +2,7 @@ import {
   MAX_CASE_BYTES,
   DataSourceSchema,
   createCaseFromText,
+  createCaseFromBrowserCapture,
   createDemoCase,
   getCasePlanObservationId,
   parseDiagnosticCase,
@@ -42,6 +43,7 @@ export interface CaseSession {
   initialize(options?: { caseId?: string }): Promise<SessionState>;
   createDemo(id: DemoId): SessionState;
   intake(text: unknown, options?: { environment?: string; sourceLabel?: string }): SessionState;
+  intakeBrowser(capture: unknown): SessionState;
   update(nextCase: DiagnosticCase): SessionState;
   save(): Promise<SessionState>;
   reloadSaved(options?: { discardChanges?: boolean }): Promise<SessionState>;
@@ -290,6 +292,13 @@ export function createCaseSession(options: CaseSessionOptions = {}): CaseSession
         recordedAt: now(), occurredAt: null, simulated: false, retention: "session",
         environment: inputOptions.environment ?? "User-supplied capture; environment not established",
         sourceLabel: inputOptions.sourceLabel ?? "Manual text supplied in this browser tab",
+      }));
+    },
+    intakeBrowser(capture) {
+      assertEditable();
+      return replaceLocal(createCaseFromBrowserCapture(capture, {
+        caseId: `case-${newId()}`, ownerId: ownerId ?? localOwner,
+        recordedAt: now(), retention: "session",
       }));
     },
     update(nextCase) {

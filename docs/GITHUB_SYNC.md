@@ -51,3 +51,10 @@ The user now authorizes T09–T11 sequentially on `feat/diagnostic-completion` f
 accepted main after UI integration. Verify, document, commit and confirm each
 checkpoint push before the next task. Create one reviewable PR to main at the
 batch boundary. See `PHASE_B2.md`; no auto-merge, T12 or live AI connection.
+
+### Authorized Phase C batch (2026-11-15)
+The user authorizes T12–T15 sequentially on `feat/professional-diagnostics`, based
+on accepted main with T09–T11 merged. Each verified task is committed and its
+remote SHA confirmed before continuing. One PR to main after T15 and complete
+Phase C verification; no automatic merge, external AI, paid services, production
+writes or T16/T17 work. See PHASE_C.md.

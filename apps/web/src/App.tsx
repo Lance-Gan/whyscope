@@ -1,13 +1,14 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   buildDiagnosticReport, buildEvidenceView, classify, demoCatalog, getCasePlanObservationId, getDiagnosticState, setCaseMode,
-  type DiagnosticCase, type ImportPreview,
+  type DiagnosticCase, type ImportPreview, type BrowserCapture,
 } from "@whyscope/diagnostic-core";
 import { createCaseSession, type SessionState } from "./case-session.ts";
 import { ImportPanel } from "./ImportPanel.tsx";
 import { AdvicePanel } from "./AdvicePanel.tsx";
 import { StartScreen } from "./StartScreen.tsx";
 import { Tutorial } from "./Tutorial.tsx";
+import { ExtensionImport, readExtensionHandoff } from "./ExtensionImport.tsx";
 import { Investigation } from "./Investigation.tsx";
 
 const EvidenceWorkspace = lazy(() => import("./EvidenceWorkspace.tsx"));
@@ -71,9 +72,11 @@ export function App() {
   if (!controller.current) controller.current = createCaseSession();
   const session = controller.current;
   const initialLocation = useRef(new URLSearchParams(location.hash.slice(1)));
+  const handoffIntent = initialLocation.current.has("extension") || initialLocation.current.has("capture");
   const initialView = initialLocation.current.get("view");
-  const requestedView = initialView === "guided" || initialView === "advanced" ? initialView : null;
-  const [startOpen, setStartOpen] = useState(() => !session.getState().case && !requestedView && !initialLocation.current.has("case"));
+  const requestedView = !handoffIntent && (initialView === "guided" || initialView === "advanced") ? initialView : null;
+  const [extensionHandoff, setExtensionHandoff] = useState(() => readExtensionHandoff(location.hash));
+  const [startOpen, setStartOpen] = useState(() => Boolean(extensionHandoff) || (!session.getState().case && !requestedView && !initialLocation.current.has("case")));
   const [startInput, setStartInput] = useState(false);
   const [tutorialOpen, setTutorialOpen] = useState(false);
   const [orientation, setOrientation] = useState<"source" | "check" | null>(null);
@@ -107,13 +110,13 @@ export function App() {
     return () => window.removeEventListener("hashchange", navigate);
   }, []);
   useEffect(() => {
-    const id = initialLocation.current.get("case");
+    const id = handoffIntent ? null : initialLocation.current.get("case");
     void session.initialize(id ? { caseId: id } : {}).then(next => {
       if (!viewTouched.current && requestedView && next.case && next.case.displayMode !== requestedView && !next.pendingSaveId && !next.busy) next = session.update(setCaseMode(next.case, requestedView));
       setState(next);
       if (!draftEdited.current) setDraft(next.case?.epistemicState !== "simulated" ? next.case?.evidence[0]?.content ?? "" : "");
     });
-  }, [session, requestedView]);
+  }, [session, requestedView, handoffIntent]);
   function writeLocation(next: SessionState, showInvestigation: boolean) {
     const params = new URLSearchParams();
     if (next.persistence === "device" && next.case) params.set("case", next.case.id);
@@ -135,7 +138,7 @@ export function App() {
   }
   function replace(next: SessionState) {
     setInvestigationKey(key => key + 1);
-    setStartOpen(false); setStartInput(false); setOrientation(null); setEvidenceReady(false);
+    setStartOpen(false); setStartInput(false); setOrientation(null); setEvidenceReady(false); setExtensionHandoff(null);
     showInvestigation(false); viewTouched.current = true;
     setState(next); setError(""); setConsent(false);
     history.replaceState(null, "", location.pathname);
@@ -154,6 +157,11 @@ export function App() {
   }
   function openStart() {
     if (editingBlocked) return;
+    if (extensionHandoff) {
+      setExtensionHandoff(null);
+      // Discard the whole untrusted handoff route, including any injected case/view.
+      writeLocation(state, latestView.current);
+    }
     setTutorialOpen(false); setStartOpen(true); setStartInput(false);
     requestAnimationFrame(() => document.getElementById("start-heading")?.focus());
   }
@@ -179,6 +187,11 @@ export function App() {
     const next = session.intake(preview.text, { sourceLabel: preview.sourceLabel });
     replace(next); setDraft(next.case?.evidence[0]?.content ?? "");
     if (matchMedia("(max-width: 760px)").matches) setInputOpen(false);
+    requestAnimationFrame(() => heading.current?.focus());
+  }
+  function acceptBrowserCapture(capture: BrowserCapture) {
+    if (editingBlocked) return;
+    replace(session.intakeBrowser(capture)); setDraft(""); setInputOpen(false);
     requestAnimationFrame(() => heading.current?.focus());
   }
   function exportReport() {
@@ -217,18 +230,21 @@ export function App() {
     catch (cause) { setState(session.getState()); setError(cause instanceof Error ? cause.message : "The saved copy could not be loaded. Your work is still here."); }
     finally { setBusy(false); }
   }
-  const restoringCase = initialLocation.current.has("case") && !state.initialized;
+  const restoringCase = !handoffIntent && initialLocation.current.has("case") && !state.initialized;
   const persistenceBlocked = busy || restoringCase;
   const editingBlocked = persistenceBlocked || Boolean(state.pendingSaveId);
   const value = state.case;
+  const browserCaptured = value?.dataSources.some(source => source.kind === "browser" && source.origin === "connector");
+  const entryHeadingId = extensionHandoff ? "extension-import-heading" : tutorialOpen ? "tutorial-heading" : "start-heading";
   const hasGraph = useMemo(() => value ? buildEvidenceView(value).graphSupported : false, [value]);
   const evidenceWorkspace = value && <EvidenceBoundary key={value.id} fallback={<><p role="alert" className="error-message">The interactive evidence view could not load. Your source captures remain available below.</p>{investigating && <EvidenceReader value={value} />}</>}><Suspense fallback={<p role="status" className="restore-status">Opening the evidence workspace…</p>}><EvidenceWorkspace value={value} compact={!investigating} onReady={evidenceDidMount} onStartCheck={orientation === "check" && !investigating && !editingBlocked ? () => openMode("guided") : undefined} /></Suspense></EvidenceBoundary>;
   return <>
-    <a className="skip-link" href={tutorialOpen ? "#tutorial-heading" : startOpen ? "#start-heading" : "#active-case"} onClick={event => { event.preventDefault(); const target = tutorialOpen ? document.getElementById("tutorial-heading") : startOpen ? document.getElementById("start-heading") : heading.current; target?.focus(); target?.scrollIntoView(); }}>{tutorialOpen ? "Skip to tutorial" : startOpen ? "Skip to start" : "Skip to active case"}</a>
-    <header className="site-header"><a className="brand" href="#" aria-label="WhyScope home" onClick={event => { event.preventDefault(); openStart(); }}><img className="brand-wordmark" src="/brand/whyscope-wordmark.svg" alt="WhyScope" width="154" height="30.25" /></a><span className="workspace-breadcrumb">Investigations <span aria-hidden="true">/</span> {tutorialOpen ? "Tutorial" : startOpen ? "Get started" : "Current case"}</span>{(!startOpen || tutorialOpen) && <button className="start-link" type="button" disabled={editingBlocked} onClick={openStart}>Start</button>}<a href="#how-it-works" aria-expanded={helpOpen} onClick={event => { event.preventDefault(); setHelpOpen(!helpOpen); }}>How this works</a><span className="local-indicator">Local workspace</span></header>
+    <a className="skip-link" href={startOpen ? `#${entryHeadingId}` : "#active-case"} onClick={event => { event.preventDefault(); const target = startOpen ? document.getElementById(entryHeadingId) : heading.current; target?.focus(); target?.scrollIntoView(); }}>{extensionHandoff ? "Skip to browser capture review" : tutorialOpen ? "Skip to tutorial" : startOpen ? "Skip to start" : "Skip to active case"}</a>
+    <header className="site-header"><a className="brand" href="#" aria-label="WhyScope home" onClick={event => { event.preventDefault(); openStart(); }}><img className="brand-wordmark" src="/brand/whyscope-wordmark.svg" alt="WhyScope" width="154" height="30.25" /></a><span className="workspace-breadcrumb">Investigations <span aria-hidden="true">/</span> {extensionHandoff ? "Browser capture" : tutorialOpen ? "Tutorial" : startOpen ? "Get started" : "Current case"}</span>{(!startOpen || tutorialOpen) && <button className="start-link" type="button" disabled={editingBlocked} onClick={openStart}>Start</button>}<a href="#how-it-works" aria-expanded={helpOpen} onClick={event => { event.preventDefault(); setHelpOpen(!helpOpen); }}>How this works</a><span className="local-indicator">Local workspace</span></header>
     {helpOpen && <section className="help-panel" aria-label="How this works"><h2>Start with what you can inspect.</h2><p>WhyScope reads your supplied capture and keeps its source visible. A suggested check is a question for you, not an automatic action on your system. Confirming a captured symptom does not prove its cause or a repair.</p><p>Guided and Advanced share the same evidence and permissions. Examples stay Simulated throughout.</p><button type="button" onClick={() => setHelpOpen(false)}>Close explanation</button></section>}
+    {extensionHandoff && <ExtensionImport request={extensionHandoff} disabled={editingBlocked} onAccept={acceptBrowserCapture} onCancel={openStart} />}
     {tutorialOpen && <Tutorial onExit={openStart} onInput={startOwnError} onExplore={!value ? startSample : undefined} onResume={value ? resumeCase : undefined} />}
-    {startOpen && !tutorialOpen && <StartScreen disabled={editingBlocked} onDemo={startSample} onTutorial={() => { if (!editingBlocked) { setHelpOpen(false); setTutorialOpen(true); } }} onInput={startOwnError} onAdvanced={startAdvanced} onBack={openStart} onResume={value ? resumeCase : undefined}
+    {startOpen && !tutorialOpen && !extensionHandoff && <StartScreen disabled={editingBlocked} onDemo={startSample} onTutorial={() => { if (!editingBlocked) { setHelpOpen(false); setTutorialOpen(true); } }} onInput={startOwnError} onAdvanced={startAdvanced} onBack={openStart} onResume={value ? resumeCase : undefined}
       input={startInput ? <ImportPanel draft={draft} onDraft={text => { draftEdited.current = true; setDraft(text); }} onAccept={acceptImport} disabled={editingBlocked} resetKey={investigationKey} /> : undefined} />}
     <main hidden={startOpen} inert={startOpen} className={`workbench ${investigating ? "is-investigating" : ""}`}>
       <aside className="intake-rail" aria-label="Start an investigation">
@@ -251,7 +267,7 @@ export function App() {
       <div className="case-column">
         {error && <div role="alert" className="error-message">{error}</div>}
         {value && <article id="active-case" className="case-sheet" aria-labelledby="fixture-heading">
-          <header className="case-header"><div><div className="case-context"><span className={`badge ${value.epistemicState === "simulated" ? "simulated" : "derived"}`}>{value.epistemicState === "simulated" ? "Simulated" : "User-supplied"}</span><span>{investigating ? "Investigation" : "Initial triage"}</span></div><h1 id="fixture-heading" ref={heading} tabIndex={-1}>{caseTitle(value)}</h1><p id="fixture-source" className="case-subtitle">{value.epistemicState === "simulated" ? "Controlled capture · Explore the evidence and its limits." : "Classification from supplied text. No independent system access."}</p></div><p className="case-evidence-count">{value.evidence.length} {value.evidence.length === 1 ? "record" : "records"}<span>Root cause unknown</span></p></header>
+          <header className="case-header"><div><div className="case-context"><span className={`badge ${value.epistemicState === "simulated" ? "simulated" : "derived"}`}>{value.epistemicState === "simulated" ? "Simulated" : browserCaptured ? "Browser capture" : "User-supplied"}</span><span>{investigating ? "Investigation" : "Initial triage"}</span></div><h1 id="fixture-heading" ref={heading} tabIndex={-1}>{caseTitle(value)}</h1><p id="fixture-source" className="case-subtitle">{value.epistemicState === "simulated" ? "Controlled capture · Explore the evidence and its limits." : browserCaptured ? "Scoped extension capture. No past history or server internals." : "Classification from supplied text. No independent system access."}</p></div><p className="case-evidence-count">{value.evidence.length} {value.evidence.length === 1 ? "record" : "records"}<span>Root cause unknown</span></p></header>
           {restoringCase && <p role="status" className="restore-status">Opening the saved case…</p>}
           {orientation && !investigating && <section className="entry-guide" aria-label="Getting started with this case"><div><span className="badge">{orientation === "source" ? "Step 1 of 2" : "Step 2 of 2"}</span><h2>{orientation === "source" ? "Start with the captured error" : "Check what the capture tells you"}</h2><p>{orientation === "source" ? "Select a record in the canvas, then open its source. Every claim should lead back to evidence." : "Guided will ask one question at a time. Your answers describe this capture, not a proven root cause."}</p></div><div><button type="button" disabled={editingBlocked || (orientation === "source" && !evidenceReady)} aria-busy={orientation === "source" && !evidenceReady} onClick={orientation === "source" ? inspectSource : () => openMode("guided")}>{orientation === "source" ? "Show source evidence" : "Start the guided check"}</button><button type="button" className="guide-dismiss" onClick={() => setOrientation(null)}>Hide guide</button></div></section>}
           {!investigating && <>
