@@ -1,8 +1,8 @@
 # WhyScope
 
-T00 repository foundation only: a minimal TypeScript monorepo, a local sample page,
-and an explicitly **Simulated** HTTP fixture. No diagnostic workflow, evidence
-import, AI service, persistence, or deployment is implemented.
+A minimal TypeScript monorepo with a versioned, validated DiagnosticCase core,
+a local sample page, and explicitly **Simulated** fixtures. No diagnostic engine,
+user-facing evidence import, AI service, persistence, or deployment is implemented.
 
 ## Local setup
 
@@ -35,8 +35,9 @@ The simulated HTTP 503 is fixture data; the app does not issue a failing request
 ## Layout and tooling
 
 - `apps/web`: Vite + plain TypeScript sample; no UI framework or backend needed for T00.
-- `packages/diagnostic-core`: private workspace with a tiny fixture summary helper,
-  not the future diagnostic data model. Source TypeScript is consumed by Vite.
+- `packages/diagnostic-core`: strict versioned case schemas, provenance and update
+  invariants, bounded JSON round trips, and the original fixture summary helper.
+  See [the model contract](docs/DIAGNOSTIC_MODEL.md); Zod validates unknown inputs.
 - `tests/fixtures`, `tests/unit`: shared synthetic data and the Node test harness.
 - `scripts`: test-output cleanup and the explicit E2E placeholder.
 - `.github/workflows/ci.yml`: locked install and only the implemented checks, on
@@ -60,4 +61,5 @@ no MCP permissions need to change. Ordinary local browsers can use `npm run dev`
 See [README_START_HERE.md](README_START_HERE.md) for the planning-document index,
 [docs/STATUS.md](docs/STATUS.md) for observed results, and
 [docs/GITHUB_SYNC.md](docs/GITHUB_SYNC.md) for the approved private branch/PR workflow.
-T01 and later tasks have not been started.
+The authorized Phase A checkpoint ledger is [docs/PHASE_A.md](docs/PHASE_A.md).
+The sample UI remains the T00 wiring page; core capabilities do not imply a complete product.

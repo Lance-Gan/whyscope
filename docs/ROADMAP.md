@@ -2,6 +2,8 @@
 
 Each Txx is **one bounded Codex deliverable**, not a request to implement everything in this phase. Read only the selected task plus referenced docs.
 
+Exception authorized 2026-11-14: execute T01–T04 sequentially as the bounded Phase A batch described in `PHASE_A.md`, with a verified and pushed checkpoint after each card. No authorization beyond T04.
+
 | Phase | Tasks | Stage gate |
 |---|---|---|
 | Core | T00 repo, T01 schema, T02 classifier, T03 decision steps, T04 case storage | Deterministic tests prove case integrity |
