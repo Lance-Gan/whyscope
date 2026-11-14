@@ -33,6 +33,7 @@ export function redactDiagnosticText(input: unknown): RedactedDiagnosticText {
     .replace(/(https?:\/\/[^\s#<>"']*)#[^\s<>"']*/gi, `$1#${replacement}`)
     .replace(/\b[A-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Z0-9](?:[A-Z0-9.-]*[A-Z0-9])?\.[A-Z]{2,63}\b/gi, replacement)
     .replace(/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, replacement)
+    .replace(/\bsk-[A-Za-z0-9_-]{16,}\b/g, replacement)
     .replace(/\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16})\b/g, replacement)
     .replace(/\/(Users|home)\/[^/\s]+\//g, "/$1/[USER]/")
     .replace(/\b([A-Z]:\\Users\\)[^\\\s]+\\/gi, "$1[USER]\\");

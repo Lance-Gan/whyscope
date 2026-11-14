@@ -12,6 +12,7 @@ import {
   initializeDiagnosticPlan,
   setCaseMode,
   type DiagnosticCase,
+  type DiagnosticReport,
 } from "../../packages/diagnostic-core/src/index.ts";
 import { createRecognizedCaseFixture } from "../fixtures/recognized-case.ts";
 
@@ -200,6 +201,91 @@ test("invalid payloads, raw sensitive text and stale revisions cannot replace an
   assert.deepEqual((await request(h.api, "GET", `/api/cases/${value.id}`, { cookie: identity.cookie })).body, { revision: 2, case: next });
 });
 
+test("private report export preserves evidence references and scoped checks without returning raw captures or ownership", async (t) => {
+  const h = await harness(t);
+  const alice = await session(h.api);
+  const bob = await session(h.api);
+  const value = ownedCase(alice.ownerId, true);
+  value.evidence[0]!.content += "\nPRIVATE_CAPTURE_MARKER_NOT_FOR_REPORT";
+  assert.equal((await request(h.api, "POST", "/api/cases", { cookie: alice.cookie, json: value })).status, 201);
+  const reportPath = `/api/cases/${value.id}/report`;
+  const response = await request(h.api, "GET", reportPath, { cookie: alice.cookie });
+  assert.equal(response.status, 200);
+  assert.equal(response.headers["content-type"], "application/json; charset=utf-8");
+  assert.equal(response.headers["content-disposition"], 'attachment; filename="whyscope-report.json"');
+  assert.equal(response.headers["cache-control"], "no-store");
+  assert.equal(response.headers["x-content-type-options"], "nosniff");
+  assert.ok(response.headers["content-security-policy"]?.includes("default-src 'none'"));
+  assert.equal(response.headers["access-control-allow-origin"], undefined);
+  const report = response.body as DiagnosticReport;
+  assert.equal(report.format, "whyscope-diagnostic-report");
+  assert.equal(report.case.id, value.id);
+  assert.deepEqual(report.evidence.map(item => item.id), value.evidence.map(item => item.id));
+  assert.deepEqual(report.evidence[0]!.sourceIds, value.evidence[0]!.sourceIds);
+  assert.equal(report.evidence[0]!.link, `#evidence:${value.evidence[0]!.id}`);
+  assert.equal(report.scope.outcome, "verified");
+  assert.equal(report.scope.rootCause, "unknown");
+  assert.equal(report.scope.repairTested, false);
+  assert.equal(report.history.length, value.stepResults.length);
+  assert.equal(report.verificationHistory.length, value.verifications.length);
+  assert.equal(report.privacy.rawCapturesIncluded, false);
+  assert.equal(report.privacy.publicSharingEnabled, false);
+  for (const evidence of report.evidence) assert.equal(Object.hasOwn(evidence, "content"), false);
+  for (const privateText of ["PRIVATE_CAPTURE_MARKER_NOT_FOR_REPORT", alice.ownerId, alice.cookie, "ownerId"]) {
+    assert.equal(response.text.includes(privateText), false);
+  }
+  assert.deepEqual((await request(h.api, "GET", `/api/cases/${value.id}`, { cookie: alice.cookie })).body, { revision: 1, case: value });
+  assert.equal((await request(h.api, "GET", reportPath)).status, 401);
+  assert.equal((await request(h.api, "GET", reportPath, { cookie: bob.cookie })).status, 404);
+  assert.equal((await request(h.api, "GET", reportPath, { cookie: alice.cookie, headers: { Origin: "https://example.invalid" } })).status, 403);
+  for (const method of ["POST", "PUT", "DELETE"]) {
+    assert.equal((await request(h.api, method, reportPath, { cookie: alice.cookie })).status, 405, method);
+  }
+  assert.equal((await request(h.api, "GET", `${reportPath}?public=true`, { cookie: alice.cookie })).status, 400);
+  assert.equal((await request(h.api, "GET", `${reportPath}/extra`, { cookie: alice.cookie })).status, 404);
+  assert.equal((await request(h.api, "GET", "/api/cases/%2e%2e%2fprivate/report", { cookie: alice.cookie })).status, 400);
+  assert.equal((await request(h.api, "DELETE", `/api/cases/${value.id}`, { cookie: alice.cookie, headers: { "If-Match": '"2"' } })).status, 409);
+  assert.equal((await request(h.api, "GET", reportPath, { cookie: alice.cookie })).status, 200);
+  assert.equal((await request(h.api, "DELETE", `/api/cases/${value.id}`, { cookie: alice.cookie, headers: { "If-Match": '"1"' } })).status, 204);
+  assert.equal((await request(h.api, "GET", reportPath, { cookie: alice.cookie })).status, 404);
+  assert.deepEqual(await readdir(join(h.directory, "cases")), []);
+});
+
+test("direct saves independently reject unsupported capture content despite client redaction claims", async (t) => {
+  const h = await harness(t);
+  const identity = await session(h.api);
+  const value = ownedCase(identity.ownerId);
+  const captures = [
+    "HTTP 500\n<script>privatePayloadMarker()</script>",
+    'HTTP 500\n<img\nsrc=x\nonerror="privatePayloadMarker()">',
+    '{"message":"HTTP 500","details":"privatePayloadMarker"}',
+    '[{"message":"HTTP 500","details":"privatePayloadMarker"}]',
+    '{"log":{"entries":[{"request":{"headers":[{"name":"Cookie","value":"privatePayloadMarker"}]}}]}}',
+    '{"\\u0068eaders":[{"name":"Accept","value":"privatePayloadMarker"}]}',
+    "HTTP 500\u0000privatePayloadMarker",
+    "HTTP 500\ud800privatePayloadMarker",
+    "é".repeat(4_097),
+    "HTTP 500\nAuthorization: Bearer privatePayloadMarker",
+  ];
+  for (const content of captures) {
+    const invalid = structuredClone(value);
+    invalid.evidence[0]!.content = content;
+    assert.equal(invalid.evidence[0]!.redacted, true);
+    const response = await request(h.api, "POST", "/api/cases", { cookie: identity.cookie, json: invalid });
+    assert.equal(response.status, 422);
+    assert.equal(response.text.includes("privatePayloadMarker"), false);
+    assert.equal(response.text.includes(content), false);
+    assert.deepEqual(await readdir(join(h.directory, "cases")), []);
+  }
+  // Inert markup inside a bounded plain-text diagnostic remains useful text.
+  value.evidence[0]!.content += "\n<div>literal log fragment</div>";
+  assert.equal((await request(h.api, "POST", "/api/cases", { cookie: identity.cookie, json: value })).status, 201);
+  const invalidUpdate = structuredClone(value);
+  invalidUpdate.evidence.push({ ...value.evidence[0]!, id: "untrusted-evidence", content: captures[0]! });
+  assert.equal((await request(h.api, "PUT", `/api/cases/${value.id}`, { cookie: identity.cookie, json: { revision: 1, case: invalidUpdate } })).status, 422);
+  assert.deepEqual((await request(h.api, "GET", `/api/cases/${value.id}`, { cookie: identity.cookie })).body, { revision: 1, case: value });
+});
+
 test("HTTP trust boundary rejects wrong Host/Origin, cross-site metadata, MIME and query paths", async (t) => {
   const h = await harness(t);
   const identity = await session(h.api);
@@ -258,6 +344,7 @@ test("revoking an anonymous session expires its cookie and immediately removes a
   assert.ok(revoked.headers["set-cookie"]?.[0]?.includes("Max-Age=0"));
   assert.equal((await request(h.api, "GET", "/api/session", { cookie: identity.cookie })).status, 401);
   assert.equal((await request(h.api, "GET", `/api/cases/${value.id}`, { cookie: identity.cookie })).status, 401);
+  assert.equal((await request(h.api, "GET", `/api/cases/${value.id}/report`, { cookie: identity.cookie })).status, 401);
   const duplicate = `${identity.cookie}; ${identity.cookie}`;
   assert.equal((await request(h.api, "GET", "/api/session", { cookie: duplicate })).status, 401);
 });
@@ -283,4 +370,10 @@ test("corrupt stored state is not leaked, overwritten or deleted by an API reque
     assert.equal(response.text.includes(h.directory), false);
     assert.equal(await readFile(storedPath, "utf8"), corrupt);
   }
+  const report = await request(h.api, "GET", `/api/cases/${value.id}/report`, { cookie: identity.cookie });
+  assert.equal(report.status, 500);
+  assert.equal(report.text.includes("specimen-corrupt-private-text"), false);
+  assert.equal(report.text.includes(h.directory), false);
+  assert.equal(report.headers["content-disposition"], undefined);
+  assert.equal(await readFile(storedPath, "utf8"), corrupt);
 });

@@ -1,42 +1,34 @@
 # WhyScope — rolling state
 
-Updated: 2026-11-14 (Asia/Shanghai)
-Current task: Phase B2 (T09 → T10 → T11) — BLOCKED at prerequisite verification; implementation not started
-Integration branch: feat/approved-ui-integration
-Approved UI checkpoint: 924bbe9ad73491897f8e5242b7ba9158b1e7e5ed
-Integration PR: https://github.com/Lance-Gan/whyscope/pull/6 — OPEN, targeting main; not automatically merged
-Planned batch branch: feat/diagnostic-completion, after baseline resolution
-Latest remote main: c396dbd436456d9507591873e03a2592b552d5ab; main CI 43590823242 SUCCESS
+Updated: 2026-11-15 (Asia/Shanghai)
+Current task: Phase B2 / T09–T11 — COMPLETE within the authorized non-AI P0 scope
+Branch: feat/diagnostic-completion
+Accepted base: 3d049a7faf094d6b79d6473b56efc126ed5b2fb9 (main)
 Approved remote: https://github.com/Lance-Gan/whyscope.git — PRIVATE
-Verified implementation push: d0d1d4319b593e79638de2d6f852b7f5a976f3a9
-CI: https://github.com/Lance-Gan/whyscope/actions/runs/43585687454 — SUCCESS
-Previous UI PR: https://github.com/Lance-Gan/whyscope/pull/5 — MERGED into feat/refined-investigation-workspace, not main
-Authorized boundary: sequential T09–T11 only; no external AI provider, keys, paid services, automatic merge, deployment or T12
+Review PR: https://github.com/Lance-Gan/whyscope/pull/7 → main; not merged
+Boundary: STOP after T11; no T12, live AI, auto-merge or external deployment
 
-## Phase B2 prerequisite audit
+## Verified checkpoints
 
-- Read AGENTS.md, current status, T09/T10/T11, and directly relevant security, quality, architecture and product specifications. No product implementation or new dependency/tool installation has started.
-- `git fetch origin main` via the existing per-command proxy and GitHub's branch API independently agree on main SHA c396dbd436456d9507591873e03a2592b552d5ab. Its CI passed.
-- PR #3 merged into main at c396dbd: T05–T08 are integrated. PR #4 merged into feat/interactive-diagnostics at 1f50ea01bf776128be1d2b4ce474b9ba81ee544d. PR #5 merged into feat/refined-investigation-workspace at bc03266a33858d208a3647ff35b77fd6b6c46f2d. Those later merges do not update main retroactively.
-- `git merge-base --is-ancestor 924bbe9 origin/main` exited 1. Main's tree lacks the approved SVG brand assets and workspace-design browser tests. The previously verified redesign is preserved on the current branch and remote.
-- Exact blocker: the user requires the approved redesign to be integrated into latest main before Phase B2, but main lacks it; automatic merging is explicitly prohibited. The user chose to integrate the UI into main first, then explicitly authorized creating the integration PR. PR #6 now provides that integration for user review; Phase B2 remains blocked until the accepted main contains it.
-- Integration audit: the new branch preserves all four approved UI commits without rewriting history; application code, dependencies and tests are identical to approved checkpoint 924bbe9. Only this status record was updated during PR preparation. That checkpoint passed CI 43585883947 (217 core/API and 47 browser tests). Fresh integration checks are available on PR #6; no new manual browser verification is claimed for this documentation-only preparation.
-- Live AI integration/verification remains deferred and unauthorized. No model request, API key, billing configuration or production access occurred. No new tests are claimed as run during this prerequisite audit.
+- T05–T08 and approved UI are integrated in accepted main via user-merged PR #6; baseline CI 43592242051 passed.
+- T09: `26ff517ea2391e19d6be4ece8ccddcfb60d49091`, pushed/remote verified; secure local import/review, private reports and deletion. 232 core/API +65 browser tests; CI 43594409578 passed.
+- T10: `e57f35c2410d43bfba5d53d93fc3747fc8d7e188`, pushed/remote verified; structured advice validation, explicit unavailable state and non-AI fallback. 248 core/API +71 browser tests; CI 43595470060 passed. Mocks are test-only.
+- T11: `b66fe81` first-use/state repairs, followed by `4ef98d8f13d0205ca7a727af3d2d632fe61a7938` explanatory homepage and isolated practice tutorial. Both pushed/remote verified. Documentation checkpoint `dc1f9f2578cbd43d0e7e604eacae2bb9272ddd27` also remote verified; its push CI 43618404095 and PR CI 43618409341 passed.
 
-## Preserved prior redesign results
+## Final acceptance evidence
 
-- Audited actual desktop/mobile rendering and consulted primary design/accessibility sources. Compared a sequential notebook and an evidence canvas; selected the canvas with real decision paths for evidence-poor cases. Decisions, tokens, research links and brand alternatives are in UI_DESIGN_BRIEF.md.
-- Fresh sessions now open the richest existing HTTP fixture: 3 observations, 3 captures, 2 supported computed associations. Existing tab/device cases take precedence. Simulated labels, unknown-time separation, source metadata, permissions and scope remain explicit.
-- Reorganized case navigation and folded input; connected central canvas, synchronized timeline and contextual inspector; Advanced opens Evidence. Simple cases reuse the existing diagnostic engine for actual steps, Yes/No/Not sure and undo. Notes survive mode changes and explicit save-copy; selecting a new case clears temporary notes.
-- Added original Trace W SVG mark, monochrome mark, path-based wordmark and light/dark favicon after comparing three geometric directions. Small-size and background checks passed. No new dependencies, Skills, MCPs, core/schema/API/session changes or production access.
-- `npm run check` PASS: typecheck/lint/build and 217/217 core/API tests. Initial sandbox attempt could not bind loopback (EPERM); the same check passed with normal permission escalation. Final typecheck/lint/build PASS after presentation refinements.
-- `npm run test:e2e` PASS: 47/47 (20.1s), preserving the preceding 39 scenarios and adding eight meaningful checks for real paths/defaults/state/brand/responsive rendering. Legal reverse-ordered step arrays display by actual prerequisites without canonical mutation; revoked captures remain read-only.
-- Actual Chrome DevTools inspected desktop and narrow graph/event/source linkage, filtering, source-jump focus, Not sure/undo and mode transitions. The MCP's actual minimum is 500px; isolated Playwright verified true 390px and seven widths 320–1920 with zero horizontal overflow/page errors. Rendered contrast assertions ≥4.5:1 passed; mobile node title size remains ≥12px after actual scaling through viewport changes.
-- At 1440×900 graph/inspector begin y=346.98 (previous graph y=463), two timed event buttons end y=888.72. At 390×844 the case starts y=207.5 (previous 409), canvas y=647.5. Controlled before/after and brand screenshots are in docs/visual-review. Mobile uses scroll and a source-jump action; no all-at-once mobile view or novice timing claim.
-- Latest 128-node local test: cold 764ms, warm 147ms, selection 119ms, filter 97ms including waits. The known non-blocking React Flow build notice, deliberately aborted module test error and successful SIGTERM 143 teardown remain documented.
-- GitHub CLI confirms personal account Lance-Gan, HTTPS/keyring auth, approved origin and PRIVATE repo. All 32 staged paths and credential patterns were reviewed with no findings. The implementation push was independently matched with remote ls-remote; GitHub CI passed. PR #5 contains reviewable before/after screenshots, design choices and validation limits.
-- Local preview remains running at http://127.0.0.1:4173/ for review. No deployment, automatic merge or T09.
+- `npm run check`: PASS — typecheck/lint, 248/248 core/API tests and production build. Final `npm run test:e2e`: 91/91 PASS (38.2s), zero retries; focused first-use/tutorial 20/20 PASS. Native security/API/demo subset 120/120 and official npm audit 181 dependencies/0 known vulnerabilities were verified earlier in T11; no subsequent dependency changes.
+- Chrome DevTools actual desktop/narrow walkthrough and Playwright actual 1440×1000 /390×844 screenshots, keyboard/focus, responsive layout, evidence provenance, Guided/Advanced continuity, imports/reports/deletion and no-AI fallback passed. MCP minimum width is 500px; true 390 evidence uses Playwright. Details and command limits: P0_ACCEPTANCE.md / P0_SECURITY_REVIEW.md.
+- Practice uses the existing HTTP fixture and engine in memory only. Actual source opening, Yes/No/Not sure, uncertain/confirmed capture scope, restart/exit and fresh-case isolation are verified. Saved case, mode, graph filter/selection, pending-save protection and unsubmitted notes/input remain intact. No final MCP console warnings/errors.
+- Two earlier negative usability responses led to the focused entry and tutorial repairs. The latest actual user response is: **“更清楚，教程也比文字提示容易跟随”** (“Clearer; the tutorial is easier to follow than the text prompt”). This closes the bounded formative discoverability/baseline gate. It is one returning user's qualitative report; no measured 10–20s result, count of avoided actions or broad novice-study claim is made.
+- This closeout changes documentation only. Prior source/test results remain applicable; product files and dependencies match the tested checkpoint. `git diff --check` and staged scope/secret review passed for the five documentation files. That commit's exact SHA and final remote/CI status are recorded in PR #7 and Git history.
+
+## Remaining limitations
+
+- No blocking issue remains for the authorized non-AI P0 delivery. Live AI integration/verification stays DEFERRED and untested; no key/provider/billing was configured.
+- Redaction is best effort; HAR/general JSON/image/OCR imports unavailable; downloaded reports cannot be recalled; local OS/session isolation limits remain. No public deployment or production access. Existing non-failing ReactFlow build notice remains.
+- Local preview: http://127.0.0.1:4183/ (Start → Start the tutorial for an existing case). Automated tests and the limited user feedback do not establish production performance or general usability.
 
 ## Next action
 
-User reviews and merges PR #6 into main. Then verify the resulting main code and CI before creating feat/diagnostic-completion and executing T09 → T10 → T11 sequentially. Do not automatically merge, skip the baseline gate, activate AI or begin T12.
+User review of PR #7. Do not merge automatically or start another task.

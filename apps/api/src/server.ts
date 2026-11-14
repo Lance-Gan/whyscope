@@ -1,5 +1,5 @@
 import { createServer, type IncomingMessage, type RequestListener, type Server, type ServerResponse } from "node:http";
-import { MAX_CASE_BYTES } from "../../../packages/diagnostic-core/src/index.ts";
+import { MAX_CASE_BYTES, buildDiagnosticReport } from "../../../packages/diagnostic-core/src/index.ts";
 import { FileCaseStore, StoreError } from "./store.ts";
 
 export const SESSION_COOKIE_NAME = "whyscope_session";
@@ -204,13 +204,23 @@ async function route(request: IncomingMessage, response: ServerResponse, store: 
     respond(response, 201, result);
     return;
   }
-  const matched = /^\/api\/cases\/([^/]+)$/.exec(requestedPath);
+  const matched = /^\/api\/cases\/([^/]+)(\/report)?$/.exec(requestedPath);
   if (!matched?.[1]) throw new ApiError(404, "NOT_FOUND");
   let id: string;
   try { id = decodeURIComponent(matched[1]); } catch { throw new ApiError(400, "INVALID_PATH"); }
   if (!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$/.test(id)) throw new ApiError(400, "INVALID_CASE_ID");
-  if (!["GET", "PUT", "DELETE"].includes(method)) throw new ApiError(405, "METHOD_NOT_ALLOWED");
+  const reporting = matched[2] !== undefined;
+  if (reporting ? method !== "GET" : !["GET", "PUT", "DELETE"].includes(method)) throw new ApiError(405, "METHOD_NOT_ALLOWED");
   const identity = await authenticate(request, store);
+  if (reporting) {
+    const saved = await store.read(identity.ownerId, id);
+    // This is a private projection of the persisted revision, never a public
+    // share route or a dump of raw evidence, headers, cookies or owner identity.
+    const report = buildDiagnosticReport(saved.case);
+    response.setHeader("Content-Disposition", 'attachment; filename="whyscope-report.json"');
+    respond(response, 200, report);
+    return;
+  }
   if (method === "GET") {
     const result = await store.read(identity.ownerId, id);
     response.setHeader("ETag", `"${result.revision}"`);

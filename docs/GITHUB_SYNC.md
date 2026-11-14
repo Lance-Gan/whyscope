@@ -45,3 +45,9 @@ Private by default; protect secrets. Commit source, plans, tests, lockfiles, sma
 
 ### Authorized frontend batch (2026-11-14)
 The user authorizes T05–T08 sequentially on `feat/interactive-diagnostics` from accepted main. Verify and push each task checkpoint before the next; produce one PR after T08 with design decisions, screenshots, actual tests and limitations. This supersedes only the per-task stop/PR cadence for this batch. Public names should describe the feature, without unnecessary tool branding. Preserve authorship/audit records; no auto-merge, force push, deployment or T09.
+
+### Authorized Phase B2 batch (2026-11-14)
+The user now authorizes T09–T11 sequentially on `feat/diagnostic-completion` from
+accepted main after UI integration. Verify, document, commit and confirm each
+checkpoint push before the next task. Create one reviewable PR to main at the
+batch boundary. See `PHASE_B2.md`; no auto-merge, T12 or live AI connection.

@@ -36,3 +36,9 @@ Build an English-first, evidence-driven Web failure investigation tool. Keep the
 - Preserve each card's acceptance gate: tests, relevant real browser/visual review, status, commit and verified push before the next task. Fix local regressions without routine reconfirmation.
 - Before T06, record deliberate visual alternatives and the chosen system in `docs/UI_DESIGN_BRIEF.md`; evaluate Taste Skill and Anthropic frontend-design, use at most one only for a demonstrated benefit. No large skill collections, extra MCPs or design hooks.
 - Use professional feature-oriented public branch/commit/PR wording while preserving truthful authorship and audit records. Create one PR after T08's full compatibility/browser gate; never auto-merge or start T09.
+
+## Bounded Phase B2 authorization (2026-11-14)
+- The user authorizes T09 → T10 → T11 sequentially on `feat/diagnostic-completion` from accepted main with T05–T08 and the approved UI integrated. See `docs/PHASE_B2.md`.
+- Each task must pass its acceptance and compatibility checks, update STATUS, commit and verify its remote push before the next task starts. Create one PR targeting main after the batch; never automatically merge.
+- T10 is provider-independent architecture and deterministic test-only mocks. No live AI API, keys, external model requests, paid services or billing configuration are authorized. Record live-provider integration/verification as deferred.
+- Preserve the approved evidence workspace and all provenance/permission rules. Stop after T11; no T12, product expansion or external deployment.

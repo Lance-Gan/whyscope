@@ -1,3 +1,5 @@
+import { openWorkspace } from "./workspace-helpers.ts";
+import { confirmReviewedImport } from "./import-helpers.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { getActiveStepResults, getCasePlanObservationId, getDiagnosticState, type DiagnosticCase } from "../../packages/diagnostic-core/src/index.ts";
 
@@ -21,12 +23,13 @@ async function sameCaseExceptMode(page: Page, expected: DiagnosticCase, mode: "g
 }
 
 async function beginHttpCase(page: Page) {
-  await page.goto("/");
+  await openWorkspace(page);
   if (!await page.getByRole("textbox", { name: "Your error or log" }).isVisible()) {
     await page.getByRole("button", { name: "Add an error", exact: true }).click();
   }
   await page.getByRole("textbox", { name: "Your error or log" }).fill(selectedInput);
   await page.getByRole("button", { name: "Investigate this error", exact: true }).click();
+  await confirmReviewedImport(page);
   await expect(page.getByRole("heading", { name: "API HTTP 500", exact: true })).toBeVisible();
 }
 
@@ -195,6 +198,7 @@ test("Advanced opens directly and unknown input receives no invented diagnostic 
   await page.getByRole("button", { name: "Add an error", exact: true }).click();
   await page.getByRole("textbox", { name: "Your error or log" }).fill(unknown);
   await page.getByRole("button", { name: "Investigate this error", exact: true }).click();
+  await confirmReviewedImport(page);
   await expect(page.getByRole("heading", { name: "More context needed", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Open Advanced", exact: true }).click();
   await page.getByRole("tab", { name: "Checks", exact: true }).click();

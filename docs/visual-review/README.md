@@ -165,3 +165,59 @@ Known non-blocking output: the existing React Flow `use client` bundler notice,
 expected module-abort message in the lazy fallback test, and test-server SIGTERM
 143 after passing teardown. The first unprivileged API test attempt received
 loopback `EPERM`; the same full check passed using the normal permission mechanism.
+
+## T09 import review (2026-11-14)
+
+- `t09-import-desktop.png`: 1440×1000.
+- `t09-import-mobile.png`: actual Playwright viewport 390×844.
+- Controlled HTTP 500 text and a synthetic Authorization specimen only; token
+  redacted before screenshot, no real capture or personal account. Native review
+  dialog, clear consent, keyboard cancellation/confirmation and bounded overflow
+  verified. Chrome DevTools also reviewed the desktop and narrow modal; its
+  minimum window width was 500px, so it is not claimed as a 390px device test.
+- T09 preserves the accepted investigation layout. Separate real user feedback
+  about first-use information density is recorded for T11 in PHASE_B2.md.
+
+## T11 focused entry and source handoff (2026-11-14)
+
+Compared with the previous `canvas-after-desktop.png` first viewport, a fresh
+visitor now chooses a simulated investigation or their own error before entering
+the same evidence workspace. Existing cases and direct mode links retain access.
+
+- `t11-start-desktop.png`: fresh entry, 1440×1000.
+- `t11-start-mobile.png`: fresh entry, actual 390×844.
+- `t11-guided-entry-desktop.png`: selected HTTP sample and source-first cue, 1440×1000.
+- `t11-first-source-mobile.png`: actual source opened with the nearby Guided action, 390×844.
+
+All four final screenshots were inspected. They contain only the checked-in
+simulated case and controlled local application. No real user capture is shown.
+No page horizontal overflow was observed. Chrome DevTools separately verified
+desktop and its minimum-500px narrow window; source opening focuses the inspector
+and simple connection checks remain unresolved when an answer is unknown.
+The final 83-test suite passed twice on identical UI source hashes.
+
+Visual inspection and automated click timing are not a completed human study.
+The user's initial confusion and the subsequent follow-up results remain explicit
+in P0_ACCEPTANCE.md.
+
+## T11 homepage and practice tutorial (2026-11-15)
+
+The user found the preceding focused entry insufficiently explanatory. Compare
+`t11-start-desktop.png` / `t11-start-mobile.png` with the new homepage below.
+
+- `t11-home-tutorial-desktop.png`: explicit product purpose and primary tutorial, 1440×1000.
+- `t11-home-tutorial-mobile.png`: primary tutorial/own-error actions in the first viewport, 390×844.
+- `t11-tutorial-check-desktop.png`: actual HTTP source beside the core diagnostic question, 1440×1000.
+- `t11-tutorial-check-mobile.png`: source-first question/answers and persistent exit controls, 390×844.
+
+All four new screenshots were reviewed. Source text is the checked-in simulated
+capture, with no real logs or personal browser data. No page horizontal overflow.
+The tutorial is optional, memory-only and separate from the current working case;
+its answers do not become evidence in a later sample or user-supplied case.
+Chrome DevTools independently exercised the actual desktop and minimum500px
+narrow layout. True390 rendering and keyboard checks use Playwright.
+
+The two earlier human feedback rounds remain recorded as negative. Separately,
+the final user response reports clearer guidance and an easier-to-follow tutorial
+than the text prompt; this closes the bounded formative gate. Screenshots and
+automation alone do not establish human acceptance or measured timing.

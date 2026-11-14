@@ -11,3 +11,5 @@
 - Use isolated disposable browsers, test accounts and non-sensitive fixtures when Codex performs UI automation.
 
 Security tasks and review gates must include negative tests for malicious logs, HAR payloads, oversized files, secrets in reports and unauthorized cross-case access.
+
+T09 accepts only bounded UTF-8 `.txt`/`.log` captures with `text/plain` or an empty file media type. Manual import rejects complete JSON objects/arrays, HAR-shaped containers and active HTML, including multiline event attributes. Server validation applies the same content boundary to new or changed captures. Its sole structured-JSON compatibility exception is an exact byte match for controlled application events from the checked-in demo catalog after `parseCapturedDemo` validates that catalog; a client-supplied `simulated` label or matching schema is never sufficient. Manual import does not use this exception. Existing captures remain readable and deletable without being reclassified as newly imported data.

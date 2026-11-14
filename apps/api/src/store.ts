@@ -8,6 +8,7 @@ import {
   parseDiagnosticCase,
   redactDiagnosticText,
   validateCaseUpdate,
+  validateDiagnosticImportText,
   type DiagnosticCase,
 } from "../../../packages/diagnostic-core/src/index.ts";
 
@@ -60,6 +61,19 @@ function validateStoredCase(input: unknown): DiagnosticCase {
     return value;
   } catch {
     throw new StoreError(422, "INVALID_CASE", "Case must be valid, redacted and replayable. Review the local preview before saving.");
+  }
+}
+
+/** Enforce the import format policy on new capture bytes, without locking old
+ * readable records out of deletion or ordinary mode/history updates. */
+function validateNewCaptures(value: DiagnosticCase, previous?: DiagnosticCase): void {
+  try {
+    for (const evidence of value.evidence) {
+      const retained = previous?.evidence.find(item => item.id === evidence.id);
+      if (!retained || retained.content !== evidence.content) validateDiagnosticImportText(evidence.content);
+    }
+  } catch {
+    throw new StoreError(422, "INVALID_CAPTURE", "Capture content is outside the supported text import boundary.");
   }
 }
 
@@ -196,6 +210,7 @@ export class FileCaseStore {
   create(ownerId: string, input: unknown): Promise<StoredCase> {
     return this.mutate(async () => {
       const value = validateStoredCase(input);
+      validateNewCaptures(value);
       if (value.ownerId !== ownerId) throw new StoreError(403, "OWNER_DENIED", "Case owner must match the authenticated session.");
       const record = { revision: 1, case: value };
       try { await atomicJson(this.casePath(ownerId, value.id), record, false); }
@@ -212,6 +227,7 @@ export class FileCaseStore {
       const previous = await this.readRecord(ownerId, id);
       if (previous.revision !== expectedRevision) throw new StoreError(409, "STALE_REVISION", "Case changed; reload before saving.");
       const value = validateStoredCase(input);
+      validateNewCaptures(value, previous.case);
       if (value.ownerId !== ownerId || value.id !== id) throw new StoreError(403, "OWNER_DENIED", "Case identity must match the authenticated request.");
       try { validateCaseUpdate(previous.case, value); }
       catch { throw new StoreError(422, "INVALID_UPDATE", "Case update would rewrite identity, provenance or history."); }
