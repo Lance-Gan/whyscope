@@ -197,8 +197,8 @@ and simple connection checks remain unresolved when an answer is unknown.
 The final 83-test suite passed twice on identical UI source hashes.
 
 Visual inspection and automated click timing are not a completed human study.
-The user's initial confusion and pending revised-flow/baseline follow-up remain
-explicit in P0_ACCEPTANCE.md.
+The user's initial confusion and the subsequent follow-up results remain explicit
+in P0_ACCEPTANCE.md.
 
 ## T11 homepage and practice tutorial (2026-11-15)
 
@@ -217,5 +217,7 @@ its answers do not become evidence in a later sample or user-supplied case.
 Chrome DevTools independently exercised the actual desktop and minimum500px
 narrow layout. True390 rendering and keyboard checks use Playwright.
 
-The two earlier human feedback rounds remain negative; this visual review and
-automated verification do not establish the required human/baseline acceptance.
+The two earlier human feedback rounds remain recorded as negative. Separately,
+the final user response reports clearer guidance and an easier-to-follow tutorial
+than the text prompt; this closes the bounded formative gate. Screenshots and
+automation alone do not establish human acceptance or measured timing.

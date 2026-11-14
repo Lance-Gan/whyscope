@@ -28,7 +28,9 @@ Fresh sample handoff is explicitly a new investigation with no practice answers.
 
 Homepage and tutorial use native controls, visible focus, stage-heading focus and
 small-screen reading order. User-facing learning completion is distinct from
-verified diagnosis and from the still-open P0 usability acceptance gate. Actual
+verified diagnosis and from product acceptance. The later positive user reply
+(“更清楚，教程也比文字提示容易跟随”) closes the bounded formative P0 gate; it is not
+a measured timing result or a broad novice study. Actual
 browser/automation results and screenshots are recorded in P0_ACCEPTANCE.md and
 visual-review after verification.
 
@@ -73,8 +75,9 @@ secondary, collapsed or below the investigation.
 
 Actual automated and browser results belong in P0_ACCEPTANCE.md / STATUS.md. A
 follow-up was requested from the real user with a simple HTTP-500 text baseline;
-that follow-up was negative (recorded above), so user-study acceptance remains open. No timing or
-comparison result is inferred from browser automation.
+that follow-up was negative (recorded above), leading to the tutorial revision.
+The later positive qualitative comparison is recorded in P0_ACCEPTANCE.md. No
+timing or human comparison result is inferred from browser automation.
 
 ## Established workspace — evidence canvas and trace identity
 

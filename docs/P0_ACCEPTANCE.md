@@ -1,11 +1,13 @@
 # T11 — P0 acceptance record
 
 Reviewed 2026-11-15 on `feat/diagnostic-completion`, after verified T09 `26ff517`
-and T10 `e57f35c`. **Engineering checks pass; overall P0 acceptance is still open
-for the real-user follow-up and baseline comparison.** This is not a production
-release, a completed user study or live-model verification. Engineering checkpoint
-`b66fe81` is pushed and remotely verified; [draft PR #7](https://github.com/Lance-Gan/whyscope/pull/7)
-targets main and has not been merged.
+and T10 `e57f35c`. **Authorized non-AI P0/T11 acceptance is complete**, combining
+passing engineering checks with the user's positive homepage/tutorial follow-up.
+The human result is limited to one returning user's qualitative formative report;
+no measured 10–20s result, broad novice study or production readiness is claimed.
+Tutorial checkpoint `4ef98d8` and documentation `dc1f9f2` are pushed/remote verified;
+[PR #7](https://github.com/Lance-Gan/whyscope/pull/7) targets main and is not merged.
+Push CI 43618404095 and PR CI 43618409341 on `dc1f9f2` both passed.
 
 ## Homepage/tutorial follow-up (2026-11-15)
 
@@ -22,23 +24,23 @@ The brand link now returns to the actual homepage while retaining the workbench.
 - Eight new tests verify exact source content, Yes/No/Not sure branches, narrow
   capture-confirmation scope, restart/exit, absence of case/external requests,
   saved-case/filter/note/input preservation, fresh sample and reviewed-input
-  handoff, true390 keyboard/focus/visible answer controls and pending-save guards.
+  handoff, true 390 keyboard/focus/visible answer controls and pending-save guards.
 - Desktop and mobile review prompted tighter tutorial spacing, capture focus,
   consistent source-first reading order, persistent exit/restart controls and
   viewport-aware heading focus. No core-engine or dependency changes.
 - Chrome DevTools final narrow walkthrough: Not sure → unresolved → return to
   the prior Connection reset case, exact session snapshot unchanged, no horizontal
   overflow and no console warnings/errors. MCP minimum width remained 500px.
-- Playwright actual1440×1000 and390×844 screenshots reviewed; see visual-review.
+- Playwright actual 1440×1000 and 390×844 screenshots reviewed; see visual-review.
   Previous entry screenshots remain available for before/after comparison.
 
 Logs: `/private/tmp/whyscope-t11-tutorial-check-final.log`,
 `/private/tmp/whyscope-t11-tutorial-focused.log`,
 `/private/tmp/whyscope-t11-tutorial-browser-final.log`.
-These checks establish engineering behavior, not novice comprehension. A new real
-follow-up comparing the homepage/tutorial with the same simple text baseline was
-requested. Until that response resolves the gate, T11/P0 remains incomplete and
-PR #7 stays draft. No T12, external model or production access was introduced.
+These checks establish engineering behavior. The separate real follow-up below
+now provides a positive qualitative comparison with the simple text baseline.
+Together they close the bounded T11 gate; no T12, external model or production
+access was introduced.
 
 ## Earlier executed checks (2026-11-14)
 
@@ -65,7 +67,7 @@ restrictions were resolved through normal approvals, not bypassed or called PASS
 
 | Gate | Evidence | State |
 | --- | --- | --- |
-| No signup/upload required for first demo | Fresh entry offers a clearly simulated HTTP 500 example; one action opens its existing three records/two sourced associations. No case is created for a fresh visitor until an entry is chosen. | PASS functional; human discoverability pending |
+| No signup/upload required for first demo | Fresh entry offers a clearly simulated HTTP 500 example; one action opens its existing three records/two sourced associations. No case is created for a fresh visitor until an entry is chosen. | PASS functional; limited formative acceptance below |
 | Three reproducible failures | `demo-fixtures.spec.ts` reproduces connection resets, actual JavaScript exceptions and local HTTP 500 failures three times each per suite; native demo checks also pass. | PASS |
 | Real input path | Authored plain errors, stack traces and files pass through actual UI review and the same classifier/engine as examples; unknown inputs stay unknown. No production/personal capture was used. | PASS |
 | Guided/Advanced and continuity | Answer/undo, provenance, scopes, saved/reloaded cases and deep links preserved. Start/Return additionally retains unsubmitted notes, technical explanation, selected tab, event filters and selected evidence. | PASS |
@@ -76,7 +78,7 @@ restrictions were resolved through normal approvals, not bypassed or called PASS
 | Responsive/visual | Existing warm-white Trace W identity retained; fresh start separates input from the workspace. Desktop and true 390px screenshots reviewed; existing width/overflow cases still pass. | PASS observed layouts |
 | Performance/flakiness sanity | Frozen full suite passed twice without retries; 128-node/127-edge authored graph below existing two-second interaction thresholds. | PASS local sanity only |
 | Isolated deployment/demo | `npm run build`; isolated loopback preview at 127.0.0.1:4183 with a separate ignored private directory. No public deployment/tunnel. | PASS local test environment; public hosting NOT PERFORMED |
-| Real P0 usability and baseline comparison | Initial user feedback failed. Both earlier entries received negative real feedback. Explanatory homepage and practice tutorial are now implemented; a new real follow-up is pending. | PENDING — overall acceptance not complete |
+| Real P0 usability and baseline comparison | Two earlier entries received negative feedback. After the homepage/tutorial repair the same user reports clearer purpose and easier following than the text prompt. No quantitative timing/action count was supplied. | PASS — bounded qualitative formative gate; no generalized timing claim |
 
 Chrome DevTools clamps a requested 390px window to 500px; the MCP review is
 reported as narrow-window testing. Actual 390px evidence comes from Playwright.
@@ -113,21 +115,25 @@ global test override hides onboarding or removes previous provenance assertions.
 These are headless end-to-end wall times including Playwright waits, not FPS,
 production latency, human comprehension time or proof of the 10–20s goal.
 
-## Real-user study status and next action
+## Real-user formative acceptance and next action
 
-One actual user reported: the first screen was crowded, a newcomer could not find
-the focus or next action, and the missing starting interface/guidance was confusing.
-That is a failed formative signal; it has not been relabeled as a success.
+The first two responses were negative: the original page was crowded, and the
+focused entry still did not explain the product or how to begin. Those historical
+failures remain recorded; they are not retroactively counted as passing results.
 
-The follow-up asks the same user to explore the revised start for 10–20 seconds,
-identify remaining friction and compare it with: “HTTP 500 means the server
-returned an error; first match the captured status, then confirm request and
-environment. The status alone cannot establish the root cause.” The response said the purpose and starting action were still unclear and requested
-a tutorial. The resulting homepage/tutorial follow-up is now pending. No stopwatch observation, independent novice sample or comparative
-benefit has been supplied. Even a positive follow-up would be a limited formative
-result, not a broad usability/performance claim.
+After the explanatory homepage and three-stage tutorial, the same actual user
+responded on 2026-11-15: **“更清楚，教程也比文字提示容易跟随”** — “Clearer; the tutorial
+is easier to follow than the text prompt.” The question asked about product
+purpose, next-action clarity, remaining tutorial friction and comparison with:
+“First match the status, then confirm request and environment; HTTP 500 alone does
+not identify a root cause.” The response supports clearer guidance and a favorable
+qualitative comparison. No remaining specific obstacle was reported.
 
-**Next action:** collect the homepage/tutorial follow-up, address any remaining P0 friction,
-and record whether the usability gate passes before marking T11/P0 complete.
-Keep any review PR in draft while this gate remains unresolved. No automatic
-merge, T12, live AI, billing or external deployment is authorized.
+This is sufficient to close this project's bounded formative usability gate along
+with the recorded engineering checks. It is not an independently timed 10–20s
+study, a count of reduced actions, a fresh novice sample or a population-level
+usability conclusion. Those quantitative claims remain unverified and are not
+required to represent this limited user acceptance honestly.
+
+**Next action:** user review of PR #7. T09–T11 stops here. No automatic merge,
+T12, live AI, billing or external deployment is authorized.
