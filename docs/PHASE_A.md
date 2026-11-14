@@ -29,8 +29,16 @@ remote history rewrite or automatic PR merge is authorized.
 | T01 | All named versioned entities; provenance, owner, timestamp, state, typed-link/redaction validation; bad endpoints/source-less Observed edges rejected; simulated lineage preserved; display-only mode; round-trip/unsupported-version tests | PASS: 31 tests + typecheck/lint/build; `0fe4fa6` pushed and remote SHA verified |
 | T02 | Pure stable Chrome/TypeError/HTTP recognition; provenance and explicit unknown; ten or more table inputs including malicious text; cautious explanations and safe actions | PASS: 80 tests (28 recognition table cases), typecheck/lint/build; `d7ccea8` pushed and remote SHA verified |
 | T03 | Safe check preconditions/rationale; yes/no/unknown branches; history, repeat, undo/revisit/backtrack; replay equivalence; scoped verification without root-cause certainty | PASS: 117 tests, typecheck/lint/build; `2f0c66c` pushed and remote SHA verified |
-| T04 | Minimum local anonymous API/storage; create/read/update own case, invalid payload/cross-owner denial, identical evidence/check state after reload, no public sharing | Acceptance PASS: 133 total tests including native CLI + real HTTP/restart, typecheck/lint/build/audit; push pending |
+| T04 | Minimum local anonymous API/storage; create/read/update own case, invalid payload/cross-owner denial, identical evidence/check state after reload, no public sharing | PASS: 133 tests including native CLI + HTTP/restart; `96086c3` pushed, remote SHA verified, CI SUCCESS |
 
 After T04, run the complete Phase A suite, verify hosted CI and all pushed commits,
 then create **one** PR to main. The final report must include test evidence, commit
 references, limitations and the PR URL. Stop at that review handoff; T05 is not authorized.
+
+## Final review handoff
+
+- All four independent checkpoint commits are pushed and verified on the batch branch.
+- Final locked install, typecheck/lint, 133/133 tests, web build and dependency audit passed; audit reported 0 vulnerabilities.
+- Hosted T04 full-suite CI: https://github.com/Lance-Gan/whyscope/actions/runs/43565005789 — SUCCESS at `96086c39cd9d8bbff8a50126870bbaf9291b5ae4`.
+- Single Phase A PR: https://github.com/Lance-Gan/whyscope/pull/2 — open for review; no automatic merge.
+- Remaining scope limits are recorded in STATUS.md and LOCAL_API.md. No T05 implementation or deployment is authorized.

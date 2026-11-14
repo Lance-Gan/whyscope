@@ -1,11 +1,12 @@
 # WhyScope — rolling state
 
 Updated: 2026-11-14 (Asia/Shanghai)
-Current batch: Phase A — T01/T02/T03/T04 acceptance PASS; final sync/CI/PR pending
+Current batch: Phase A — COMPLETE, T01/T02/T03/T04 verified and pushed; awaiting review
 Branch: codex/phase-A-diagnostic-core / origin/codex/phase-A-diagnostic-core
 Approved remote: https://github.com/Lance-Gan/whyscope.git — PRIVATE
-Verified pushed checkpoints: T01 0fe4fa6; T02 d7ccea8; T03 2f0c66c (remote SHAs matched)
-T04: local acceptance PASS, checkpoint push pending
+Verified pushed checkpoints: T01 0fe4fa6; T02 d7ccea8; T03 2f0c66c; T04 96086c3 (remote SHAs matched)
+Verified implementation HEAD: 96086c39cd9d8bbff8a50126870bbaf9291b5ae4
+PR: https://github.com/Lance-Gan/whyscope/pull/2 — OPEN; not merged
 T05 not started or authorized; PRE00/T00 preserved
 
 ## T04 changes
@@ -24,8 +25,8 @@ T05 not started or authorized; PRE00/T00 preserved
 - Actual npm run api regression: native TS startup, HTTP health 200, empty stderr, signal shutdown and lock removal PASS; temporary servers/data cleaned up. Independent store/API review 15/15 PASS.
 - Initial HTTP tests hit sandbox listen EPERM; normal approved execution passed without weakening loopback restrictions. Found/fixed unsupported TS parameter properties and duplicate forwarded shutdown signals retaining the lock; native CLI regression now covers both.
 - Found/fixed session-retention mismatch by requiring explicit until-deleted before durable save. No unresolved acceptance failure remains.
-- T01 CI 43562047853, T02 CI 43562663956, T03 CI 43563543406 all SUCCESS at exact checkpoints. T04 hosted CI is pending its push.
-- git diff --check PASS; staged scope/credential review precedes checkpoint commit. Existing optional fsevents script warning remains; installation/build/startup pass without enabling broad scripts.
+- T01 CI 43562047853, T02 CI 43562663956, T03 CI 43563543406 all SUCCESS at exact checkpoints. T04 full-suite CI 43565005789 SUCCESS at 96086c3.
+- git diff --check/staged check and 15-file scope/credential scan PASS; T04 push/remote SHA verified. Existing optional fsevents script warning remains; installation/build/startup pass without enabling broad scripts.
 
 ## Limitations
 
@@ -36,4 +37,6 @@ T05 not started or authorized; PRE00/T00 preserved
 
 ## Next action
 
-- Commit/push and verify T04, check hosted Phase A CI, then create the single PR to main and stop for review; never auto-merge or start T05.
+- Review PR #2. No implementation blocker remains; T05 and merging require further authorization.
+
+This documentation follow-up records the verified implementation SHA above; its own branch HEAD is available through git/PR history without a self-referential hash.
