@@ -2,24 +2,26 @@
 
 Updated: 2026-11-14 (Asia/Shanghai)
 Batch: T05 → T06 → T07 → T08 only; T09 not authorized
-Current task: T07 — verified locally; checkpoint push pending; T08 not started
+Current task: T08 — local acceptance PASS; checkpoint push and final PR pending
 Branch: feat/interactive-diagnostics
 Accepted main: 69616f554eb84d9754eff60976e74161cceda23c (merged PR #2)
-Last verified push: T06 39651a87827d1b027ef2fc2c5c51236bdf690902; CI 43573044019 success
+Last verified push: T07 5c64c07ff31af24f32d849cbb7796ffb057c40d6; CI 43574272327 success
 Approved remote: https://github.com/Lance-Gan/whyscope.git — PRIVATE
 
 ## Actual results
 
 - T05: 180 tests + 4 browser checks, actual controlled captures; 0f7a480 verified push/CI. T06: 201 tests + 17 browser checks, desktop/390px review; 39651a8 verified push/CI. Full ledger: FRONTEND_BATCH.md.
-- T07 adds optional Guided/direct Advanced on the same CaseSession; one allowed check/rationale, evidence/hypotheses/history panels, simple/technical explanations, explicit undo, read-only source permissions and scoped outcomes. No core/schema/API change or new dependency.
-- `npm run check`: 201/201 PASS; typecheck/lint/build PASS. `npm run test:e2e`: 26/26 PASS (10.1s), including 9 investigation tests and all T05/T06 regressions.
-- Browser tests compare the entire case allowing only displayMode differences across repeated switches/reloads: identity, input, evidence, permissions, active answers and verification remain identical. Actual POST/PUT/GET/DELETE confirms saved recovery.
-- No/Not sure remain unresolved; undo retains history. Missing/revoked sources do not grant new access. Two Yes answers confirm captured symptom/context only; root cause remains unknown and repairs untested. Fixture answers remain Simulated.
-- Reviewed saved-link loading, same-mode clean reload, internal link/hash preservation, draft notes surviving copy-save and delayed-save return navigation; all targeted browser regressions PASS.
-- Existing DevTools MCP inspected actual desktop and narrow mode switching/permissions. Isolated Playwright verified 390px, keyboard controls and no overflow. Screenshots reviewed and saved under docs/visual-review; no MCP reinstall or permission broadening.
+- T07: shared Guided/Advanced, scoped checks, undo, source permissions and saved recovery; 5c64c07 verified push/CI. No/Not sure remain unresolved. Confirmed capture checks do not prove root cause or a repair.
+- T08: read-only `evidence-view.ts`, lazy `EvidenceWorkspace.tsx` / `EvidenceCanvas.tsx`, React Flow 12.12.1, UTC event-time filtering, synchronized graph/list/timeline/raw reader. No schema/API change. Simple errors have no invented graph; unsupported/model-only relations are not drawn; unknown time never becomes collection time.
+- `npm run check`: 217/217 PASS (16 new projection tests); typecheck/lint/build PASS. `npm run test:e2e`: 35/35 PASS (17.3s), including 9 graph checks and all T05–T07 flows. Existing T01–T04 core/API contracts remain covered.
+- Actual controlled HTTP capture renders only 3 records/2 computed associations, with no trace ID. Tests compare complete cases after graph gestures, filters, mode switching/reloads and actual saved POST/PUT/GET/DELETE; evidence/permissions/progress are preserved.
+- 128 authored Simulated nodes/127 relations: cold load 726ms, warm mount 146ms, selection 101ms, filter 101ms. Local headless end-to-end time including Playwright waits, not a production/FPS guarantee.
+- Existing DevTools MCP reviewed built desktop/actual 500px minimum; isolated Playwright verified true 390px, keyboard alternatives, no overflow/page errors and module-failure fallback. Reviewed screenshots are in docs/visual-review. Small-node labels and control placement were corrected; read-only source/time/security review found no blocking issue.
+- After the final legend refinement, `npm run typecheck`, `npm run lint`, `npm run build` and `npx playwright test tests/e2e/evidence-graph.spec.ts` PASS (9/9, 14.1s). Build emits a non-blocking React Flow `use client` bundler notice. The deliberately aborted module test logs its expected error; browser server exit 143 is controlled SIGTERM cleanup, not a test failure.
+- GitHub account reverified as Lance-Gan (User), HTTPS keyring, approved origin and PRIVATE repository. No new MCP/Skill installation, permission expansion or production access.
 
 ## Limits / next action
 
 - Local trusted-device prototype; best-effort redaction; one plan/case; no saved-case listing or account recovery. Retain durable links and delete before losing anonymous session access. Notes not yet recorded are editing drafts, not persisted audit evidence.
-- Graph/timeline remain T08. No user-study claim, production access, deployment or automatic merge. Only Anthropic frontend-design text guidance used; no installed Skill bundles/hooks.
-- Next: commit and verify the T07 push, then implement the T08 sourced graph and timeline.
+- Graph selection/filter/layout are temporary presentation state; canonical case data remains durable under explicit save. Only Anthropic frontend-design text guidance used; no installed Skill bundles/hooks. T09/import/export/AI/deployment remain outside this batch.
+- Next: push the verified T08 checkpoint and create the single batch review PR; do not merge.

@@ -8,8 +8,10 @@ source are inspectable without registration. Explicitly saved cases use private
 local files behind an anonymous, owner-scoped loopback API.
 
 Guided and Advanced workflows share the same case, check engine and permissions;
-see [investigation modes](docs/INVESTIGATION_MODES.md). The interactive graph and
-timeline remain T08. File upload, AI services and deployment are outside the
+see [investigation modes](docs/INVESTIGATION_MODES.md). Advanced evidence includes
+a sourced 2D graph, synchronized timeline, UTC filters and keyboard-accessible
+record list; see [evidence workspace](docs/EVIDENCE_WORKSPACE.md).
+File upload, AI services and deployment are outside the
 current implementation.
 
 ## Local setup
@@ -65,7 +67,7 @@ not delete durable files. There is no account recovery. See
 
 ## Layout and tooling
 
-- `apps/web`: React + Vite + TypeScript initial triage, evidence reader and local
+- `apps/web`: React + Vite + TypeScript triage, shared investigations, evidence workspace and local
   case session; one same-origin API plugin supports development and built preview.
 - `apps/api`: Node built-in HTTP and atomic private JSON files; session/owner checks,
   revisions and restart recovery. See [local API setup and retention](docs/LOCAL_API.md).

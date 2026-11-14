@@ -35,7 +35,8 @@ Opening an example or submitting text creates a case in the browser. The shared
 intake redacts text and uses the same classifier as the controlled fixtures;
 examples remain Simulated. The page shows initial triage and raw/source evidence,
 not a completed diagnosis or tested repair. Guided/Advanced workflows share this
-same case and persistence boundary; the graph/timeline remains T08.
+same case and persistence boundary. Advanced graph/timeline interactions only
+change the presentation; they do not write evidence or permissions.
 
 The redacted working case uses tab session storage, with an explicit memory-only
 notice when storage is unavailable. Reloading can restore that tab case. Input

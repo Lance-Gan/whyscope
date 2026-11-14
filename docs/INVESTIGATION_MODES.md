@@ -47,4 +47,6 @@ plain/technical explanations and mobile keyboard navigation. DevTools MCP review
 the built desktop/narrow UI; true 390px checks and controlled screenshots use
 isolated Playwright. Actual totals are in STATUS and FRONTEND_BATCH.
 
-The graph and timeline are T08 work, not implied by these investigation panels.
+Advanced's Evidence panel now includes the [T08 evidence workspace](EVIDENCE_WORKSPACE.md).
+Graph selection, filters and dragged positions are temporary presentation state;
+the canonical case and investigation progress remain shared across workflows.

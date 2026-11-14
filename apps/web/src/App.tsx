@@ -1,10 +1,18 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import {
   classify, demoCatalog, getCasePlanObservationId, getDiagnosticState, setCaseMode,
   type DiagnosticCase,
 } from "@whyscope/diagnostic-core";
 import { createCaseSession, type SessionState } from "./case-session.ts";
 import { Investigation } from "./Investigation.tsx";
+
+const EvidenceWorkspace = lazy(() => import("./EvidenceWorkspace.tsx"));
+
+class EvidenceBoundary extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() { return this.state.failed ? this.props.fallback : this.props.children; }
+}
 
 export function caseTitle(value: DiagnosticCase): string {
   const observation = value.observations[0];
@@ -178,7 +186,7 @@ export function App() {
         {value && <article id="active-case" className="case-sheet" aria-labelledby="fixture-heading">
           <header className="case-header"><div className="case-context"><span className={`badge ${value.epistemicState === "simulated" ? "simulated" : "derived"}`}>{value.epistemicState === "simulated" ? "Simulated" : "User-supplied"}</span><span>{investigating ? "Investigation" : "Initial triage"}</span></div><h2 id="fixture-heading" ref={heading} tabIndex={-1}>{caseTitle(value)}</h2><p id="fixture-source" className="case-subtitle">{value.epistemicState === "simulated" ? "Simulated example. Explore its capture and limits." : "Classification from supplied text. No independent system access."}</p></header>
           {restoringCase && <p role="status" className="restore-status">Opening the saved case…</p>}
-          {investigating ? <Investigation value={value} onChange={updateInvestigation} disabled={editingBlocked} evidence={<EvidenceReader value={value} />} /> : <><Triage value={value} /><EvidenceReader value={value} /><section className="mode-entry" aria-label="Choose your investigation workflow"><h3>Keep investigating</h3><p>Take one explained check at a time, or explore the available evidence freely.</p><div><button className="primary" type="button" disabled={editingBlocked} onClick={() => openMode("guided")}>Continue in Guided</button><button type="button" disabled={editingBlocked} onClick={() => openMode("advanced")}>Open Advanced</button></div><p className="field-hint">Switch at any time. Your case stays with you.</p></section></>}
+          {investigating ? <Investigation value={value} onChange={updateInvestigation} disabled={editingBlocked} evidence={value.displayMode === "advanced" ? <EvidenceBoundary key={value.id} fallback={<><p role="alert" className="error-message">The interactive evidence view could not load. Your source captures remain available below.</p><EvidenceReader value={value} /></>}><Suspense fallback={<p role="status" className="restore-status">Opening the evidence workspace…</p>}><EvidenceWorkspace value={value} /></Suspense></EvidenceBoundary> : <EvidenceReader value={value} />} /> : <><Triage value={value} /><EvidenceReader value={value} /><section className="mode-entry" aria-label="Choose your investigation workflow"><h3>Keep investigating</h3><p>Take one explained check at a time, or explore the available evidence freely.</p><div><button className="primary" type="button" disabled={editingBlocked} onClick={() => openMode("guided")}>Continue in Guided</button><button type="button" disabled={editingBlocked} onClick={() => openMode("advanced")}>Open Advanced</button></div><p className="field-hint">Switch at any time. Your case stays with you.</p></section></>}
           <footer className="case-footer"><div><strong>{state.pendingSaveId ? "Save not confirmed" : state.persistence === "device" ? (state.dirty ? "Unsaved changes" : "Saved on this device") : "Available in this tab"}</strong><p className="field-hint">{state.persistence === "device" ? "Private local copy. Save changes before leaving. Delete it here before clearing your browser session." : state.storage === "memory" ? "Browser storage is unavailable. Reloading will lose this case." : "Kept in this browser tab, including reloads. Save a device copy for a durable case link."}</p></div>
             {state.persistence === "tab" && <label className="consent"><input type="checkbox" checked={consent} onChange={event => setConsent(event.target.checked)} disabled={persistenceBlocked} />Keep a private copy on this device until I delete it.</label>}
             <div className="save-actions"><button type="button" onClick={() => void persist()} disabled={persistenceBlocked || (state.persistence === "tab" && !consent && !state.pendingSaveId)}>{busy ? "Working…" : state.pendingSaveId ? "Retry save" : state.persistence === "device" ? "Save changes" : "Save a copy on this device"}</button>{(state.persistence === "device" || state.pendingSaveId) && <button className="danger" type="button" disabled={persistenceBlocked} onClick={() => void persist(true)}>{state.pendingSaveId ? "Discard pending save" : "Delete saved case"}</button>}</div>

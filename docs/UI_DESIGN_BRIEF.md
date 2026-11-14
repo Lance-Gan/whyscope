@@ -79,3 +79,18 @@ interaction, keyboard and 390/1440px rendering. Existing DevTools MCP reviews
 built preview at desktop/narrow widths plus screenshots. T07 adds switch/reload
 invariance; T08 sourced selection/filtering and 100+ nodes. Preserve only
 synthetic screenshots in docs/visual-review, never real user evidence.
+
+## T08 graph decision
+
+React Flow 12.12.1 was reverified from the official xyflow package metadata (MIT,
+React >=17 compatible with our React 19). It supplies pan/zoom/drag and keyboard
+focus; canonical evidence is never edited by canvas gestures. No ELK, new state
+manager or accessibility library was needed. The graph loads only when opening
+Advanced evidence; the first triage keeps its existing bundle path.
+
+Use the same indigo selected-record treatment across canvas, chronological list
+and raw reader. Relations keep their stored types and source references. Suggested
+links are labeled/dashed, not styled as observed facts. Event-time filters retain
+an explicit unknown-time choice; collection time never substitutes for occurrence.
+See [official keyboard behavior](https://reactflow.dev/learn/advanced-use/accessibility)
+and [performance guidance](https://reactflow.dev/learn/advanced-use/performance).

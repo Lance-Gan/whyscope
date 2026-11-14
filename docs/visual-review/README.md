@@ -25,7 +25,7 @@ Images: [desktop](t06-desktop.png), [mobile entry](t06-mobile-entry.png),
 [mobile active case](t06-mobile-case.png).
 
 This review is engineering verification, not a user study or proof that novices
-complete an investigation in 20 seconds. Graph review follows its task checkpoint.
+complete an investigation in 20 seconds.
 
 ## T07 shared workflows
 
@@ -39,3 +39,25 @@ clear uncertainty. True 390px Guided and keyboard/tab flows had no page overflow
 Images: [Guided desktop](t07-guided-desktop.png),
 [Advanced evidence](t07-advanced-desktop.png),
 [Guided mobile](t07-guided-mobile.png).
+
+## T08 evidence graph and timeline
+
+The built preview was inspected with the existing isolated DevTools MCP at
+1440 × 1100 and its actual minimum width of 500px. Node/event/relationship
+selection kept the reader and highlights synchronized. Small graphs use two
+columns after review found four columns made labels too small; controls moved
+to the lower right to avoid covering the third HTTP event. Full labels and the
+source reader retain uncertainty, simulated provenance and the absence of traces.
+
+Isolated Playwright saved the screenshots below at 1440 × 1100 and true
+390 × 844. The mobile list and selected-source shortcut remain keyboard accessible;
+document and body widths were both exactly 390px with no page errors. The final
+35-browser-check gate includes loading/error fallback, existing mode/persistence
+regressions and 128-node interaction. Dragging was retested after fixing measured
+node state; no React Flow warning or page exception remained in that check.
+
+Images: [selected graph and reader](t08-evidence-desktop.png),
+[synchronized timeline](t08-timeline-desktop.png),
+[mobile records](t08-evidence-mobile.png), [mobile source reader](t08-source-mobile.png).
+Only the existing controlled Simulated HTTP example is shown; IDs are generated
+local example IDs. No user diagnostic data was captured or uploaded.
