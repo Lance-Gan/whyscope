@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": ".cache/unit",
+    "noEmitOnError": true,
+    "rewriteRelativeImportExtensions": true
+  },
+  "include": ["packages/diagnostic-core/src/**/*.ts", "tests/fixtures/**/*.ts", "tests/unit/**/*.ts"]
+}
