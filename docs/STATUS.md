@@ -1,10 +1,12 @@
 # WhyScope — rolling state
 
 Updated: 2026-11-14 (Asia/Shanghai)
-Current task: user-authorized UI/UX revision — local acceptance PASS; push/PR pending
+Current task: user-authorized UI/UX revision — COMPLETE; ready for review
 Branch: feat/refined-investigation-workspace
 Revision base: ffac11a0be64f55d7fb9c0a0f41b4a3dc0848f97 (completed T05–T08 frontend)
 Base review: https://github.com/Lance-Gan/whyscope/pull/3 — OPEN when checked; not auto-merged
+Verified implementation push: 1840a1c2ebde61a908ee375926fb2275e03b500e; CI 43581787206 SUCCESS
+Revision PR: https://github.com/Lance-Gan/whyscope/pull/4 — OPEN, incremental against feat/interactive-diagnostics
 Approved remote: https://github.com/Lance-Gan/whyscope.git — PRIVATE
 Boundary: UI/UX revision only; T09 remains unstarted
 
@@ -19,8 +21,9 @@ Boundary: UI/UX revision only; T09 remains unstarted
 - 128 authored Simulated nodes/127 relations: cold 759ms, warm 170ms, selection 147ms, filter 91ms in the final local headless run, including test waits. Not FPS, production latency or a novice timing study.
 - Build retains the known non-blocking React Flow `use client` notice. The deliberately aborted module test logs its expected error; test-server SIGTERM exit 143 accompanies a passing suite. Read-only visual and state/provenance reviews found no blocking issue.
 - The local preview at http://127.0.0.1:4173/ remains running for user review. No public deployment, production access, automatic merge or T09 work.
+- GitHub owner Lance-Gan (User), PRIVATE visibility and approved origin reverified. The implementation commit was pushed and its remote SHA independently matched. Complete GitHub CI passed; the incremental PR includes controlled before/after screenshots, design tradeoffs, validation and limits. Staged credential-pattern/private-path review found no matches.
 
 ## Limits / next action
 
 - Trusted-device local prototype; best-effort redaction, no saved-case listing or account recovery. Retained files require explicit deletion. Layout/filter/selection and unsubmitted check notes are temporary presentation/editing state; canonical progress follows existing explicit save rules.
-- No unresolved implementation blocker. Next: push the verified revision and create its incremental review PR based on the unmerged frontend branch.
+- No unresolved implementation blocker. Next: review PR #4 on top of PR #3; do not automatically merge or begin T09.
