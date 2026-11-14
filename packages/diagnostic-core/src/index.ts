@@ -25,3 +25,5 @@ export * from "./model.ts";
 export * from "./recognition.ts";
 export * from "./redaction.ts";
 export * from "./engine.ts";
+export * from "./intake.ts";
+export * from "./demo-catalog.ts";

@@ -99,8 +99,8 @@ test("initialization is deterministic and idempotent, with bounded IDs for a max
 });
 
 test("unsupported categories and missing observations do not acquire an invented plan", () => {
-  for (const input of ["HTTP 404", "unknown symptom", "TypeError: specimen\n    at run (app.js:10:1)"]) {
-    assert.throws(() => initializeDiagnosticPlan(createRecognizedCaseFixture(input), observationId, times[0]), /supports recognized connection failures and HTTP 500 only/);
+  for (const input of ["HTTP 404", "unknown symptom"]) {
+    assert.throws(() => initializeDiagnosticPlan(createRecognizedCaseFixture(input), observationId, times[0]), /supports recognized connection failures, HTTP 500 and captured JavaScript TypeError only/);
   }
   assert.throws(() => initializeDiagnosticPlan(createRecognizedCaseFixture("HTTP 500"), "missing", times[0]), /does not exist/);
 });

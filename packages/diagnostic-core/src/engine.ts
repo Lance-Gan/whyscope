@@ -38,7 +38,7 @@ export type AnswerDiagnosticStepInput = z.infer<typeof answerInputSchema>;
 export type UndoDiagnosticStepInput = z.infer<typeof undoInputSchema>;
 export interface DiagnosticState {
   observationId: string;
-  pathway: "connection" | "http-500";
+  pathway: "connection" | "http-500" | "javascript-typeerror";
   nextStep: DiagnosticStep | null;
   activeResults: AnswerStepResult[];
   hypotheses: Hypothesis[];
@@ -75,10 +75,11 @@ function buildPlan(value: DiagnosticCase, observationId: string, recordedAt: str
   if (observation.origin === "model" || observation.epistemicState === "hypothesis") throw new TypeError("A model or hypothetical observation cannot establish this diagnostic plan.");
   const connection = observation.kind === "browser-connection" && observation.code !== null && connectionCodes.has(observation.code);
   const http = observation.kind === "http" && observation.httpStatus === 500;
-  if (!connection && !http) throw new TypeError("This engine supports recognized connection failures and HTTP 500 only.");
+  const javascript = observation.kind === "javascript" && observation.code === "TypeError";
+  if (!connection && !http && !javascript) throw new TypeError("This engine supports recognized connection failures, HTTP 500 and captured JavaScript TypeError only.");
   if (observation.sourceIds.length === 0) throw new TypeError("A diagnostic plan requires a named observation source.");
-  const pathway = connection ? "connection" : "http-500";
-  const signal = connection ? observation.code! : "HTTP 500";
+  const pathway = connection ? "connection" : javascript ? "javascript-typeerror" : "http-500";
+  const signal = connection ? observation.code! : javascript ? "TypeError with a stack frame" : "HTTP 500";
   const key = planKey(observation.id);
   const firstId = `${key}-signal`;
   const secondId = `${key}-context`;
@@ -97,14 +98,18 @@ function buildPlan(value: DiagnosticCase, observationId: string, recordedAt: str
     ...common,
     id: firstId,
     code: `diagnostic.${pathway}.confirm-signal`,
-    question: `Does the existing capture show exactly ${signal}?`,
+    question: javascript ? "Does the existing capture show a JavaScript TypeError and its stack frame?" : `Does the existing capture show exactly ${signal}?`,
     rationale: `A direct reading distinguishes the reported ${signal} symptom from a copied, incomplete or mismatched report; it does not identify the cause.`,
-    userAction: "Read only the error code or response status already present in the capture. Do not reload, retry, execute text or change settings.",
+    userAction: javascript
+      ? "Read only the TypeError message and the application stack frame already present in the capture. If either is missing, answer unknown. Do not execute text, rerun code or change settings."
+      : "Read only the error code or response status already present in the capture. Do not reload, retry, execute text or change settings.",
     safety: "read-only-manual",
     basisRefs: [{ kind: "observation", id: observation.id }],
     preconditions: [],
     expectedOutcomes: {
-      yes: "The user reports that the visible symptom matches; request/environment context still needs checking.",
+      yes: javascript
+        ? "The user reports that the TypeError and stack frame are present; operation/environment context still needs checking."
+        : "The user reports that the visible symptom matches; request/environment context still needs checking.",
       no: "The user reports a mismatch; this capture does not support the selected symptom.",
       unknown: "The symptom cannot be checked from the available capture; the outcome remains unresolved.",
     },
@@ -114,16 +119,26 @@ function buildPlan(value: DiagnosticCase, observationId: string, recordedAt: str
     ...common,
     id: secondId,
     code: `diagnostic.${pathway}.confirm-context`,
-    question: "Does this same existing capture clearly identify the intended request and environment?",
-    rationale: "Context distinguishes a matching symptom for the intended request/environment from a similar error captured elsewhere. It does not verify a repair or root cause.",
-    userAction: "Read only the request and environment context already shown in the capture. If either is missing, answer unknown; do not send a new request.",
+    question: javascript
+      ? "Does this same existing capture clearly identify the intended operation and environment?"
+      : "Does this same existing capture clearly identify the intended request and environment?",
+    rationale: javascript
+      ? "Context distinguishes the intended operation/environment from a similar TypeError captured elsewhere. A stack location does not establish why the value failed, a root cause or a repair."
+      : "Context distinguishes a matching symptom for the intended request/environment from a similar error captured elsewhere. It does not verify a repair or root cause.",
+    userAction: javascript
+      ? "Read only the operation and environment already recorded with the captured stack. If either is missing, answer unknown; do not rerun code or infer missing runtime values."
+      : "Read only the request and environment context already shown in the capture. If either is missing, answer unknown; do not send a new request.",
     safety: "read-only-manual",
     basisRefs: [{ kind: "observation", id: observation.id }],
     preconditions: [{ stepId: firstId, answer: "yes" }],
     expectedOutcomes: {
       yes: "The user reports matching symptom and context; only that narrow observation is verified.",
-      no: "The context differs; the intended request/environment remains unresolved.",
-      unknown: "The context cannot be established; the intended request/environment remains unresolved.",
+      no: javascript
+        ? "The context differs; the intended operation/environment remains unresolved."
+        : "The context differs; the intended request/environment remains unresolved.",
+      unknown: javascript
+        ? "The context cannot be established; the intended operation/environment remains unresolved."
+        : "The context cannot be established; the intended request/environment remains unresolved.",
     },
     branches: { yes: null, no: null, unknown: null },
   });
@@ -131,7 +146,7 @@ function buildPlan(value: DiagnosticCase, observationId: string, recordedAt: str
     ...common,
     id: `${key}-hypothesis`,
     epistemicState: simulated ? "simulated" : "hypothesis",
-    statement: `The existing capture shows ${signal} for the intended request and environment. This is not a root-cause claim.`,
+    statement: `The existing capture shows ${signal} for the intended ${javascript ? "operation" : "request"} and environment. This is not a root-cause claim.`,
     status: "open",
     supports: [{ kind: "observation", id: observation.id }],
     refutes: [],
@@ -139,7 +154,7 @@ function buildPlan(value: DiagnosticCase, observationId: string, recordedAt: str
   });
   return {
     observation, pathway, steps: [first, second], hypothesis, simulated,
-    scope: `User-reported confirmation of ${signal} and the intended request/environment in an existing capture`,
+    scope: `User-reported confirmation of ${signal} and the intended ${javascript ? "operation" : "request"}/environment in an existing capture`,
   };
 }
 
@@ -168,6 +183,7 @@ function rebuildHypothesis(plan: Plan, active: AnswerStepResult[]): Hypothesis {
 
 function scopedVerification(value: DiagnosticCase, plan: Plan, active: AnswerStepResult[], id: string, recordedAt: string): Verification {
   const verified = progress(plan, active).scopedOutcome === "verified";
+  const context = plan.pathway === "javascript-typeerror" ? "operation/environment" : "request/environment";
   return VerificationSchema.parse({
     id, caseId: value.id, ownerId: value.ownerId,
     origin: "rule", createdAt: recordedAt, occurredAt: null,
@@ -179,8 +195,8 @@ function scopedVerification(value: DiagnosticCase, plan: Plan, active: AnswerSte
     environment: value.environment,
     build: null,
     observedOutcome: verified
-      ? "The user reported that both the symptom and request/environment context match the existing capture."
-      : "The manual answers do not yet establish both the selected symptom and its request/environment context.",
+      ? `The user reported that both the symptom and ${context} context match the existing capture.`
+      : `The manual answers do not yet establish both the selected symptom and its ${context} context.`,
     limitations: [
       "The root cause remains unknown; supported hypotheses are not proven causes.",
       "No repair or fix was tested, and no new request or system change was performed.",
@@ -305,6 +321,21 @@ export function getDiagnosticState(value: DiagnosticCase, observationId: string)
   const parsed = parseDiagnosticCase(value);
   DataSourceSchema.shape.id.parse(observationId);
   return replay(parsed, planFromCase(parsed, observationId));
+}
+
+/** Find the selected plan without treating an arbitrary observation as an initialized plan. */
+export function getCasePlanObservationId(value: DiagnosticCase): string | null {
+  const parsed = parseDiagnosticCase(value);
+  const step = parsed.steps.find((candidate) => candidate.code.startsWith("diagnostic."));
+  if (!step) return null;
+  const observationId = step.basisRefs.find((reference) => reference.kind === "observation")?.id;
+  if (!observationId) throw new TypeError("The diagnostic plan requires an observation reference.");
+  getDiagnosticState(parsed, observationId);
+  return observationId;
+}
+
+export function hasDiagnosticPlan(value: DiagnosticCase): boolean {
+  return getCasePlanObservationId(value) !== null;
 }
 
 function finishTransition(before: DiagnosticCase, plan: Plan, result: StepResult, active: AnswerStepResult[], recordedAt: string, verification?: Verification): DiagnosticCase {

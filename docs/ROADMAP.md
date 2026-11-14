@@ -2,7 +2,7 @@
 
 Each Txx is **one bounded Codex deliverable**, not a request to implement everything in this phase. Read only the selected task plus referenced docs.
 
-Exception authorized 2026-11-14: execute T01–T04 sequentially as the bounded Phase A batch described in `PHASE_A.md`, with a verified and pushed checkpoint after each card. No authorization beyond T04.
+Exception authorized 2026-11-14: execute T01–T04 sequentially as the bounded Phase A batch described in `PHASE_A.md`, with a verified and pushed checkpoint after each card. That batch is complete. A separate authorization now covers T05–T08 sequentially on `feat/interactive-diagnostics`; see `FRONTEND_BATCH.md`. It does not authorize T09.
 
 | Phase | Tasks | Stage gate |
 |---|---|---|

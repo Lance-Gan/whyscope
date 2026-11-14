@@ -9,4 +9,8 @@ export default defineConfig(
     extends: [js.configs.recommended, tseslint.configs.recommended],
     languageOptions: { globals: { console: "readonly" } },
   },
+  {
+    files: ["apps/demo-app/public/**/*.mjs"],
+    languageOptions: { globals: { window: "readonly", document: "readonly", fetch: "readonly" } },
+  },
 );
