@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 350" role="img" aria-labelledby="title desc">
+  <title id="title">WhyScope original geometric brand directions</title>
+  <desc id="desc">Three directions: a traced W with a separate endpoint, interleaved W strokes, and two routes meeting at one record. The traced W is selected.</desc>
+  <rect width="960" height="350" fill="#f7f7f4"/>
+  <g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" fill="#252b31">
+    <text x="36" y="42" font-size="14" font-weight="600" letter-spacing="1.8">WHYSCOPE / BRAND STUDY</text>
+    <text x="36" y="69" font-size="13" fill="#666e75">Original vector constructions · shared 32-unit grid · no stock icon or font outline</text>
+    <g transform="translate(36 104)">
+      <rect width="272" height="208" rx="8" fill="#fffefd"/>
+      <g transform="translate(24 22) scale(2.4)" fill="none">
+        <path d="M5 7 10 25 16 14 22 25 25.5 13" stroke="#293846" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="25" y="5" width="5" height="5" rx="1" fill="#426b91"/>
+      </g>
+      <text x="24" y="134" font-size="17" font-weight="600">01 / Trace W</text>
+      <text x="24" y="158" font-size="13" fill="#666e75">A continuous route and one endpoint.</text>
+      <text x="24" y="184" font-size="12" fill="#426b91" font-weight="600">SELECTED — legible at 16px</text>
+    </g>
+    <g transform="translate(344 104)">
+      <rect width="272" height="208" rx="8" fill="#fffefd"/>
+      <g transform="translate(24 22) scale(2.4)" fill="none" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter">
+        <path d="m4 7 7 18 7-18" stroke="#293846"/>
+        <path d="m14 7 7 18 7-18" stroke="#426b91"/>
+      </g>
+      <text x="24" y="134" font-size="17" font-weight="600">02 / Parallel W</text>
+      <text x="24" y="158" font-size="13" fill="#666e75">Two paths share a visual rhythm.</text>
+      <text x="24" y="184" font-size="12" fill="#666e75">Compact, but the crossing closes small.</text>
+    </g>
+    <g transform="translate(652 104)">
+      <rect width="272" height="208" rx="8" fill="#fffefd"/>
+      <g transform="translate(24 22) scale(2.4)" fill="none" stroke="#293846" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 8h6l9 8h6M5 24h6l9-8"/>
+        <circle cx="5" cy="8" r="2.5" fill="#fffefd"/>
+        <circle cx="5" cy="24" r="2.5" fill="#fffefd"/>
+        <rect x="24" y="13" width="6" height="6" rx="1" fill="#426b91" stroke="none"/>
+      </g>
+      <text x="24" y="134" font-size="17" font-weight="600">03 / Trace junction</text>
+      <text x="24" y="158" font-size="13" fill="#666e75">Separate paths meet at one record.</text>
+      <text x="24" y="184" font-size="12" fill="#666e75">Clear concept, less distinctive silhouette.</text>
+    </g>
+  </g>
+</svg>
