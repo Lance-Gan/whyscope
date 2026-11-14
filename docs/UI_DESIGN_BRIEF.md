@@ -1,6 +1,38 @@
 # WhyScope interface direction
 
-## Current first-use revision — T11 formative feedback
+## Homepage and practice tutorial — second T11 feedback (2026-11-15)
+
+The same user still could not tell what the product was or what to do from the
+focused start. They requested a homepage and tutorial. This is a second negative
+formative result, not a passed discoverability or baseline-comparison gate.
+
+| Direction | Tradeoff | Decision |
+| --- | --- | --- |
+| Welcome copy and three equal entry cards | Familiar, but presents another menu before explaining the investigation | Rejected: repeats parallel choices. |
+| Product introduction, primary tutorial and a readable learning path | Explains purpose before asking for action; an optional practice adds a deliberate learning step | Selected; sample, own-error and direct Advanced remain available. |
+
+The homepage explicitly identifies WhyScope as a web-error investigation tool,
+explains how captured evidence informs the next check, and leads with **Start the
+tutorial**. The three learning stages are Inspect → Check → Next step. The existing
+Trace W brand, warm-white tokens, crisp dark text, restrained blue and semantic
+colors remain; no new assets, dependencies or external services are required.
+
+The optional tutorial uses the checked-in HTTP fixture and the existing diagnostic
+engine. It progressively reveals the actual capture, asks the user to record an
+answer, then shows the resulting next check or unresolved/confirmed capture scope.
+It never supplies an answer, invents a root cause, or claims a tested repair.
+Practice uses component-local memory only; it does not save, export or replace the
+active case. Restart/exit discard practice. The hidden/inert original workspace
+stays mounted so a returning user retains notes, mode, selections and permissions.
+Fresh sample handoff is explicitly a new investigation with no practice answers.
+
+Homepage and tutorial use native controls, visible focus, stage-heading focus and
+small-screen reading order. User-facing learning completion is distinct from
+verified diagnosis and from the still-open P0 usability acceptance gate. Actual
+browser/automation results and screenshots are recorded in P0_ACCEPTANCE.md and
+visual-review after verification.
+
+## Previous first-use revision — T11 formative feedback
 
 The real user reported on 2026-11-14 that the first screen had too much information,
 no clear starting point and no guidance. This is an observed usability failure,
@@ -41,7 +73,7 @@ secondary, collapsed or below the investigation.
 
 Actual automated and browser results belong in P0_ACCEPTANCE.md / STATUS.md. A
 follow-up was requested from the real user with a simple HTTP-500 text baseline;
-until feedback is received, user-study acceptance remains open. No timing or
+that follow-up was negative (recorded above), so user-study acceptance remains open. No timing or
 comparison result is inferred from browser automation.
 
 ## Established workspace — evidence canvas and trace identity

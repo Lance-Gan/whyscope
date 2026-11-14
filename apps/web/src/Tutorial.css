@@ -1,0 +1,78 @@
+.tutorial { min-height: calc(100vh - 60px); background: var(--canvas); padding: 24px 28px 42px; }
+.tutorial-container { width: min(100%, 940px); margin: 0 auto; }
+.tutorial-navigation { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 26px; position: sticky; top: 0; z-index: 2; background: var(--canvas); }
+.tutorial-navigation > button, .tutorial-text-action { padding: 7px 0; border-color: transparent; background: transparent; color: var(--action); font-size: 12px; }
+.tutorial-navigation > button:hover, .tutorial-text-action:hover { background: transparent; border-color: transparent; text-decoration: underline; text-underline-offset: 4px; }
+.tutorial-eyebrow { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; font-size: 12px; font-weight: 600; }
+.tutorial-progress { display: flex; list-style: none; padding: 0; margin: 0 0 24px; gap: 26px; color: var(--muted); }
+.tutorial-progress li { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.tutorial-progress li > span { display: grid; place-items: center; border-radius: 50%; background: var(--page); border: 1px solid var(--line); width: 24px; height: 24px; font-size: 11px; }
+.tutorial-progress li[aria-current=step] { color: var(--action); font-weight: 650; }
+.tutorial-progress li[aria-current=step] > span { background: var(--action); border-color: var(--action); color: var(--paper); }
+.tutorial-introduction { margin-bottom: 26px; max-width: 680px; }
+.tutorial-step-count { font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+.tutorial-introduction h1 { font-size: 30px; line-height: 1.22; letter-spacing: -.85px; font-weight: 700; scroll-margin-top: 76px; }
+.tutorial-introduction > p:last-child { margin-top: 11px; color: var(--muted); font-size: 14px; line-height: 1.65; max-width: 67ch; }
+.tutorial-scenario { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 24px; padding: 22px 24px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; }
+.tutorial h2 { font-size: 19px; letter-spacing: -.3px; line-height: 1.4; }
+.tutorial-scenario-label { display: block; color: var(--muted); font-size: 11px; margin-bottom: 7px; }
+.tutorial-scenario p { max-width: 54ch; color: var(--muted); font-size: 13px; line-height: 1.65; margin-top: 8px; }
+.tutorial-scenario button { white-space: nowrap; }
+.tutorial-capture { margin-top: 18px; padding: 17px 20px 6px; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); min-width: 0; }
+.tutorial-capture-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.tutorial-capture-heading h2 { font-size: 13px; letter-spacing: 0; }
+.tutorial-capture pre { white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; font-size: 12px; line-height: 1.65; color: var(--ink); margin: 15px 0 12px; max-height: 270px; overflow-y: auto; }
+.tutorial-provenance summary { color: var(--muted); font-size: 11px; }
+.tutorial-provenance dl { display: grid; grid-template-columns: 86px minmax(0, 1fr); gap: 8px 12px; margin: 6px 0 15px; font-size: 11px; line-height: 1.6; }
+.tutorial-provenance dt { color: var(--muted); }
+.tutorial-provenance dd { margin: 0; overflow-wrap: anywhere; }
+.tutorial-actions { display: flex; align-items: center; gap: 16px; margin-top: 20px; }
+.tutorial-actions p, .tutorial-hint { color: var(--muted); font-size: 12px; line-height: 1.6; }
+.tutorial-check-layout { display: grid; grid-template-columns: 1.05fr 1fr; align-items: start; gap: 26px; }
+.tutorial-check-layout > .tutorial-capture { margin: 0; grid-column: 2; grid-row: 1; }
+.tutorial-question { padding: 4px 0; min-width: 0; grid-column: 1; grid-row: 1; }
+.tutorial-question > p:not(.tutorial-hint) { margin: 12px 0 20px; font-size: 13px; line-height: 1.7; }
+.tutorial-answers { display: flex; gap: 10px; margin-bottom: 12px; }
+.tutorial-answers button { min-width: 68px; }
+.tutorial-question > .tutorial-text-action { margin-top: 12px; }
+.tutorial-result { padding: 22px 24px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; }
+.tutorial-answer-records { list-style: none; margin: 0 0 22px; padding: 0; }
+.tutorial-answer-records li { display: flex; align-items: baseline; gap: 18px; justify-content: space-between; font-size: 12px; line-height: 1.6; margin-top: 8px; }
+.tutorial-answer-records strong { white-space: nowrap; color: var(--action); font-size: 12px; }
+.tutorial-result > p:not(.tutorial-limit) { max-width: 72ch; margin-top: 9px; font-size: 14px; line-height: 1.65; }
+.tutorial-result > button { margin-top: 18px; }
+.tutorial-limit { font-size: 12px; line-height: 1.6; color: var(--muted); margin-top: 17px; }
+.tutorial-handoff { margin-top: 28px; }
+.tutorial-handoff h2 { font-size: 16px; }
+.tutorial-handoff > p:not(.tutorial-hint) { color: var(--muted); font-size: 13px; line-height: 1.65; max-width: 76ch; margin: 9px 0 16px; }
+.tutorial-handoff-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+.tutorial-privacy { margin-top: 30px; color: var(--muted); font-size: 11px; line-height: 1.6; }
+@media (max-width: 700px) {
+  .tutorial { padding: 16px 20px 30px; }
+  .tutorial-navigation { margin-bottom: 8px; }
+  .tutorial-eyebrow { margin-bottom: 12px; }
+  .tutorial-progress { justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+  .tutorial-progress li { gap: 6px; font-size: 11px; }
+  .tutorial-introduction h1 { font-size: 24px; letter-spacing: -.65px; }
+  .tutorial-introduction > p:last-child { font-size: 13px; }
+  .tutorial-introduction { margin-bottom: 16px; }
+  .tutorial-scenario { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 18px; }
+  .tutorial-scenario h2 { font-size: 18px; }
+  .tutorial-capture { padding: 15px 15px 4px; }
+  .tutorial-check-layout { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .tutorial-check-layout > .tutorial-capture { grid-column: 1; grid-row: 1; }
+  .tutorial-check-layout > .tutorial-question { grid-column: 1; grid-row: 2; }
+  .tutorial-check-layout .tutorial-capture pre { max-height: 140px; }
+  .tutorial-actions { flex-direction: column; align-items: stretch; gap: 9px; }
+  .tutorial-actions p { text-align: center; }
+  .tutorial button, .tutorial summary { min-height: 44px; }
+  .tutorial-answers button { flex: 1; }
+  .tutorial-result { padding: 18px; }
+  .tutorial-result h2 { font-size: 18px; }
+  .tutorial-result > p:not(.tutorial-limit) { font-size: 13px; }
+  .tutorial-handoff-actions { flex-direction: column; }
+  .tutorial-privacy { margin-top: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tutorial button { transition: none; }
+}

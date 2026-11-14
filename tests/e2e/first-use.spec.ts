@@ -24,9 +24,10 @@ for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844
       if (new URL(request.url()).pathname.startsWith("/api/cases") && request.method() !== "GET") writes.push(request.url());
     });
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: "Start an investigation", exact: true })).toBeInViewport();
+    await expect(page.getByRole("heading", { name: "Understand the error. Know what to check next.", exact: true })).toBeInViewport();
     const sample = page.getByRole("button", { name: "Try a sample investigation", exact: true });
-    await expect(sample).toBeInViewport();
+    await expect(page.getByRole("button", { name: "Start the tutorial", exact: true })).toBeInViewport();
+    await expect(sample).toBeVisible();
     await expect(page.getByRole("button", { name: "Use my own error", exact: true })).toBeInViewport();
     await expect(page.getByText("Simulated sample", { exact: true })).toBeVisible();
     await expect(page.locator("#active-case, .react-flow__node")).toHaveCount(0);
@@ -124,14 +125,14 @@ test("the start screen can be revisited without replacing the current answers, m
   const before = await snapshot(page);
   expect(getActiveStepResults(before!.case)).toHaveLength(1);
   await page.getByRole("button", { name: "Start", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Start an investigation", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Understand the error. Know what to check next.", exact: true })).toBeVisible();
   expect(await snapshot(page)).toEqual(before);
   await page.getByRole("button", { name: "Return to current case", exact: true }).click();
   await expect(page.getByRole("button", { name: "Advanced Investigation", exact: true })).toHaveAttribute("aria-pressed", "true");
   expect(await snapshot(page)).toEqual(before);
   await page.reload();
   await expect(page.getByRole("heading", { name: "API HTTP 500", exact: true })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Start an investigation", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Understand the error. Know what to check next.", exact: true })).toHaveCount(0);
   expect(await snapshot(page)).toEqual(before);
 });
 
@@ -145,7 +146,7 @@ test("Start and Return preserve an unsubmitted check note, selected Advanced tab
   await check.getByRole("button", { name: "Show technical details", exact: true }).click();
   const before = await snapshot(page);
   await page.getByRole("button", { name: "Start", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Start an investigation", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Understand the error. Know what to check next.", exact: true })).toBeVisible();
   await expect(check).toBeHidden();
   expect(await snapshot(page)).toEqual(before);
   await page.getByRole("button", { name: "Return to current case", exact: true }).click();
@@ -200,7 +201,7 @@ for (const mode of ["guided", "advanced"] as const) {
   test(`a direct ${mode} deep link bypasses start and preserves its existing workflow`, async ({ page }) => {
     await page.goto(`/#view=${mode}`);
     await expect(page.getByRole("button", { name: mode === "advanced" ? "Advanced Investigation" : "Guided Diagnosis", exact: true })).toHaveAttribute("aria-pressed", "true");
-    await expect(page.getByRole("heading", { name: "Start an investigation", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "Understand the error. Know what to check next.", exact: true })).toHaveCount(0);
     const value = (await snapshot(page))!.case;
     expect(value.displayMode).toBe(mode);
     expect(value.epistemicState).toBe("simulated");

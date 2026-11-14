@@ -199,3 +199,23 @@ The final 83-test suite passed twice on identical UI source hashes.
 Visual inspection and automated click timing are not a completed human study.
 The user's initial confusion and pending revised-flow/baseline follow-up remain
 explicit in P0_ACCEPTANCE.md.
+
+## T11 homepage and practice tutorial (2026-11-15)
+
+The user found the preceding focused entry insufficiently explanatory. Compare
+`t11-start-desktop.png` / `t11-start-mobile.png` with the new homepage below.
+
+- `t11-home-tutorial-desktop.png`: explicit product purpose and primary tutorial, 1440×1000.
+- `t11-home-tutorial-mobile.png`: primary tutorial/own-error actions in the first viewport, 390×844.
+- `t11-tutorial-check-desktop.png`: actual HTTP source beside the core diagnostic question, 1440×1000.
+- `t11-tutorial-check-mobile.png`: source-first question/answers and persistent exit controls, 390×844.
+
+All four new screenshots were reviewed. Source text is the checked-in simulated
+capture, with no real logs or personal browser data. No page horizontal overflow.
+The tutorial is optional, memory-only and separate from the current working case;
+its answers do not become evidence in a later sample or user-supplied case.
+Chrome DevTools independently exercised the actual desktop and minimum500px
+narrow layout. True390 rendering and keyboard checks use Playwright.
+
+The two earlier human feedback rounds remain negative; this visual review and
+automated verification do not establish the required human/baseline acceptance.

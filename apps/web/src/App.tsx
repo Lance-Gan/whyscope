@@ -7,6 +7,7 @@ import { createCaseSession, type SessionState } from "./case-session.ts";
 import { ImportPanel } from "./ImportPanel.tsx";
 import { AdvicePanel } from "./AdvicePanel.tsx";
 import { StartScreen } from "./StartScreen.tsx";
+import { Tutorial } from "./Tutorial.tsx";
 import { Investigation } from "./Investigation.tsx";
 
 const EvidenceWorkspace = lazy(() => import("./EvidenceWorkspace.tsx"));
@@ -74,6 +75,7 @@ export function App() {
   const requestedView = initialView === "guided" || initialView === "advanced" ? initialView : null;
   const [startOpen, setStartOpen] = useState(() => !session.getState().case && !requestedView && !initialLocation.current.has("case"));
   const [startInput, setStartInput] = useState(false);
+  const [tutorialOpen, setTutorialOpen] = useState(false);
   const [orientation, setOrientation] = useState<"source" | "check" | null>(null);
   const [evidenceReady, setEvidenceReady] = useState(false);
   const evidenceDidMount = useCallback(() => setEvidenceReady(true), []);
@@ -140,6 +142,7 @@ export function App() {
   }
   function startSample() {
     if (editingBlocked) return;
+    setTutorialOpen(false);
     replace(session.createDemo("http")); setDraft(""); setInputOpen(false); setOrientation("source");
     requestAnimationFrame(() => heading.current?.focus());
   }
@@ -147,6 +150,21 @@ export function App() {
     if (editingBlocked) return;
     if (!session.getState().case) setState(session.createDemo("http"));
     openMode("advanced");
+    requestAnimationFrame(() => heading.current?.focus());
+  }
+  function openStart() {
+    if (editingBlocked) return;
+    setTutorialOpen(false); setStartOpen(true); setStartInput(false);
+    requestAnimationFrame(() => document.getElementById("start-heading")?.focus());
+  }
+  function startOwnError() {
+    if (editingBlocked) return;
+    setTutorialOpen(false); setStartOpen(true); setStartInput(true);
+    requestAnimationFrame(() => document.getElementById("error-input")?.focus());
+  }
+  function resumeCase() {
+    if (editingBlocked) return;
+    setTutorialOpen(false); setStartOpen(false); setStartInput(false);
     requestAnimationFrame(() => heading.current?.focus());
   }
   function inspectSource() {
@@ -206,10 +224,11 @@ export function App() {
   const hasGraph = useMemo(() => value ? buildEvidenceView(value).graphSupported : false, [value]);
   const evidenceWorkspace = value && <EvidenceBoundary key={value.id} fallback={<><p role="alert" className="error-message">The interactive evidence view could not load. Your source captures remain available below.</p>{investigating && <EvidenceReader value={value} />}</>}><Suspense fallback={<p role="status" className="restore-status">Opening the evidence workspace…</p>}><EvidenceWorkspace value={value} compact={!investigating} onReady={evidenceDidMount} onStartCheck={orientation === "check" && !investigating && !editingBlocked ? () => openMode("guided") : undefined} /></Suspense></EvidenceBoundary>;
   return <>
-    <a className="skip-link" href={startOpen ? "#start-heading" : "#active-case"} onClick={event => { event.preventDefault(); const target = startOpen ? document.getElementById("start-heading") : heading.current; target?.focus(); target?.scrollIntoView(); }}>{startOpen ? "Skip to start" : "Skip to active case"}</a>
-    <header className="site-header"><a className="brand" href="#" aria-label="WhyScope home" onClick={event => { event.preventDefault(); showInvestigation(false); viewTouched.current = true; writeLocation(state, false); }}><img className="brand-wordmark" src="/brand/whyscope-wordmark.svg" alt="WhyScope" width="154" height="30.25" /></a><span className="workspace-breadcrumb">Investigations <span aria-hidden="true">/</span> {startOpen ? "Get started" : "Current case"}</span>{!startOpen && <button className="start-link" type="button" disabled={editingBlocked} onClick={() => { setStartOpen(true); setStartInput(false); requestAnimationFrame(() => document.getElementById("start-heading")?.focus()); }}>Start</button>}<a href="#how-it-works" aria-expanded={helpOpen} onClick={event => { event.preventDefault(); setHelpOpen(!helpOpen); }}>How this works</a><span className="local-indicator">Local workspace</span></header>
+    <a className="skip-link" href={tutorialOpen ? "#tutorial-heading" : startOpen ? "#start-heading" : "#active-case"} onClick={event => { event.preventDefault(); const target = tutorialOpen ? document.getElementById("tutorial-heading") : startOpen ? document.getElementById("start-heading") : heading.current; target?.focus(); target?.scrollIntoView(); }}>{tutorialOpen ? "Skip to tutorial" : startOpen ? "Skip to start" : "Skip to active case"}</a>
+    <header className="site-header"><a className="brand" href="#" aria-label="WhyScope home" onClick={event => { event.preventDefault(); openStart(); }}><img className="brand-wordmark" src="/brand/whyscope-wordmark.svg" alt="WhyScope" width="154" height="30.25" /></a><span className="workspace-breadcrumb">Investigations <span aria-hidden="true">/</span> {tutorialOpen ? "Tutorial" : startOpen ? "Get started" : "Current case"}</span>{(!startOpen || tutorialOpen) && <button className="start-link" type="button" disabled={editingBlocked} onClick={openStart}>Start</button>}<a href="#how-it-works" aria-expanded={helpOpen} onClick={event => { event.preventDefault(); setHelpOpen(!helpOpen); }}>How this works</a><span className="local-indicator">Local workspace</span></header>
     {helpOpen && <section className="help-panel" aria-label="How this works"><h2>Start with what you can inspect.</h2><p>WhyScope reads your supplied capture and keeps its source visible. A suggested check is a question for you, not an automatic action on your system. Confirming a captured symptom does not prove its cause or a repair.</p><p>Guided and Advanced share the same evidence and permissions. Examples stay Simulated throughout.</p><button type="button" onClick={() => setHelpOpen(false)}>Close explanation</button></section>}
-    {startOpen && <StartScreen disabled={editingBlocked} onDemo={startSample} onInput={() => { setStartInput(true); requestAnimationFrame(() => document.getElementById("error-input")?.focus()); }} onAdvanced={startAdvanced} onBack={() => { setStartInput(false); requestAnimationFrame(() => document.getElementById("start-heading")?.focus()); }} onResume={value ? () => { setStartOpen(false); setStartInput(false); requestAnimationFrame(() => heading.current?.focus()); } : undefined}
+    {tutorialOpen && <Tutorial onExit={openStart} onInput={startOwnError} onExplore={!value ? startSample : undefined} onResume={value ? resumeCase : undefined} />}
+    {startOpen && !tutorialOpen && <StartScreen disabled={editingBlocked} onDemo={startSample} onTutorial={() => { if (!editingBlocked) { setHelpOpen(false); setTutorialOpen(true); } }} onInput={startOwnError} onAdvanced={startAdvanced} onBack={openStart} onResume={value ? resumeCase : undefined}
       input={startInput ? <ImportPanel draft={draft} onDraft={text => { draftEdited.current = true; setDraft(text); }} onAccept={acceptImport} disabled={editingBlocked} resetKey={investigationKey} /> : undefined} />}
     <main hidden={startOpen} inert={startOpen} className={`workbench ${investigating ? "is-investigating" : ""}`}>
       <aside className="intake-rail" aria-label="Start an investigation">

@@ -1,13 +1,46 @@
 # T11 — P0 acceptance record
 
-Reviewed 2026-11-14 on `feat/diagnostic-completion`, after verified T09 `26ff517`
+Reviewed 2026-11-15 on `feat/diagnostic-completion`, after verified T09 `26ff517`
 and T10 `e57f35c`. **Engineering checks pass; overall P0 acceptance is still open
 for the real-user follow-up and baseline comparison.** This is not a production
 release, a completed user study or live-model verification. Engineering checkpoint
 `b66fe81` is pushed and remotely verified; [draft PR #7](https://github.com/Lance-Gan/whyscope/pull/7)
 targets main and has not been merged.
 
-## Executed checks
+## Homepage/tutorial follow-up (2026-11-15)
+
+The second real-user response was also negative: the focused starting menu still
+failed to explain what WhyScope was or how to begin; the user requested a tutorial.
+The repair adds an explicit product introduction and optional three-stage practice
+using the existing HTTP capture and core answer transitions. Practice is memory
+only and never replaces the current case, recorded answers or unsubmitted drafts.
+The brand link now returns to the actual homepage while retaining the workbench.
+
+- `npm run check`: PASS, typecheck/lint/248 core/API tests/production build.
+- Focused first-use/tutorial browser run: 20/20 PASS (10.2s), zero retries.
+- Final `npm run test:e2e`: 91/91 PASS (38.2s), zero retries after the final desktop-focus refinement. A preceding full91 run passed in37.8s.
+- Eight new tests verify exact source content, Yes/No/Not sure branches, narrow
+  capture-confirmation scope, restart/exit, absence of case/external requests,
+  saved-case/filter/note/input preservation, fresh sample and reviewed-input
+  handoff, true390 keyboard/focus/visible answer controls and pending-save guards.
+- Desktop and mobile review prompted tighter tutorial spacing, capture focus,
+  consistent source-first reading order, persistent exit/restart controls and
+  viewport-aware heading focus. No core-engine or dependency changes.
+- Chrome DevTools final narrow walkthrough: Not sure → unresolved → return to
+  the prior Connection reset case, exact session snapshot unchanged, no horizontal
+  overflow and no console warnings/errors. MCP minimum width remained 500px.
+- Playwright actual1440×1000 and390×844 screenshots reviewed; see visual-review.
+  Previous entry screenshots remain available for before/after comparison.
+
+Logs: `/private/tmp/whyscope-t11-tutorial-check-final.log`,
+`/private/tmp/whyscope-t11-tutorial-focused.log`,
+`/private/tmp/whyscope-t11-tutorial-browser-final.log`.
+These checks establish engineering behavior, not novice comprehension. A new real
+follow-up comparing the homepage/tutorial with the same simple text baseline was
+requested. Until that response resolves the gate, T11/P0 remains incomplete and
+PR #7 stays draft. No T12, external model or production access was introduced.
+
+## Earlier executed checks (2026-11-14)
 
 | Command / check | Actual result |
 | --- | --- |
@@ -43,7 +76,7 @@ restrictions were resolved through normal approvals, not bypassed or called PASS
 | Responsive/visual | Existing warm-white Trace W identity retained; fresh start separates input from the workspace. Desktop and true 390px screenshots reviewed; existing width/overflow cases still pass. | PASS observed layouts |
 | Performance/flakiness sanity | Frozen full suite passed twice without retries; 128-node/127-edge authored graph below existing two-second interaction thresholds. | PASS local sanity only |
 | Isolated deployment/demo | `npm run build`; isolated loopback preview at 127.0.0.1:4183 with a separate ignored private directory. No public deployment/tunnel. | PASS local test environment; public hosting NOT PERFORMED |
-| Real P0 usability and baseline comparison | Initial user feedback failed. A focused start and source-to-check guidance were implemented; real follow-up with a simple text baseline was requested. No follow-up result yet. | PENDING — overall acceptance not complete |
+| Real P0 usability and baseline comparison | Initial user feedback failed. Both earlier entries received negative real feedback. Explanatory homepage and practice tutorial are now implemented; a new real follow-up is pending. | PENDING — overall acceptance not complete |
 
 Chrome DevTools clamps a requested 390px window to 500px; the MCP review is
 reported as narrow-window testing. Actual 390px evidence comes from Playwright.
@@ -89,12 +122,12 @@ That is a failed formative signal; it has not been relabeled as a success.
 The follow-up asks the same user to explore the revised start for 10–20 seconds,
 identify remaining friction and compare it with: “HTTP 500 means the server
 returned an error; first match the captured status, then confirm request and
-environment. The status alone cannot establish the root cause.” The response is
-pending. No stopwatch observation, independent novice sample or comparative
+environment. The status alone cannot establish the root cause.” The response said the purpose and starting action were still unclear and requested
+a tutorial. The resulting homepage/tutorial follow-up is now pending. No stopwatch observation, independent novice sample or comparative
 benefit has been supplied. Even a positive follow-up would be a limited formative
 result, not a broad usability/performance claim.
 
-**Next action:** collect that real follow-up, address any remaining P0 friction,
+**Next action:** collect the homepage/tutorial follow-up, address any remaining P0 friction,
 and record whether the usability gate passes before marking T11/P0 complete.
 Keep any review PR in draft while this gate remains unresolved. No automatic
 merge, T12, live AI, billing or external deployment is authorized.
