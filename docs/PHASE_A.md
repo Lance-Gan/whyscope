@@ -26,8 +26,8 @@ remote history rewrite or automatic PR merge is authorized.
 
 | Task | Required evidence | State |
 | --- | --- | --- |
-| T01 | All named versioned entities; provenance, owner, timestamp, state, typed-link/redaction validation; bad endpoints/source-less Observed edges rejected; simulated lineage preserved; display-only mode; round-trip/unsupported-version tests | Acceptance PASS: 31 tests + typecheck/lint/build; checkpoint push pending |
-| T02 | Pure stable Chrome/TypeError/HTTP recognition; provenance and explicit unknown; ten or more table inputs including malicious text; cautious explanations and safe actions | Not started |
+| T01 | All named versioned entities; provenance, owner, timestamp, state, typed-link/redaction validation; bad endpoints/source-less Observed edges rejected; simulated lineage preserved; display-only mode; round-trip/unsupported-version tests | PASS: 31 tests + typecheck/lint/build; `0fe4fa6` pushed and remote SHA verified |
+| T02 | Pure stable Chrome/TypeError/HTTP recognition; provenance and explicit unknown; ten or more table inputs including malicious text; cautious explanations and safe actions | Acceptance PASS: 80 total tests (28 recognition table cases), typecheck/lint/build; push pending |
 | T03 | Safe check preconditions/rationale; yes/no/unknown branches; history, repeat, undo/revisit/backtrack; replay equivalence; scoped verification without root-cause certainty | Not started |
 | T04 | Minimum local anonymous API/storage; create/read/update own case, invalid payload/cross-owner denial, identical evidence/check state after reload, no public sharing | Not started |
 

@@ -2,38 +2,37 @@
 
 Updated: 2026-11-14 (Asia/Shanghai)
 Current batch: Phase A — authorized T01 → T02 → T03 → T04 only
-Current checkpoint: T01 — acceptance PASS; commit/push checkpoint pending
-Last completed baseline: T00, PR #1 MERGED; PRE00 preserved
-Branch: codex/phase-A-diagnostic-core
-Base: 8fb112abd3051c6af9357440799a45774e3b84bd
-Approved remote: https://github.com/Lance-Gan/whyscope.git — PRIVATE (verified)
-Authenticated account: Lance-Gan, personal account via existing gh keyring
-T02–T04: NOT STARTED; T05 not authorized
+Current checkpoint: T02 — acceptance PASS; commit/push checkpoint pending
+Branch: codex/phase-A-diagnostic-core / origin/codex/phase-A-diagnostic-core
+Approved remote: https://github.com/Lance-Gan/whyscope.git — PRIVATE
+Authenticated personal account: Lance-Gan (existing gh keyring)
+Verified T01 checkpoint: 0fe4fa6574f5ef0f9ca4788cfb44a13fcca72120, pushed; ls-remote matched
+T03–T04: NOT STARTED; T05 not authorized; PRE00/T00 preserved
 
-## T01 changes
+## T02 changes
 
-- Strict version 1 schemas/types for all nine domain entities, same-case/owner typed references, explicit UTC timestamps, source/redaction metadata and bounded JSON round trips.
-- Transitive simulated/model/inferred provenance checks, source/evidence-backed trace relations, immutable canonical facts, one-way source revocation and display-only mode changes.
-- Append-only answer/undo history and scoped verification validation; model/hypothetical/inferred answers cannot constitute verified checks.
-- Deterministic synthetic fixture factories and model contract in docs/DIAGNOSTIC_MODEL.md. Exact zod@4.6.7 runtime dependency supplies unknown-input validation.
-- Bounded batch exception recorded in workflow docs and docs/PHASE_A.md; no other product scope added.
+- Pure deterministic recognition for seven representative Chrome connection signatures, TypeError plus V8 stack, and explicit HTTP 4xx/5xx status lines.
+- Normalized derived/simulated observation plus redacted evidence; explicit owned source, supplied recording time, unknown event time, no invented trace/verification or root cause.
+- Multiple conflicting signals, unsupported formats and truncated previews return explicit unknown. Knowledge entries preserve uncertainty about the resetting side and HTTP 500 cause; all actions are manual read-only checks of existing information.
+- Bounded 8192-byte local text preview masks sensitive headers, common credentials, URL values/fragments, emails and personal home paths. Best-effort warning retained; no raw copy, model call, network request or execution.
+- docs/ERROR_RECOGNITION.md documents the narrow API/signature scope and privacy limits. No T01 schema redesign or added dependency.
 
 ## Observed checks
 
-- PR #1 merge and fast-forward verified. Baseline npm run check PASS (4 tests); main CI run 43560032247 SUCCESS at the merge commit.
-- Final npm run check PASS: strict typecheck, lint, 31/31 unit tests (27 added plus 4 existing), Vite build.
-- Independent Node boundary suite PASS (5/5); adversarial review found and verified fixes for model guesses becoming verified, source revocation, and historical collection time imports.
-- npm install audit: 118 packages, 0 vulnerabilities; npm ls zod/minimatch confirms exact Zod and prior safe minimatch override retained.
-- Marked the pure core package side-effect-free after measuring unnecessary sample bundling: production JS reduced from 97.52 kB to 1.35 kB, preserving the existing T00 sample behavior.
-- git diff --check and staged diff check PASS; 14 scoped files reviewed, credential-pattern/excluded-path scan PASS. Remote checkpoint verification follows this commit.
+- Final npm run check PASS: strict typecheck, lint, 80/80 tests, Vite build. Includes 28 recognition table inputs (unknown, malicious, mixed, status boundaries), provenance/security checks and all 31 prior tests.
+- Independent T02 recognition/redaction run: 49/49 PASS; reviewer confirmed no remaining task blocker.
+- Adversarial review fixed query-key redaction bypasses (bracket/Unicode/long/empty), dense multi-signal explanation overflow, and truncation concealing conflicting signals.
+- Initial redaction lint failed for deliberate control matching and unnecessary escape; corrected with a scoped explanatory suppression and removed escape. Final lint PASS.
+- T01 hosted CI run 43562047853 SUCCESS for 0fe4fa6. Previous main baseline CI 43560032247 SUCCESS.
+- Production sample JS remains 1.35 kB; UI flow unchanged. git diff --check PASS; final staged review precedes this checkpoint commit.
 
-## Limitations
+## Limitations / transport
 
-- This is a validated core contract, not a diagnostic engine, auth boundary, text sanitizer, UI workflow or persistence. redacted metadata alone does not prove sanitization.
-- No live system evidence was collected and no real fault/verification was claimed; test cases are authored specimens. E2E script remains an explicit zero-test placeholder.
-- UI flow unchanged; no new browser smoke required. Existing PRE00/MCP limitations remain unchanged in TOOL_SETUP_STATUS.md.
-- Git may need per-command HTTP/1.1; no global Git settings, MCPs, Skills or production systems changed.
+- Recognition describes supplied text, not a confirmed fault or repaired system. Formats outside the documented signatures remain unknown; no full diagnostic workflow or persistence yet.
+- Redaction is best effort and does not authorize sharing. All test evidence is authored; no real private capture was used. E2E script remains a zero-test placeholder.
+- Direct github.com:443 timed out in Git and curl. Existing system proxy 127.0.0.1:7890 returned HTTP 200; per-command http.proxy plus HTTP/1.1 completed and verified T01 push. No global Git/network settings changed.
+- Existing PRE00/MCP historical limitations remain unchanged; no MCP, Skill, production operation or deployment added.
 
 ## Next action
 
-- Review/stage/commit/push and verify the T01 checkpoint, then continue T02 under the bounded Phase A authorization.
+- Commit/push and verify T02, then implement T03 within the bounded Phase A authorization.

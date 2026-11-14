@@ -1,6 +1,6 @@
 # WhyScope
 
-A minimal TypeScript monorepo with a versioned, validated DiagnosticCase core,
+A minimal TypeScript monorepo with a versioned, validated DiagnosticCase core and deterministic error recognition,
 a local sample page, and explicitly **Simulated** fixtures. No diagnostic engine,
 user-facing evidence import, AI service, persistence, or deployment is implemented.
 
@@ -36,8 +36,10 @@ The simulated HTTP 503 is fixture data; the app does not issue a failing request
 
 - `apps/web`: Vite + plain TypeScript sample; no UI framework or backend needed for T00.
 - `packages/diagnostic-core`: strict versioned case schemas, provenance and update
-  invariants, bounded JSON round trips, and the original fixture summary helper.
-  See [the model contract](docs/DIAGNOSTIC_MODEL.md); Zod validates unknown inputs.
+  invariants, bounded JSON round trips, redacted error recognition, and the original
+  fixture summary helper.
+  See [the model contract](docs/DIAGNOSTIC_MODEL.md) and
+  [recognition contract](docs/ERROR_RECOGNITION.md); Zod validates unknown inputs.
 - `tests/fixtures`, `tests/unit`: shared synthetic data and the Node test harness.
 - `scripts`: test-output cleanup and the explicit E2E placeholder.
 - `.github/workflows/ci.yml`: locked install and only the implemented checks, on

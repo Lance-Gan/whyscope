@@ -22,3 +22,5 @@ export function formatDemoSummary(fixture: DemoFixture): string {
 }
 
 export * from "./model.ts";
+export * from "./recognition.ts";
+export * from "./redaction.ts";
