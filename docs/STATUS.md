@@ -1,28 +1,32 @@
 # WhyScope — rolling state
 
 Updated: 2026-11-14 (Asia/Shanghai)
-Current task: Phase B2 / T09 — VERIFIED; checkpoint push pending
+Current task: Phase B2 / T10 — VERIFIED; checkpoint push pending
 Branch: feat/diagnostic-completion
 Accepted base: 3d049a7faf094d6b79d6473b56efc126ed5b2fb9 (main)
-Main CI: 43592242051 SUCCESS; UI integration PR #6 MERGED by user
 Approved remote: https://github.com/Lance-Gan/whyscope.git — PRIVATE
 Boundary: T09 → T10 → T11, one final PR to main, no automatic merge or T12
 
-## Actual results
+## Completed checkpoints
 
-- T09 adds bounded local .txt/.log import, explicit redaction review, independent server capture validation, private JSON report export, and tab/device deletion. See IMPORT_AND_REPORTS.md and PHASE_B2.md.
-- `npm run check`: PASS — typecheck, lint, 232 core/API tests, production build. `npm run test:e2e`: PASS — 65/65 Chromium tests, including 18 import/report scenarios and all previous 47 flows.
-- Additional review fixed JSON-format bypass, multiline active HTML detection, and interrupted file-read cleanup; focused API/store 22/22 and core import/intake/redaction/demo 46/46 passed. No dependencies or tools added.
-- Chrome DevTools verified desktop 1440×1000, narrow layout, redacted preview, disabled acceptance, Escape cleanup, keyboard confirmation and heading focus. MCP's requested 390px viewport clamps to 500px; actual 390×844 verified separately with Playwright. Reviewed synthetic screenshots: visual-review/t09-import-desktop.png and t09-import-mobile.png.
-- `git diff --check` passed. Sandbox initially blocked API/browser loopback listening (EPERM); normal approved reruns passed. ReactFlow use-client build notice and graceful test-server SIGTERM are non-failing known output.
-- GitHub CLI authenticated Lance-Gan; origin and PRIVATE repository verified. T09 commit/push will be recorded after remote SHA verification.
+- T09: `26ff517ea2391e19d6be4ece8ccddcfb60d49091`, pushed and remote SHA verified. Secure local import/review, private report and deletion. `npm run check`: 232/232; browser: 65/65. GitHub CI 43594409578 SUCCESS.
+- Accepted UI/T05–T08 are integrated in main by user-merged PR #6; baseline CI 43592242051 SUCCESS. No completed work discarded.
+
+## T10 actual results
+
+- Added provider-independent structured advice request/reply interfaces, current-case SHA snapshot binding, evidence/source/check validation and bounded rate limiting. No canonical evidence mutation. See OPTIONAL_AI.md.
+- Production AI request always returns unavailable plus deterministic current explanation/check. Mock provider and invocation harness exist only under tests/fixtures; no provider, SDK, key, AI route or external request is activated.
+- `npm run check`: PASS — typecheck, lint, 248/248 core/API tests, build. Includes 16 advice tests for malformed replies, injections, fabricated/conflicting references, revoked/model-tainted lineage, stale content, immutable case state, quotas and timeout fallback.
+- Security review found an asynchronous validation race; request/output now become independent copies before awaiting SHA. Regression proves later-installed getters are never executed.
+- `npm run test:e2e`: PASS — 71/71 Chromium tests. The six advice flows prove no added network request, current-check fallback, shared Guided/Advanced state, pending-save guards and actual 390px keyboard/overflow behavior.
+- Chrome DevTools reviewed actual desktop unavailable/fallback disclosure; no external resource requests and no overflow. Production bundle scan found no mock provider/harness markers or OpenAI/Anthropic endpoints. No new dependencies/tools. `git diff --check` passed.
 
 ## Incomplete / deferred
 
-- T10 and T11 not started. No live AI connected or tested; external integration remains explicitly deferred.
-- Real first-use feedback reported excessive information and no clear starting point. T11 must fix and re-evaluate discoverability; this is not a passed user study. No baseline preference/timing has been supplied.
-- Redaction is best effort; HAR/JSON/image/OCR import is unavailable. Reports omit raw captures and cannot recall downloaded copies. No public hosting or deployment.
+- T10 checkpoint push pending. T11 not started. Live model integration/verification remains deferred, not tested or complete.
+- Real first-use feedback reported excessive information and no clear starting point. T11 must fix and re-evaluate; user study is not passed, and no timed/baseline comparison was supplied.
+- Redaction is best effort; HAR/JSON/image/OCR imports remain unavailable. No public hosting/deployment. Local OS isolation limits and the known non-failing ReactFlow build notice remain.
 
 ## Next action
 
-Commit and verify the T09 checkpoint push, then continue to T10 within the authorized batch.
+Commit and verify the T10 checkpoint push, then start T11 P0 hardening and the first-use fix.

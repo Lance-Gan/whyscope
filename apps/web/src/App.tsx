@@ -5,6 +5,7 @@ import {
 } from "@whyscope/diagnostic-core";
 import { createCaseSession, type SessionState } from "./case-session.ts";
 import { ImportPanel } from "./ImportPanel.tsx";
+import { AdvicePanel } from "./AdvicePanel.tsx";
 import { Investigation } from "./Investigation.tsx";
 
 const EvidenceWorkspace = lazy(() => import("./EvidenceWorkspace.tsx"));
@@ -211,6 +212,7 @@ export function App() {
           {(investigating || !hasGraph) && <Investigation key={investigationKey} variant={investigating ? "workspace" : "path"} value={value} onChange={updateInvestigation} disabled={editingBlocked} evidence={investigating && value.displayMode === "advanced" ? evidenceWorkspace : <EvidenceReader value={value} />} />}
           {!investigating && hasGraph && <><div className="triage-evidence-workspace">{evidenceWorkspace}</div><details className="original-capture"><summary>All original captures</summary><EvidenceReader value={value} /></details></>}
 
+          <AdvicePanel key={`advice-${investigationKey}`} value={value} disabled={editingBlocked} />
           <section className="case-data-actions" aria-label="Report and privacy"><div><h3>Report &amp; privacy</h3><p className="field-hint">Export a redacted JSON summary with evidence references. Raw captures are excluded; review before sharing. Downloaded copies remain on your device after case deletion.</p></div><div><button type="button" onClick={exportReport} disabled={editingBlocked}>Export redacted report</button>{state.persistence === "tab" && <button type="button" className="danger" onClick={clearTab} disabled={editingBlocked}>Clear this tab</button>}</div></section>
           <footer className="case-footer"><div><strong>{state.pendingSaveId ? "Save not confirmed" : state.persistence === "device" ? (state.dirty ? "Unsaved changes" : "Saved on this device") : "Available in this tab"}</strong><p className="field-hint">{state.persistence === "device" ? "Private local copy. Save changes before leaving. Delete it here before clearing your browser session." : state.storage === "memory" ? "Browser storage is unavailable. Reloading will lose this case." : "Kept in this browser tab, including reloads. Save a device copy for a durable case link."}</p></div>
             {state.persistence === "tab" && <label className="consent"><input type="checkbox" checked={consent} onChange={event => setConsent(event.target.checked)} disabled={persistenceBlocked} />Keep a private copy on this device until I delete it.</label>}

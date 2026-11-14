@@ -541,6 +541,14 @@ pre { font-family: Menlo, Consolas, monospace; font-size: 11px; line-height: 1.6
 .capture-review .consent { display: flex; align-items: center; min-height: 44px; font-size: 13px; }
 .review-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .capture-review .primary { width: auto; }
+.advice-panel { margin-top: 20px; font-size: 13px; max-width: 760px; }
+.advice-panel > summary { color: var(--muted); }
+.advice-panel > p { margin: 12px 0; }
+.advice-panel section { margin-top: 16px; padding: 16px; background: var(--canvas); border: 1px solid var(--line); border-radius: 6px; }
+.advice-panel h4 { font-size: 15px; margin-bottom: 6px; }
+.advice-panel h5 { font-size: 12px; margin: 14px 0 4px; }
+.advice-panel .badge { margin-top: 12px; }
+.advice-panel ul { padding-left: 18px; margin: 12px 0 0; color: var(--muted); }
 .case-data-actions { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 22px; padding: 16px 0; }
 .case-data-actions h3 { font-size: 14px; }
 .case-data-actions .field-hint { max-width: 70ch; margin: 6px 0 0; }

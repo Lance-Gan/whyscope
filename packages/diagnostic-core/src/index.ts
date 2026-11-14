@@ -30,3 +30,4 @@ export * from "./demo-catalog.ts";
 export * from "./evidence-view.ts";
 export * from "./import.ts";
 export * from "./report.ts";
+export * from "./advice.ts";
