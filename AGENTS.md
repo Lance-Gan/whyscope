@@ -25,3 +25,8 @@ Build an English-first, evidence-driven Web failure investigation tool. Keep the
 - Prefer task-specific branches and Pull Requests for review. Never automatically merge PRs, force-push, rewrite remote history, change visibility or deploy.
 - Keep incomplete/failing work explicitly marked; use a clearly labeled work-in-progress branch only when a backup is needed. Never report it as a completed milestone.
 - Exclude credentials, `.env` files, personal browser profiles and real diagnostic captures. Verify the remote commit after pushing; record failures truthfully and stop at the current task boundary.
+
+## Bounded Phase A authorization (2026-11-14)
+- The user explicitly authorizes T01 → T02 → T03 → T04 as one sequential batch on `codex/phase-A-diagnostic-core`; this is the sole exception to per-card stopping and per-task PR defaults. See `docs/PHASE_A.md`.
+- Each task must independently pass acceptance, tests, provenance/security review, status update, commit and verified push before the next dependent task starts. Failed/blocked tasks stop progression.
+- Create one Phase A PR after T04 and the full regression/CI gate. Never auto-merge. All product/security constraints remain unchanged; this exception ends at T04 and does not authorize T05.

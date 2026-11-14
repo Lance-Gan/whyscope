@@ -20,3 +20,8 @@ export function formatDemoSummary(fixture: DemoFixture): string {
 
   return `Simulated · ${fixture.method} ${fixture.path} → HTTP ${fixture.status}`;
 }
+
+export * from "./model.ts";
+export * from "./recognition.ts";
+export * from "./redaction.ts";
+export * from "./engine.ts";

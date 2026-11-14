@@ -34,6 +34,9 @@ Use GitHub as the durable remote backup and collaboration/review surface for the
 - Never use `git push --force`, `--force-with-lease`, `git reset --hard`, `git clean -fd`, or overwrite remote histories without explicit authorization.
 - Stop at current task. The user reviews/merges PR; next task should begin against the latest accepted baseline.
 
+### Explicit Phase A exception (2026-11-14)
+The user authorizes sequential T01–T04 checkpoints on `codex/phase-A-diagnostic-core`, each independently verified, committed and pushed. A passing checkpoint permits the next task in this batch; a failure blocks dependent tasks. Create one PR targeting main after T04 and complete Phase A/CI verification. Do not merge or begin T05. This bounded authorization, recorded in `docs/PHASE_A.md`, supersedes only the normal per-task stop/PR cadence.
+
 ## Codex Cloud
 Codex Cloud tasks use isolated workspaces. Publishing an environment, creating a PR, and pushing commits are distinct operations. Confirm repository access and that the final changes actually reached the remote. Never claim that a cloud task's temporary filesystem is the GitHub backup.
 
