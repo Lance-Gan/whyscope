@@ -1,0 +1,28 @@
+The existing WhyScope V2.1 PRE00 environment setup has been started.
+Do NOT restart it, undo it, or overwrite existing project files.
+
+Your next task is ONLY to add GitHub synchronization to the current repository.
+
+Read AGENTS.md, docs/STATUS.md, docs/TOOL_SETUP_STATUS.md (if present),
+docs/GITHUB_SYNC.md, and PROMPTS/05_GITHUB_INITIAL_PUBLISH.txt.
+Inspect the current files, Git status/remotes, gh authentication and the
+actual PRE00 result. Respect all completed or incomplete work.
+
+If the GitHub rules are not yet in AGENTS.md, add just the short
+'GitHub durable synchronization' section from AGENTS_GITHUB_APPEND.txt.
+Do not replace AGENTS.md or overwrite status files.
+
+I authorize you to create one PRIVATE GitHub repository named 'whyscope'
+under my currently authenticated personal account if it does not already
+exist, and push the current safe project baseline.
+
+Check .gitignore and staged files for credentials, .env files, browser
+profiles, and real user diagnostic data. Do not commit them. Do not
+force-push, reset --hard, or overwrite any existing remote history.
+If authentication/permissions are missing, tell me what interactive
+approval is needed and stop.
+
+Verify remote URL, visibility, branch and pushed commit SHA. Update
+only the relevant status entries and report the actual outcome.
+
+Do NOT reinstall the MCP, redo PRE00, or start T00 during this task.

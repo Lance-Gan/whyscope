@@ -1,0 +1,3 @@
+## GitHub durable synchronization
+- Follow `docs/GITHUB_SYNC.md` when asked to publish or sync. Default to a private repo, non-force pushes, scoped commits, and verified remote state.
+- No credentials, `.env`, real user diagnostic traces or browser profiles in Git. After an accepted task, sync to the approved GitHub branch/PR; never silently merge or deploy.

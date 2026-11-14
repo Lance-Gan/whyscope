@@ -1,0 +1,2 @@
+Start WhyScope development. Implement ONLY TASKS/T00.md.
+Read AGENTS.md, docs/STATUS.md, the selected task and its directly relevant docs/code. PRE00 tool preparation is separate; do not repeat installation or add unrelated MCPs/Skills. Implement and actually verify the T00 acceptance criteria, fix task-caused failures, update docs/STATUS.md with commands/results, changed files, Git state and next action. STOP at T00; do not implement T01.

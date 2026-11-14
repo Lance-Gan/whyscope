@@ -1,0 +1,7 @@
+Prepare the WhyScope Codex development environment. Work ONLY on TASKS/PRE00_ENVIRONMENT.md; do not start product implementation.
+
+Read root AGENTS.md and TASKS/PRE00_ENVIRONMENT.md. Inspect the actual Codex environment, installed tools and configured MCP servers first. I authorize installing/configuring exactly ONE official development MCP when supported: Chrome DevTools MCP, with a headless isolated test browser and sensitive-header redaction. Reuse an existing working installation. Use current official docs/CLI help, normal approvals and minimum necessary privileges. No generic Skills or unrelated MCPs.
+
+Verify the difference between configured, running and browser-tested. If Codex CLI, Chrome or network permissions are unavailable, explain the precise blocker and the shortest safe alternative; do not claim installation succeeded. Do not connect personal accounts, create secret keys, deploy, or push to public GitHub.
+
+Record real results in docs/TOOL_SETUP_STATUS.md and docs/STATUS.md. Report environment, installed/configured tools, exact checks executed, blockers and next action. STOP after PRE00, do not start T00.

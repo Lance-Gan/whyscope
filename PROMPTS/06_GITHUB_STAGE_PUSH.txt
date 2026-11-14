@@ -1,0 +1,11 @@
+Sync the just-completed WhyScope task to GitHub.
+
+Read AGENTS.md, docs/GITHUB_SYNC.md, docs/STATUS.md, current TASKS/Txx.md and git status.
+
+Verify the task has met its acceptance criteria and the relevant tests actually ran. If incomplete, report incomplete and do not label the branch as ready for merge.
+
+Review the diff for accidental secrets, tokens, `.env` files, sensitive traces and unrelated files. Stage only scoped changes, commit with a descriptive message, and push to an appropriate `codex/Txx-*` branch (or an existing approved branch). Do not force push.
+
+Create a pull request into the current reviewed base branch if authorized and supported. Do not merge it automatically. Update docs/STATUS.md with the branch, commit SHA, push status, PR link and next action; commit/push the status update as needed without creating endless status-only commits.
+
+Report the exact remote URL, branch, commit, PR link, validation outcome and any blockers. Do not begin the next task.

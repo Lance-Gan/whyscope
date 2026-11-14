@@ -1,0 +1,14 @@
+Set up GitHub synchronization for WhyScope, using the files in this repository.
+
+You are authorized to create a new PRIVATE GitHub repository named `whyscope` under my authenticated personal GitHub account and push the reviewed initial planning baseline. Do not start product implementation in this task.
+
+Read AGENTS.md and docs/GITHUB_SYNC.md. Inspect git status, existing remotes, and GitHub CLI authentication first. Reuse an existing repository only if you confirm its identity and there is no conflicting history; never overwrite another repository.
+
+1. Use `gh` and `git` if available. If GitHub authentication or network access is missing, report the precise required manual action and stop. Never ask me to paste a token into source files or chat.
+2. Ensure .gitignore is suitable. Check that no secrets, `.env`, private keys, local browser profiles, real diagnostic captures, or credentials are staged.
+3. Initialize Git if necessary and create a scoped baseline commit containing the unpacked planning files (not the ZIP).
+4. Create the PRIVATE remote repository only if needed and push the baseline branch. Never force push, bypass secret scanning, or change visibility to public.
+5. Verify the remote owner, repository URL, visibility, branch and pushed commit SHA. Update docs/STATUS.md with what actually happened and the next step.
+6. Return the GitHub URL, branch, commit SHA and verification results. If anything failed, clearly report that the push did not succeed.
+
+Stop after initial GitHub publication. Do not begin PRE00 or T00 automatically.
