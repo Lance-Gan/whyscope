@@ -2,7 +2,7 @@
 
 **首次启动先读 `00_先读_怎么交给Codex.md`。本版在 T00 前增加独立的 PRE00 工具设置任务，用户明确允许配置一个 Chrome DevTools MCP；仍不安装额外 Skills。**
 
-本包是**计划与执行文件**，尚不包含已实现的 WhyScope 软件，不代表 MCP/Skills 已安装。
+本目录保留**计划与执行文件**，并已添加 T00 最小 TypeScript 仓库基础设施；这不代表诊断产品功能已经实现。运行命令见根目录 `README.md`，实际验证结果见 `docs/STATUS.md`，工具设置记录见 `docs/TOOL_SETUP_STATUS.md`。
 
 ## 先看结论
 

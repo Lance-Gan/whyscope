@@ -1,0 +1,24 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #172b3a;
+  background: #f4f7f9;
+  font-synthesis: none;
+  line-height: 1.6;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { width: min(100% - 2.5rem, 48rem); margin: 3rem auto; }
+header { display: flex; align-items: center; gap: 0.75rem; }
+.wordmark { font-weight: 750; font-size: 1.15rem; }
+.stage { font-size: 0.75rem; border: 1px solid #bccbd3; border-radius: 0.3rem; padding: 0.05rem 0.4rem; }
+h1 { font-size: clamp(1.8rem, 5vw, 2.7rem); line-height: 1.15; margin-top: 2.5rem; }
+h2 { font-size: 1.25rem; margin-bottom: 0.5rem; }
+.intro, footer { color: #4e626f; }
+section { margin: 2rem 0; padding: clamp(1rem, 4vw, 2rem); background: white; border: 1px solid #cfdae0; border-radius: 0.75rem; }
+.badge { display: inline-block; padding: 0.15rem 0.6rem; background: #e5f4ef; color: #15583e; border-radius: 0.3rem; font-size: 0.8rem; font-weight: 650; }
+#fixture-summary { font-weight: 600; overflow-wrap: anywhere; }
+details { margin-top: 1.5rem; border-top: 1px solid #dde5e9; padding-top: 1rem; }
+summary { cursor: pointer; width: fit-content; }
+summary:focus-visible { outline: 3px solid #167b67; outline-offset: 4px; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.85rem; background: #f4f7f9; padding: 1rem; border-radius: 0.4rem; }
+footer { font-size: 0.85rem; }

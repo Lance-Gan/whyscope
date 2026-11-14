@@ -1,38 +1,37 @@
 # WhyScope — rolling state
 
 Updated: 2026-11-14 (Asia/Shanghai)
-Current task: GitHub synchronization setup — COMPLETE; initial upload independently verified
-Last completed task: GitHub synchronization setup; PRE00 results preserved with their historical audit caveat
-Branch / upstream: main / origin/main
-Repository: https://github.com/Lance-Gan/whyscope — PRIVATE, personal owner Lance-Gan
-Origin (fetch/push): https://github.com/Lance-Gan/whyscope.git
-Verified uploaded baseline SHA: 08f5853378dbf94159b179f12035a62957987b43
-Product implementation: NOT STARTED; T00 was not started or implemented
+Current task: T00 — local acceptance verified; branch publication and hosted CI pending
+Last completed task: GitHub synchronization setup; PRE00 results preserved
+Branch: codex/T00-repository-foundation
+Base commit: 0021f9e5dce4a5c4183634141beeee59bce62074 (GitHub API main matched local HEAD)
+Approved remote: https://github.com/Lance-Gan/whyscope.git — PRIVATE
+T01 and all subsequent tasks: NOT STARTED
 
-## Observed results
+## Changes
 
-- Official Homebrew `gh` installed: version 2.103.3. Official HTTPS browser login succeeded; `gh auth status` confirms active `Lance-Gan` account with keyring storage. API reports account type `User`.
-- Before creation, `gh repo view` and REST API confirmed the target did not exist (HTTP 404). `gh repo create Lance-Gan/whyscope --private --source=. --remote=origin --push` then succeeded.
-- Independent verification: `gh repo view` reports PRIVATE and default branch main; GitHub ref API and `git ls-remote --heads origin main` both match the baseline SHA above. Local HEAD and origin/main match; ahead/behind is 0/0 and the working tree was clean before this status-only follow-up.
-- `gh auth setup-git --hostname github.com` configured persistent HTTPS credentials via gh. Repository-local author uses the verified account's noreply address; `pull.ff=only` and `push.default=simple` are set. Global author identity was not changed.
-- Existing directory checked before `git init -b main`: no Git history or remotes. Existing planning/task/prompt files and PRE00 report preserved.
-- `.gitignore` expanded for secrets, local history, browser state and diagnostic captures. Ignore checks and staged review passed: 51 text files, no credential candidates; `.DS_Store` and `.Rhistory` excluded and preserved locally.
-- Existing `docs/GITHUB_SYNC.md` retained; concise durable synchronization rules added to `AGENTS.md`. No auto-merge, force push, public repository or deployment authorized.
-- The SHA above records the upload verified before this status-only follow-up commit. For the latest head including this record, compare `git rev-parse HEAD` with `git ls-remote --heads origin main`; the final synchronization report records that head separately.
-- macOS 26.6.1 arm64; Node 26.8.1; npm 11.19.0; Git 2.50.1; Codex CLI 0.163.0-alpha.10.2; Chrome 157.0.8103.52.
-- Official `chrome-devtools-mcp@1.13.0` downloaded and registered as the only added MCP in `~/.codex/config.toml`; no new Skills or product dependencies.
-- `codex mcp list/get` confirms enabled stdio configuration: headless/isolated browser, header redaction, loopback allowlist, disabled file navigation/telemetry/CrUX/update checks.
-- Independent stdio MCP test: version 1.13.0, 33 tools, 14/14 checks PASS at 2026-11-14 01:19:06 +08:00. Local page, script, snapshot, console, HTTP 200, four sensitive headers redacted, URL restrictions and temporary-profile cleanup verified.
-- npm sandbox DNS `ENOTFOUND` and local listener `EPERM` resolved for testing through approved escalation; no approval bypass/rejection or personal/production browser access.
+- npm TypeScript workspaces: apps/web and packages/diagnostic-core; tiny explicitly Simulated fixture in tests/fixtures and four Node unit tests.
+- Loopback-only Vite sample with English scope notice and keyboard-accessible fixture disclosure; no diagnostic model, backend, AI, persistence or deployment.
+- Fixed Node 26.8.1 / npm 11.19.0, exact direct dependency versions and committed lockfile; strict typecheck, ESLint, unit, build and explicit E2E placeholder scripts.
+- CI uses pinned official actions, read-only repository permissions, npm ci and only implemented typecheck/lint/unit/build checks. The E2E placeholder is excluded.
+- Root README documents fresh-install commands and actual limitations; planning index updated. No new MCP, Skill, UI kit or additional app layer.
 
-## Incomplete verification / limitations
+## Observed verification
 
-- Registration succeeded, but wrapper's strict comparison of all prior config fields failed. Matching CLI source reserializes MCP entries; exact difference cannot be reconstructed without the original config copy. Existing MCP names/states remain consistent; complete original-setting preservation is unverified.
-- PRE00 previously recorded chat-tool loading as unverified. No MCP reinstallation or PRE00 rerun was performed during GitHub setup.
-- Earlier GitHub login timeouts were resolved by a successful official browser login. No GitHub synchronization blocker remains; no manually supplied token or plaintext credential storage was used.
-- Full staged whitespace check flags only pre-existing Markdown hard-break spaces in the unchanged legacy archive; preserve that source. No product test suite exists yet; this task verifies synchronization and file safety only.
-- Full commands, source links, safety scope and evidence paths: `docs/TOOL_SETUP_STATUS.md`.
+- Local npm ci and npm run check: PASS (typecheck, lint, 4/4 unit tests, Vite build).
+- Fresh Git-index checkout in /private/tmp/whyscope-t00-fresh-llak_se8, initially without node_modules: npm ci, npm run check and npm audit PASS. Fresh npm run dev returned HTTP 200 for the page and transformed TypeScript entry, then was stopped.
+- npm run test:e2e: explicit SKIP, zero browser tests run; not evidence of E2E coverage.
+- Actual Chrome DevTools MCP browser smoke: dev and built preview rendered the Simulated fixture; Enter opened details; preview had no error/warning console messages or horizontal overflow at actual 500px narrow viewport. Screenshot visually inspected. Test pages and servers closed.
+- npm audit: initially 7 moderate findings from one nested minimatch dependency; after scoped override to 11.0.8 and clean lock resolution, 0 vulnerabilities. npm ls minimatch confirms safe version throughout; lint/unit/build rechecked. Scope/compatibility rationale is in README.
+- git diff --check / staged diff check: PASS. Publication scan and GitHub CI results will be recorded after upload; no remote CI pass is claimed yet.
+
+## Limitations / prior evidence
+
+- Existing MCP HTTP-only loopback allowlist blocks Vite's ws: hot reload in its isolated browser. Built preview smoke passed without HMR; MCP configuration was not changed.
+- npm warns that optional macOS fsevents install scripts are not approved; scripts were not broadly enabled. Locked installation, builds and fresh server startup succeeded with defaults.
+- Git fetch timed out twice; official GitHub API verified the unchanged main SHA before branching. Initial npm override update retained an invalid old lock tree; rebuilding the lock from fixed manifests resolved it, then both clean installs passed.
+- PRE00's historical user-config preservation audit remains qualified in docs/TOOL_SETUP_STATUS.md, unchanged. Native MCP browser calls now worked in T00; PRE00 was not rerun.
 
 ## Next action
 
-- T00 in a separately authorized task, carrying the PRE00 audit/reload limitations above. Do not start it in this run.
+- Review the T00 pull request once published; do not start T01 in this run.
