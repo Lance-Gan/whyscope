@@ -1,5 +1,5 @@
 /** Bounded same-origin preview transport shared by explicit local experiments. */
-export async function requestLocalCapture(path: "/api/telemetry/demo" | "/api/code-context/demo", body: unknown, maxBytes: number, signal: AbortSignal): Promise<unknown> {
+export async function requestLocalCapture(path: "/api/telemetry/demo" | "/api/code-context/demo" | "/api/verification/demo", body: unknown, maxBytes: number, signal: AbortSignal): Promise<unknown> {
   const response = await fetch(path, {
     method: "POST", credentials: "same-origin", mode: "same-origin", redirect: "error", cache: "no-store",
     headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal,

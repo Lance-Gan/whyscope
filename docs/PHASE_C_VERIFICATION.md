@@ -125,7 +125,7 @@ The WIP backup is historical.
 ## Deferred tasks
 
 T13 is locally verified and pushed as `efa8a72dc833cd4440cb83e0b17cdfc7b46c6fc6`;
-remote SHA matches, CI43819845214 SUCCESS. T14 is in progress; T15 not started.
+remote SHA matches, CI43819845214 SUCCESS. T14 checkpoint1a92faf is remote-verified with CI43823528494 SUCCESS. T15 is now in progress.
 Live AI remains out of scope. T16/T17 are not
 authorized in this batch; noncritical usability observations are recorded only
 in `PHASE_C_USABILITY.md`.
@@ -251,3 +251,103 @@ supported; arbitrary repository compatibility, Windows Git and production
 release ingestion are not claimed. Native Node source-map support is upstream
 Experimental. No dependency/MCP/Skill was installed. Mapping/grouping and nearby
 activation never prove root cause or repair. T15 verification remains separate.
+
+
+## T15 — scoped repair verification and complete Phase C gate
+
+The opt-in lab compiles fixed trusted Node source into a fresh temporary Git
+repository, commits a failing baseline, creates a disposable repair branch and
+runs the same actual Node regression command before and after. Its three real
+HTTP checks cover the failing route, health response and permission denial.
+The fixed variant records500→200 and exit1→0. The unchanged negative control
+records500→500 and exit1→1; a new commit alone never establishes a repair.
+See REPAIR_VERIFICATION.md for command, limits and cleanup details.
+
+### Checks actually run
+
+- `npm run check`: **322/322 core/API tests PASS**, typecheck/lint and web/extension
+  builds PASS. `/private/tmp/whyscope-t15-check.log`. T15 adds6 core,4 actual lab
+  and5 actual API tests to the previous307. The first attempt stopped at one
+  unused-variable lint error; it was fixed before the successful complete run.
+- Focused T15 browser gate: **3/3 PASS (7.3s)**. First full Phase C browser gate:
+  **109/109 PASS (52.2s)**. Production inspection then found a local comparison
+  anchor overwrote the case URL; it now focuses/scrolls without modifying URL or
+  mode. Typecheck/lint/build passed again. Final complete browser regression:
+  **109/109 PASS (51.2s)**, two workers, zero retries, in
+  `/private/tmp/whyscope-phase-c-browser-final.log`.
+- Real API lifecycle: authorized capture → owner-scoped save → actual server/store
+  restart → report → rejected mutations → retained follow-up → reopened scope →
+  deletion. Cross-owner access and a concurrent run across handlers are denied.
+  A first API test expectation incorrectly assumed the manual outcome was
+  unresolved; it was corrected to compare the existing engine's in-progress
+  state. No diagnostic semantics were changed to satisfy that test.
+- Real Node child tests verify build and artifact identity, command/output/status,
+  HTTP observations, event ordering, server shutdown, deleted temporary repository,
+  and isolation from inherited Node/Git/proxy variables. Timeout/oversize/spawn
+  failure paths fail unavailable by construction; no claim of a comprehensive OS
+  fault-injection suite is made. T15 API503 safe catch was reviewed, not forced.
+- Browser flows verify review before replacing a case, no permissionless run,
+  retained baseline and history after a failed follow-up, Guided/Advanced identity,
+  save-copy owner remapping, reload, report omission of logs, deletion, false
+  response refusal and true390px keyboard access without horizontal overflow.
+- Chrome DevTools inspected the actual production run/review/intake and timeline
+  selection at1440px, then narrow requested390/actual500px. Final actual comparison
+  navigation retained `#view=advanced`, focused the repair region and had500px
+  document width with500px viewport. Final reload console had no warnings/errors;
+  the initial401 session lookup was followed by normal anonymous session creation.
+  True390px validation is Playwright, not the MCP's clamped window.
+- Production screenshot review retained the established warm-white typography,
+  compact controls, meaningful graph/timeline/inspector and progressive disclosure.
+  Only controlled local fixture metadata appears in the review images below.
+  No personal page, production capture, account or credential was included.
+
+### Integrity fixes and interpretation
+
+The independent review reproduced a false pass when failed TAP text was paired
+with successful structured metadata. Both preview and canonical case validation
+now cross-check the exact fixed test names/counts, test verdicts, exit code,
+activation/close markers, artifact hash, request IDs/statuses and event times.
+Direct POST of a contradictory case is rejected, not only later updates.
+Command evidence content must match its structured retained output. Raw stdout
+and stderr remain excluded from reports.
+
+Repair records are separate from existing manual capture confirmations. They
+are append-only, reference the original actual HTTP500, require the same baseline
+artifact on follow-ups, retain complete permitted source lineage and recompute
+outcomes from actual checks. A failed later run reopens the bounded repair scope;
+previous successes remain historical. Model/simulated provenance cannot produce
+an actual verified repair. Checks proposed but not run remain clearly not run.
+
+Cleanup copy now reflects retained flags instead of assuming success. Missing or
+incomplete cleanup cannot establish verified scope. Build hashes identify bytes;
+this validation is consistency checking, not cryptographic runtime attestation.
+It cannot certify an arbitrarily forged entire record as authentic. The product
+entry point runs only the fixed local experiment and does not accept user code,
+repository locations, external service URLs or commands.
+
+### Complete batch decision and limits
+
+T12 native Deny/Allow/capture/revoke, T13 actual Node/OTLP on/off sampling, T14
+actual read-only Git/source-map/grouping and T15 real regression gates are passed.
+The full109-browser gate includes all earlier P0 paths, extension integration,
+privacy/security cases, tutorial, responsive and keyboard checks. T09–T11 and
+approved UI remain based on acceptedmain66b8381. No additional usability study or
+production performance benchmark is claimed.
+
+No known acceptance blocker remains in the authorized controlled local scope.
+External AI remains unavailable/deferred and untested. Arbitrary repositories,
+production collectors/deployments and production repair certification are outside
+these adapters' verified boundaries. No production system changed. T15 adds no
+dependency, Skill or MCP. The final build has a nonblocking529.60kB main-chunk
+warning (154.44kB gzip) and the existing ReactFlow directive notice; profiling is
+recorded for later refinement, not claimed complete. STOP after T15.
+
+### Review screenshots
+
+Desktop verified scope, from the actual controlled regression:
+
+![Controlled local repair verification](visual-review/phase-c-repair-desktop.png)
+
+390px mobile unresolved scope, from the actual unchanged negative control:
+
+![Controlled unresolved verification on mobile](visual-review/phase-c-repair-mobile.png)

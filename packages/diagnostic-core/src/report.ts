@@ -1,7 +1,8 @@
 import { getCasePlanObservationId, getDiagnosticState } from "./engine.ts";
 import { buildEvidenceView } from "./evidence-view.ts";
-import { parseDiagnosticCase, type EntityRef } from "./model.ts";
+import { parseDiagnosticCase, type EntityRef, type RepairVerification } from "./model.ts";
 import { redactDiagnosticText } from "./redaction.ts";
+import { buildRepairView } from "./repair-verification.ts";
 
 const safeText = (text: string): string => redactDiagnosticText(text).text;
 function safeId(id: string): string {
@@ -11,6 +12,17 @@ function safeId(id: string): string {
 const safeIds = (ids: string[]): string[] => ids.map(safeId);
 const safeRefs = (refs: EntityRef[]): EntityRef[] => refs.map(ref => ({ kind: ref.kind, id: safeId(ref.id) }));
 const localLink = (kind: string, id: string): string => `#${kind}:${safeId(id)}`;
+
+function repairPhase(phase: RepairVerification["before"]) {
+  return {
+    branch: safeText(phase.branch), commitSha: safeId(phase.commitSha), artifactSha256: safeId(phase.artifactSha256),
+    activatedAt: phase.activatedAt, startedAt: phase.startedAt, finishedAt: phase.finishedAt,
+    command: safeText(phase.command), exitCode: phase.exitCode,
+    buildEvidenceId: safeId(phase.buildEvidenceId), checkEvidenceId: safeId(phase.checkEvidenceId),
+    checks: phase.checks.map(check => ({ checkId: safeId(check.checkId), expectedStatus: check.expectedStatus,
+      actualStatus: check.actualStatus, occurredAt: check.occurredAt, evidenceId: safeId(check.evidenceId) })),
+  };
+}
 
 /**
  * A deterministic report projection, not a restorable case or public share link.
@@ -26,6 +38,16 @@ export function buildDiagnosticReport(input: unknown) {
   const activeIds = new Set(state?.activeResults.map(result => result.id) ?? []);
   const evidenceView = buildEvidenceView(value);
   const supportedRelationIds = new Set(evidenceView.edges.map(edge => edge.ref.id));
+  const repairView = buildRepairView(value);
+  const repairHistory = repairView.history.map(record => ({
+    id: safeId(record.id), sequence: record.sequence, runId: safeId(record.runId), historical: true as const,
+    originalEvidenceId: safeId(record.originalEvidenceId), recordedAt: record.createdAt, provenance: record.epistemicState,
+    environment: safeText(record.environment), nodeVersion: safeText(record.nodeVersion), change: record.change,
+    outcome: record.outcome, scope: safeText(record.scope), before: repairPhase(record.before), after: repairPhase(record.after),
+    cleanup: { repositoryRemoved: record.cleanup.repositoryRemoved, serversClosed: record.cleanup.serversClosed,
+      completedAt: record.cleanup.completedAt, evidenceId: safeId(record.cleanup.evidenceId) },
+    limitations: record.limitations.map(safeText), sourceIds: safeIds(record.sourceIds),
+  }));
   return {
     format: "whyscope-diagnostic-report" as const,
     version: 1 as const,
@@ -34,8 +56,15 @@ export function buildDiagnosticReport(input: unknown) {
       outcome: state?.scopedOutcome ?? "unresolved",
       description: state?.scope ?? "No supported diagnostic plan is established by this capture.",
       rootCause: "unknown" as const,
-      repairTested: false as const,
-      unknowns: ["Root cause is not established by this report.", "No repair or current system behavior was independently tested."],
+      repairTested: repairHistory.length > 0,
+      unknowns: ["Root cause is not established by this report.", repairHistory.length > 0
+        ? "Only the recorded disposable local checks were run; no external incident or production repair was verified."
+        : "No repair or current system behavior was independently tested."],
+    },
+    repair: {
+      outcome: repairView.outcome, scope: safeText(repairView.scope), latest: repairHistory.at(-1) ?? null, history: repairHistory,
+      testIdeas: repairView.testIdeas.map(idea => ({ id: safeId(idea.id), label: safeText(idea.label), status: idea.status })),
+      limitations: repairView.limitations.map(safeText),
     },
     observations: value.observations.map(observation => ({
       id: safeId(observation.id), link: localLink("observation", observation.id), kind: observation.kind,

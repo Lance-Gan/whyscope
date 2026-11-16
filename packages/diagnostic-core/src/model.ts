@@ -14,7 +14,7 @@ export const OriginSchema = z.enum(["manual", "import", "connector", "rule", "mo
 export const CaseModeSchema = z.enum(["guided", "advanced"]);
 export const StepAnswerSchema = z.enum(["yes", "no", "unknown"]);
 export const EntityRefSchema = z.strictObject({
-  kind: z.enum(["data-source", "observation", "evidence", "relation", "hypothesis", "step", "step-result", "verification"]),
+  kind: z.enum(["data-source", "observation", "evidence", "relation", "hypothesis", "step", "step-result", "verification", "repair-verification"]),
   id,
 });
 const refs = z.array(EntityRefSchema).max(MAX_CASE_ENTITIES);
@@ -86,6 +86,81 @@ export const CodeContextEvidenceSchema = z.discriminatedUnion("signal", [
     artifactSha256: artifactHash, sourceMapSha256: artifactHash.nullable() }),
 ]);
 
+export const REPAIR_COMMAND = "node --test --test-isolation=none --test-timeout=6000 --test-reporter=tap tests/regression.test.mjs" as const;
+export const RepairCheckIdSchema = z.enum(["failure-response", "health-response", "permission-denied"]);
+export const RepairPhaseFactsSchema = z.strictObject({
+  branch: z.enum(["controlled/baseline", "controlled/repair-verification"]), commitSha: z.string().regex(/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/), artifactSha256: artifactHash,
+  activatedAt: utcTimestamp, startedAt: utcTimestamp, finishedAt: utcTimestamp, command: z.literal(REPAIR_COMMAND), exitCode: z.number().int().min(0).max(255),
+});
+export const RepairHttpEventSchema = z.strictObject({ checkId: RepairCheckIdSchema, occurredAt: utcTimestamp, method: z.literal("GET"), path: z.enum(["/failure", "/health"]), statusCode: z.number().int().min(100).max(599) });
+/** Check this fixed runner's TAP and JSON observations, never arbitrary commands. */
+export function validateRepairExecution(phase: z.infer<typeof RepairPhaseFactsSchema> & { stdout: string; stderr: string; events: z.infer<typeof RepairHttpEventSchema>[] }): void {
+  const fail = (): never => { throw new TypeError("Recorded regression output contradicts its fixed checks or runtime facts."); };
+  const lines = phase.stdout.split("\n");
+  const markers: Record<string, unknown>[] = [];
+  for (const line of lines) {
+    const matched = /^(?:# )?WHYSCOPE_VERIFICATION (.+)$/.exec(line);
+    if (!matched) continue;
+    let marker: unknown; try { marker = JSON.parse(matched[1]!); } catch { fail(); }
+    if (typeof marker !== "object" || marker === null || Array.isArray(marker) || markers.length >= 5) fail();
+    markers.push(marker as Record<string, unknown>);
+  }
+  const activation = markers.filter(marker => marker["kind"] === "activated"), closed = markers.filter(marker => marker["kind"] === "closed");
+  if (markers.length !== 5 || activation.length !== 1 || closed.length !== 1) fail();
+  const active = z.strictObject({ kind: z.literal("activated"), occurredAt: utcTimestamp, artifactSha256: artifactHash }).parse(activation[0]);
+  const end = z.strictObject({ kind: z.literal("closed"), occurredAt: utcTimestamp }).parse(closed[0]);
+  if (active.artifactSha256 !== phase.artifactSha256 || active.occurredAt !== phase.activatedAt || active.occurredAt < phase.startedAt || end.occurredAt > phase.finishedAt || end.occurredAt < active.occurredAt) fail();
+  const requests = markers.filter(marker => marker["kind"] === "http").map(marker => {
+    const event = z.strictObject({ kind: z.literal("http"), ...RepairHttpEventSchema.shape }).parse(marker);
+    return { checkId: event.checkId, occurredAt: event.occurredAt, method: event.method, path: event.path, statusCode: event.statusCode };
+  });
+  if (requests.length !== 3 || new Set(requests.map(event => event.checkId)).size !== 3) fail();
+  const testNames = { "failure-response": "failure-response: GET /failure returns HTTP 200", "health-response": "health-response: GET /health stays available", "permission-denied": "permission-denied: unauthorized request remains blocked" };
+  const testLines = lines.flatMap(line => { const match = /^(not ok|ok) ([1-9][0-9]*) - (.+)$/.exec(line); return match ? [{ passed: match[1] === "ok", number: Number(match[2]), name: match[3] }] : []; });
+  if (testLines.length !== 3 || new Set(testLines.map(test => test.number)).size !== 3 || testLines.some(test => test.number > 3)) fail();
+  let passed = 0;
+  for (const event of phase.events) {
+    const recorded = requests.find(request => request.checkId === event.checkId);
+    if (!recorded || JSON.stringify(recorded) !== JSON.stringify(RepairHttpEventSchema.parse(event)) || event.occurredAt < active.occurredAt || event.occurredAt > end.occurredAt) fail();
+    const expectedPath = event.checkId === "health-response" ? "/health" : "/failure";
+    if (event.path !== expectedPath) fail();
+    const tests = testLines.filter(test => test.name === testNames[event.checkId]);
+    const succeeds = event.statusCode === repairExpectedStatus(event.checkId);
+    if (tests.length !== 1 || tests[0]!.passed !== succeeds) fail();
+    if (succeeds) passed++;
+  }
+  const summary = (field: string, expected: number): void => {
+    const entries = lines.filter(line => line.startsWith(`# ${field} `));
+    if (entries.length !== 1 || entries[0] !== `# ${field} ${expected}`) fail();
+  };
+  summary("tests", 3); summary("pass", passed); summary("fail", 3 - passed); summary("cancelled", 0); summary("skipped", 0); summary("todo", 0);
+  if (lines.filter(line => line === "1..3").length !== 1 || phase.exitCode !== (passed === 3 ? 0 : 1)) fail();
+}
+const repairRunIdentity = { runId: id, phase: z.enum(["before", "after"]) };
+export const RepairRunEvidenceSchema = z.discriminatedUnion("signal", [
+  z.strictObject({ signal: z.literal("build"), ...repairRunIdentity, ...RepairPhaseFactsSchema.pick({ branch: true, commitSha: true, artifactSha256: true, activatedAt: true }).shape,
+    environment: z.literal("controlled-local-node"), nodeVersion: z.string().regex(/^v\d{1,3}\.\d{1,3}\.\d{1,3}(?:-[a-z0-9.-]{1,40})?$/i) }),
+  z.strictObject({ signal: z.literal("request"), ...repairRunIdentity, checkId: RepairCheckIdSchema, method: z.literal("GET"), path: z.enum(["/failure", "/health"]), statusCode: z.number().int().min(100).max(599) }),
+  z.strictObject({ signal: z.literal("check"), ...repairRunIdentity, command: z.literal(REPAIR_COMMAND), exitCode: z.number().int().min(0).max(255), startedAt: utcTimestamp, finishedAt: utcTimestamp,
+    stdout: z.string().max(8192), stderr: z.string().max(8192) }),
+  z.strictObject({ signal: z.literal("cleanup"), runId: id, repositoryRemoved: z.boolean(), serversClosed: z.boolean(), completedAt: utcTimestamp }),
+]);
+export function repairCheckEvidenceText(check: Extract<z.infer<typeof RepairRunEvidenceSchema>, { signal: "check" }>): string {
+  return [`${check.phase === "before" ? "Before" : "After"} controlled regression command`, `Command: ${check.command}`, `Exit code: ${check.exitCode}`,
+    `Started: ${check.startedAt}`, `Finished: ${check.finishedAt}`, `Standard output:\n${check.stdout || "(no output)"}`, `Standard error:\n${check.stderr || "(no output)"}`].join("\n");
+}
+export const RepairPhaseResultSchema = RepairPhaseFactsSchema.extend({ buildEvidenceId: id, checkEvidenceId: id,
+  checks: z.array(z.strictObject({ checkId: RepairCheckIdSchema, expectedStatus: z.number().int().min(100).max(599), actualStatus: z.number().int().min(100).max(599), occurredAt: utcTimestamp, evidenceId: id })).length(3) });
+export const REPAIR_SCOPE = "Fixed HTTP regression checks in a disposable local demo only; no claim about an external service, production deployment or general root cause." as const;
+export const RepairVerificationSchema = z.strictObject({
+  ...sourcedIdentity, origin: z.literal("rule"), epistemicState: z.literal("derived"), occurredAt: z.null(), redacted: z.literal(true),
+  sequence: z.number().int().min(1).max(20), runId: id, originalEvidenceId: id, environment: z.literal("controlled-local-node"),
+  nodeVersion: RepairRunEvidenceSchema.options[0].shape.nodeVersion, change: z.enum(["fix", "none"]), outcome: z.enum(["verified", "unresolved"]), scope: z.literal(REPAIR_SCOPE),
+  before: RepairPhaseResultSchema, after: RepairPhaseResultSchema,
+  cleanup: z.strictObject({ repositoryRemoved: z.boolean(), serversClosed: z.boolean(), completedAt: utcTimestamp, evidenceId: id }),
+  limitations: z.array(shortText).min(1).max(12),
+});
+
 export const EvidenceSchema = z.strictObject({
   ...sourcedIdentity,
   kind: z.enum(["text", "http", "stack", "trace", "check-result"]),
@@ -97,6 +172,7 @@ export const EvidenceSchema = z.strictObject({
   traceId: z.string().min(1).max(128).nullable(),
   telemetry: TelemetryEvidenceSchema.optional(),
   codeContext: CodeContextEvidenceSchema.optional(),
+  repairRun: RepairRunEvidenceSchema.optional(),
 });
 
 export const RelationSchema = z.strictObject({
@@ -171,6 +247,15 @@ export type DiagnosticStep = z.infer<typeof DiagnosticStepSchema>;
 export type StepResult = z.infer<typeof StepResultSchema>;
 export type AnswerStepResult = Extract<StepResult, { action: "answer" }>;
 export type Verification = z.infer<typeof VerificationSchema>;
+export type RepairVerification = z.infer<typeof RepairVerificationSchema>;
+
+export function repairExpectedStatus(checkId: z.infer<typeof RepairCheckIdSchema>): number { return checkId === "permission-denied" ? 403 : 200; }
+export function repairOutcome(value: Pick<RepairVerification, "before" | "after" | "cleanup" | "change">): RepairVerification["outcome"] {
+  return value.change === "fix" && value.before.exitCode !== 0 && value.before.checks.some(check => check.checkId === "failure-response" && check.actualStatus === 500)
+    && value.after.exitCode === 0 && value.after.checks.every(check => check.actualStatus === repairExpectedStatus(check.checkId))
+    && value.after.commitSha !== value.before.commitSha && value.after.artifactSha256 !== value.before.artifactSha256
+    && value.cleanup.repositoryRemoved && value.cleanup.serversClosed ? "verified" : "unresolved";
+}
 
 const caseShape = z.strictObject({
   schemaVersion: z.literal(CASE_SCHEMA_VERSION),
@@ -192,10 +277,11 @@ const caseShape = z.strictObject({
   steps: z.array(DiagnosticStepSchema).max(MAX_CASE_ENTITIES),
   stepResults: z.array(StepResultSchema).max(MAX_CASE_ENTITIES),
   verifications: z.array(VerificationSchema).max(MAX_CASE_ENTITIES),
+  repairVerifications: z.array(RepairVerificationSchema).max(20).optional(),
 });
 
 export type DiagnosticCase = z.infer<typeof caseShape>;
-type Entity = DataSource | Observation | Evidence | Relation | Hypothesis | DiagnosticStep | StepResult | Verification;
+type Entity = DataSource | Observation | Evidence | Relation | Hypothesis | DiagnosticStep | StepResult | Verification | RepairVerification;
 type IndexedEntity = { kind: EntityRef["kind"]; entity: Entity; links: EntityRef[]; lineage: EntityRef[] };
 
 function references(kind: EntityRef["kind"], values: string[]): EntityRef[] {
@@ -224,6 +310,8 @@ function indexEntities(value: DiagnosticCase): IndexedEntity[] {
   value.verifications.forEach((entity) => add("verification", entity, [
     ...references("step-result", entity.resultIds), ...references("evidence", entity.evidenceIds),
   ]));
+  value.repairVerifications?.forEach(entity => add("repair-verification", entity, references("evidence", [entity.originalEvidenceId, entity.cleanup.evidenceId,
+    ...[entity.before, entity.after].flatMap(phase => [phase.buildEvidenceId, phase.checkEvidenceId, ...phase.checks.map(check => check.evidenceId)])])));
   return indexed;
 }
 
@@ -312,7 +400,18 @@ function validateInvariants(value: DiagnosticCase, context: z.RefinementCtx): vo
       if (evidence.occurredAt !== eventTime) problem(`Telemetry occurrence time on ${evidence.id} must match the exported timestamp, or remain unknown.`);
       if (metadata.signal === "span" && (metadata.parentSpanId === metadata.spanId || (metadata.startTimeUnixNano !== null && metadata.endTimeUnixNano !== null && BigInt(metadata.endTimeUnixNano) < BigInt(metadata.startTimeUnixNano)))) problem(`Invalid telemetry span interval or self parent on ${evidence.id}.`);
     }
-    if (evidence.telemetry && evidence.codeContext) problem(`Evidence ${evidence.id} cannot be both telemetry and code context.`);
+    if ([evidence.telemetry, evidence.codeContext, evidence.repairRun].filter(Boolean).length > 1) problem(`Evidence ${evidence.id} cannot mix distinct connector metadata.`);
+    if (evidence.repairRun) {
+      const run = evidence.repairRun;
+      if (evidence.origin !== "connector" || evidence.epistemicState !== "observed") problem(`Repair run evidence ${evidence.id} must retain observed runtime provenance.`);
+      const permitted = (kind: "runtime" | "repository", capability: "read-runtime" | "read-repository") => evidence.sourceIds.some(sourceId => value.dataSources.some(source => source.id === sourceId && source.kind === kind && source.origin === "connector" && source.epistemicState === "observed" && source.consent === "explicit" && source.capabilities.includes(capability)));
+      if (!permitted("runtime", "read-runtime") || (run.signal === "build" && !permitted("repository", "read-repository"))) problem(`Repair run evidence ${evidence.id} lacks its explicitly permitted source.`);
+      if (run.signal === "request" && (evidence.kind !== "http" || run.path !== (run.checkId === "health-response" ? "/health" : "/failure") || evidence.occurredAt === null)) problem(`Repair request ${evidence.id} requires its actual check, path and event time.`);
+      const expectedTime = run.signal === "build" ? run.activatedAt : run.signal === "check" ? run.finishedAt : run.signal === "cleanup" ? run.completedAt : evidence.occurredAt;
+      if (evidence.occurredAt !== expectedTime || (evidence.occurredAt !== null && evidence.occurredAt > evidence.collectedAt)) problem(`Repair run time on ${evidence.id} must match the recorded event.`);
+      if (run.signal === "check" && run.startedAt > run.finishedAt) problem(`Repair check ${evidence.id} has a reversed interval.`);
+      if (run.signal === "check" && evidence.content !== repairCheckEvidenceText(run)) problem(`Repair check ${evidence.id} must preserve the exact redacted recorded command output.`);
+    }
   }
   const codeRecords = value.evidence.filter(evidence => evidence.codeContext);
   if (codeRecords.length) {
@@ -425,6 +524,54 @@ function validateInvariants(value: DiagnosticCase, context: z.RefinementCtx): vo
       if (results.some((result) => !result || !["observed", "simulated"].includes(result.epistemicState))) problem(`Verified outcome ${verification.id} requires observed or explicitly simulated answers, not inferred or hypothetical answers.`);
     }
   }
+  const repairRuns = new Set<string>();
+  const repairEvidenceUsed = new Set<string>();
+  const repairHistory = value.repairVerifications ?? [];
+  for (const [index, record] of repairHistory.entries()) {
+    if (record.sequence !== index + 1 || repairRuns.has(record.runId)) problem("Repair history must have contiguous sequences and unique run IDs.");
+    if (record.before.artifactSha256 !== repairHistory[0]!.before.artifactSha256) problem("Repair reruns must preserve the original controlled baseline artifact; a different scenario requires a new case.");
+    repairRuns.add(record.runId);
+    if (record.createdAt > value.updatedAt || (index > 0 && record.createdAt < repairHistory[index - 1]!.createdAt)) problem("Repair history timestamps must be ordered within case updates.");
+    const original = value.evidence.find(evidence => evidence.id === record.originalEvidenceId);
+    const originalRun = original?.repairRun;
+    if (originalRun?.signal !== "request" || originalRun.phase !== "before" || originalRun.checkId !== "failure-response" || originalRun.statusCode !== 500
+      || originalRun.runId !== repairHistory[0]!.runId || record.originalEvidenceId !== repairHistory[0]!.originalEvidenceId
+      || repairHistory[0]!.before.checks.find(check => check.checkId === "failure-response")?.evidenceId !== record.originalEvidenceId) problem("Repair history must remain tied to the original controlled HTTP 500 evidence.");
+    for (const phaseName of ["before", "after"] as const) {
+      const phase = record[phaseName];
+      const build = value.evidence.find(evidence => evidence.id === phase.buildEvidenceId), check = value.evidence.find(evidence => evidence.id === phase.checkEvidenceId);
+      const b = build?.repairRun, c = check?.repairRun;
+      if (b?.signal !== "build" || b.runId !== record.runId || b.phase !== phaseName || b.commitSha !== phase.commitSha || b.artifactSha256 !== phase.artifactSha256 || b.branch !== phase.branch
+        || b.activatedAt !== phase.activatedAt || b.environment !== record.environment || b.nodeVersion !== record.nodeVersion) problem("Repair build references must match their captured artifact/environment facts.");
+      if (c?.signal !== "check" || c.runId !== record.runId || c.phase !== phaseName || c.command !== phase.command || c.exitCode !== phase.exitCode || c.startedAt !== phase.startedAt || c.finishedAt !== phase.finishedAt) problem("Repair check references must match the actual command, times and exit status.");
+      if (phase.startedAt > phase.activatedAt || phase.startedAt > phase.finishedAt || phase.activatedAt > phase.finishedAt || phase.branch !== (phaseName === "before" ? "controlled/baseline" : "controlled/repair-verification")) problem("Repair phase scope, branch or interval is invalid.");
+      if (new Set(phase.checks.map(item => item.checkId)).size !== 3) problem("Repair comparison requires all three distinct fixed regression checks.");
+      repairEvidenceUsed.add(phase.buildEvidenceId); repairEvidenceUsed.add(phase.checkEvidenceId);
+      for (const result of phase.checks) {
+        const fact = value.evidence.find(evidence => evidence.id === result.evidenceId);
+        const request = fact?.repairRun;
+        if (request?.signal !== "request" || request.runId !== record.runId || request.phase !== phaseName || request.checkId !== result.checkId || request.statusCode !== result.actualStatus
+          || fact?.occurredAt !== result.occurredAt || result.expectedStatus !== repairExpectedStatus(result.checkId)
+          || result.occurredAt < phase.startedAt || result.occurredAt < phase.activatedAt || result.occurredAt > phase.finishedAt) problem("Repair HTTP results must match their actual referenced request and fixed expectation.");
+        repairEvidenceUsed.add(result.evidenceId);
+      }
+      if (c?.signal === "check") {
+        try { validateRepairExecution({ ...phase, stdout: c.stdout, stderr: c.stderr, events: phase.checks.map(result => ({ checkId: result.checkId, occurredAt: result.occurredAt, method: "GET", path: result.checkId === "health-response" ? "/health" : "/failure", statusCode: result.actualStatus })) }); }
+        catch { problem("Repair TAP output and JSON observations must agree with the retained check, artifact and HTTP evidence."); }
+      }
+    }
+    const cleanup = value.evidence.find(evidence => evidence.id === record.cleanup.evidenceId)?.repairRun;
+    if (cleanup?.signal !== "cleanup" || cleanup.runId !== record.runId || cleanup.repositoryRemoved !== record.cleanup.repositoryRemoved || cleanup.serversClosed !== record.cleanup.serversClosed || cleanup.completedAt !== record.cleanup.completedAt) problem("Repair cleanup must cite its actual lifecycle record.");
+    repairEvidenceUsed.add(record.cleanup.evidenceId);
+    if (record.after.startedAt < record.before.finishedAt || record.cleanup.completedAt < record.after.finishedAt || record.cleanup.completedAt > record.createdAt
+      || record.before.exitCode === 0 || !record.before.checks.some(check => check.checkId === "failure-response" && check.actualStatus === 500)) problem("Repair history requires a real failing baseline and ordered before/after/cleanup intervals.");
+    if (record.outcome !== repairOutcome(record)) problem("Repair outcome must be recomputed from the actual regression, artifact and cleanup evidence.");
+    if (record.outcome === "verified" && (model.has(record.id) || simulated.has(record.id))) problem("Model or simulated provenance cannot establish an actual repair verification.");
+    const recordEvidence = [record.originalEvidenceId, record.cleanup.evidenceId, ...[record.before, record.after].flatMap(phase => [phase.buildEvidenceId, phase.checkEvidenceId, ...phase.checks.map(check => check.evidenceId)])];
+    const referencedSources = new Set(recordEvidence.flatMap(id => value.evidence.find(evidence => evidence.id === id)?.sourceIds ?? []));
+    if (record.sourceIds.length !== referencedSources.size || record.sourceIds.some(sourceId => !referencedSources.has(sourceId))) problem("Repair source identities must include exactly the sources of this run and original baseline.");
+  }
+  if (value.evidence.some(evidence => evidence.repairRun && !repairEvidenceUsed.has(evidence.id))) problem("Repair run evidence must belong to a complete referenced verification record.");
   if (value.status === "verified") {
     const latest = value.verifications.at(-1);
     if (!latest || latest.outcome !== "verified" || latest.resultIds.length === 0 || !latest.resultIds.every((resultId) => activeIds.has(resultId))) problem("Verified case status requires the latest scoped verification supported by active results; undo invalidates it.");
@@ -540,6 +687,8 @@ export function validateCaseUpdate(previous: DiagnosticCase, next: unknown): Dia
       if (!before[collection].every((entity, index) => after[collection][index]?.id === entity.id)) throw new TypeError(`${collection} history is append-only.`);
     }
   }
+  const oldRepairHistory = before.repairVerifications ?? [], nextRepairHistory = after.repairVerifications ?? [];
+  if (!oldRepairHistory.every((record, index) => JSON.stringify(record) === JSON.stringify(nextRepairHistory[index]))) throw new TypeError("Repair verification history is append-only and immutable.");
   for (const hypothesis of before.hypotheses) {
     const nextHypothesis = after.hypotheses.find((candidate) => candidate.id === hypothesis.id);
     if (!nextHypothesis) throw new TypeError("Existing hypothesis history cannot be deleted.");

@@ -7,6 +7,7 @@ export const MAX_REQUEST_BODY_BYTES = MAX_CASE_BYTES + 1_024;
 const sessionMaxAge = 30 * 24 * 60 * 60;
 let telemetryRunning = false;
 let codeContextRunning = false;
+let verificationRunning = false;
 
 class ApiError extends Error {
   readonly status: number;
@@ -196,6 +197,22 @@ async function route(request: IncomingMessage, response: ServerResponse, store: 
       response.setHeader("Set-Cookie", cookie("", 0));
       respond(response, 204);
     }
+    return;
+  }
+  if (requestedPath === "/api/verification/demo") {
+    if (method !== "POST") throw new ApiError(405, "METHOD_NOT_ALLOWED");
+    await authenticate(request, store);
+    const body = await readJson(request);
+    if (!plainObject(body) || Object.keys(body).sort().join(",") !== "change,permission"
+      || !["fix", "none"].includes(body.change as string)) throw new ApiError(400, "INVALID_VERIFICATION_REQUEST");
+    if (body.permission !== "run-controlled-verification") throw new ApiError(403, "VERIFICATION_PERMISSION_REQUIRED");
+    if (verificationRunning) throw new ApiError(429, "VERIFICATION_BUSY");
+    verificationRunning = true;
+    try {
+      const { runVerificationDemo } = await import("../../demo-app/src/verification-lab.ts");
+      respond(response, 200, await runVerificationDemo({ permission: "run-controlled-verification", change: body.change as "fix" | "none" }));
+    } catch { throw new ApiError(503, "VERIFICATION_UNAVAILABLE"); }
+    finally { verificationRunning = false; }
     return;
   }
   if (requestedPath === "/api/code-context/demo") {

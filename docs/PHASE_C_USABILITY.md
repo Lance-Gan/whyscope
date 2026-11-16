@@ -26,6 +26,9 @@ actual tests during T12–T15.
 - Review density/spacing of permissions and evidence provenance metadata alongside
   new connector data, while retaining keyboard access and truthful unknowns.
 
+- Review professional-flow graph routing/density after more real cases; Phase C keeps the existing 2D layout and accessible list.
+- Profile the main web bundle before final polish: Phase C builds report529.60kB minified /154.44kB gzip. The warning is nonblocking; no production performance result is claimed.
+
 These are recorded candidates, not implemented changes or new acceptance claims.
 T16 remains optional evaluation; T17 remains later final refinement. Phase C
 must stop after T15.

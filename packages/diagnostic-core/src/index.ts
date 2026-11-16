@@ -34,3 +34,4 @@ export * from "./advice.ts";
 export * from "./browser-capture.ts";
 export * from "./telemetry.ts";
 export * from "./code-context.ts";
+export * from "./repair-verification.ts";

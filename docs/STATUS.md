@@ -1,7 +1,7 @@
 # WhyScope — rolling state
 
 Updated: 2026-11-16 (Asia/Shanghai)
-Current task: Phase C / T14 — VERIFIED locally; checkpoint synchronization pending
+Current task: Phase C / T15 — VERIFIED locally; final checkpoint and PR synchronization pending
 Branch: feat/professional-diagnostics
 Historical WIP backup: wip/professional-diagnostics-t12 at018acec
 Accepted base: 66b83818e1cece1f5b95d214dfadd6c2b8a6c24f (main)
@@ -24,11 +24,25 @@ Boundary: authorized T12 → T15; STOP after T15; no T16/T17, live AI, auto-merg
 - T13 final `npm run check`: typecheck/lint, **280/280 core/API tests**, web/extension builds PASS. Final `npm run test:e2e`: **103/103 PASS (45.8s)**, zero retries. Actual desktop/390px keyboard, save/reopen/report/delete and negative recovery pass; Chrome DevTools desktop/actual500px inspection also completed. See PHASE_C_VERIFICATION.md and TELEMETRY.md.
 - Added7 pinned official OTel dependencies only for real SDK/exporter integration (11 total new packages including transitive dependencies; installation audit0). No global provider, automatic instrumentation, external destination, MCP or Skill. Fixed an actual SDK log-flush race; frozen-source full browser rerun resolved two development-reload interruptions.
 - T13 checkpoint `efa8a72dc833cd4440cb83e0b17cdfc7b46c6fc6` pushed and remote SHA verified; CI43819845214 SUCCESS, exact head matched.
-- T13 remains a controlled local experiment, not a production collector or repair claim. T14 is locally verified; T15 has not begun. One PR remains due after T15.
+- T13 remains a controlled local experiment, not a production collector or repair claim. T14 is verified and synchronized; T15 is now locally verified. One PR remains due after T15.
 
 - T14 implemented permission-gated, read-only Git/source-map context from an actual temporary repository and compiled JavaScript errors, preserving every occurrence and source. Two repeated TypeErrors group together; the distinct RangeError stays separate. Missing maps retain unknown locations; release proximity remains a non-causal time association.
 - T14 `npm run check`: **307/307 core/API tests**, typecheck/lint and both builds PASS. Full browser regression **106/106 PASS (48.8s)**; final label-spacing correction rechecked with typecheck/lint/build and6/6 T13/T14 browser cases (5.8s). Actual Git snapshots, native map positions, desktop/390px keyboard, mode/save/reopen/report/delete and negative trust boundaries passed. Chrome DevTools production review/reload had no console warnings/errors. See CODE_CONTEXT.md / PHASE_C_VERIFICATION.md.
 - T14 adds no dependency. Existing arbitrary repositories, remote hosting, Windows Git and production-release ingestion remain outside this controlled adapter's scope. No user repository or production system was modified.
+
+- T14 checkpoint `1a92faf833af1557d55426f1956cba18530b1fad` pushed and remote SHA verified; exact-head CI43823528494 SUCCESS. T15 starts only after this gate.
+
+## T15 and complete Phase C acceptance
+
+- Implemented explicit local regression permission/review, actual disposable Git baseline/fix branches, Node HTTP tests, immutable repair history, before/after comparison, scoped verified/unresolved/reopened states, safe reports and shared-case persistence. Original manual capture-check semantics are preserved.
+- Actual fixed run: HTTP500→200, Node test exit1→0; unchanged negative control stays500/exit1. Health200 and unauthorized403 checks remain intact. Command, TAP output, actual timestamps, build/artifact identity, local activation and confirmed cleanup are retained. No imported command or repository code is executed.
+- `npm run check` PASS: typecheck/lint, **322/322 core/API tests**, web/extension builds. Final UI link/focus fix rechecked with typecheck/lint/build; final `npm run test:e2e` **109/109 PASS (51.2s)**, two workers, zero retries. Includes all prior106 cases and three new actual T15 browser flows. Focused T15 first run3/3 PASS (7.3s).
+- Chrome DevTools production desktop1440 and requested390/actual500 review passed; true390px keyboard/overflow and screenshots passed in Playwright. Actual timeline selection, reviewed intake, persisted case, Advanced mode and focus-preserving comparison navigation inspected. Final reload console had no warnings/errors (initial anonymous-session GET401 preceded normal session creation).
+- Fixed contradictions between TAP output and claimed exit/HTTP results at preview AND canonical save boundaries. Also fixed unconditional cleanup wording and a comparison anchor that rewrote the saved-case URL. Regression tests preserve evidence, original baseline artifact, owner/permissions, append-only history, mode, save/reopen/report/delete, and reject fabricated/inconsistent results.
+- No T15 dependency/MCP/Skill added. Full batch added only7 pinned official OTel direct dependencies in T13. Live AI remains DEFERRED, unconnected and untested. No production modification/deployment, automatic merge, T16 or T17 work.
+- Remaining limits: integrations are controlled local prototypes, not arbitrary repository/production collectors or production repair certification. Redaction is best effort. Build passes with existing ReactFlow notice and a nonblocking main-chunk warning (529.60kB minified /154.44kB gzip); measured production performance and broader usability refinement remain deferred. See PHASE_C_VERIFICATION.md and REPAIR_VERIFICATION.md.
+- User preview http://127.0.0.1:4183/ refreshed with the verified production build and new API. Existing14 data files are byte-identical by SHA256 comparison; health200 and verification-route GET405 confirmed.
+- No known acceptance blocker remains for the authorized local Phase C scope. The one PR and final remote/CI references are pending below.
 
 ## Earlier completed B2 checkpoints
 
@@ -53,4 +67,4 @@ Boundary: authorized T12 → T15; STOP after T15; no T16/T17, live AI, auto-merg
 
 ## Next action
 
-Publish and verify the T14 checkpoint, then begin T15.
+Publish and verify the T15 checkpoint and create the single Phase C review PR; then stop.

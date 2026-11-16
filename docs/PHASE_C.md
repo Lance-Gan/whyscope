@@ -22,8 +22,8 @@ never automatically merge. No external AI, paid services or production changes.
 | --- | --- | --- |
 | T12 | Verified | 256 core/API, 100 browser tests and actual native Deny/Allow/capture/revoke passed; checkpoint `80078ba` pushed/remote verified; CI43816658726 SUCCESS. |
 | T13 | Verified and pushed | 280 core/API +103 browser PASS; checkpoint `efa8a72` remote verified; CI43819845214 SUCCESS. |
-| T14 | Verified locally | 307 core/API +106 browser PASS; actual Git/native-map and missing-map checks passed; final focused6 PASS. Synchronization next. |
-| T15 | Not started | Requires verified T13/T14 and real disposable failing/fixed demo regression. |
+| T14 | Verified and pushed | 307 core/API +106 browser PASS; final focused6 PASS. Checkpoint `1a92faf` remote verified; CI43823528494 SUCCESS. |
+| T15 | Verified locally | 322 core/API +109 browser PASS; real500→200 regression, negative control, immutable history/reopen, report/privacy and desktop/mobile checks passed. Final synchronization pending. |
 
 ## T12 integration boundaries
 

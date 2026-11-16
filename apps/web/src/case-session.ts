@@ -5,6 +5,8 @@ import {
   createCaseFromBrowserCapture,
   createCaseFromTelemetry,
   createCaseFromCodeContext,
+  createCaseFromRepairCapture,
+  appendRepairCapture,
   createDemoCase,
   getCasePlanObservationId,
   parseDiagnosticCase,
@@ -48,6 +50,8 @@ export interface CaseSession {
   intakeBrowser(capture: unknown): SessionState;
   intakeTelemetry(capture: unknown): SessionState;
   intakeCodeContext(capture: unknown): SessionState;
+  intakeRepair(capture: unknown): SessionState;
+  appendRepair(capture: unknown): SessionState;
   update(nextCase: DiagnosticCase): SessionState;
   save(): Promise<SessionState>;
   reloadSaved(options?: { discardChanges?: boolean }): Promise<SessionState>;
@@ -243,7 +247,7 @@ export function createCaseSession(options: CaseSessionOptions = {}): CaseSession
     const copy = structuredClone(value);
     copy.id = id;
     copy.ownerId = authenticatedOwner;
-    for (const collection of [copy.dataSources, copy.observations, copy.evidence, copy.relations, copy.hypotheses, copy.steps, copy.stepResults, copy.verifications]) {
+    for (const collection of [copy.dataSources, copy.observations, copy.evidence, copy.relations, copy.hypotheses, copy.steps, copy.stepResults, copy.verifications, copy.repairVerifications ?? []]) {
       for (const entity of collection) { entity.caseId = copy.id; entity.ownerId = authenticatedOwner; }
     }
     for (const source of copy.dataSources) source.retention = "until-deleted";
@@ -318,6 +322,18 @@ export function createCaseSession(options: CaseSessionOptions = {}): CaseSession
         caseId: `case-${newId()}`, ownerId: ownerId ?? localOwner,
         recordedAt: now(), retention: "session",
       }));
+    },
+    intakeRepair(capture) {
+      assertEditable();
+      return replaceLocal(createCaseFromRepairCapture(capture, {
+        caseId: `case-${newId()}`, ownerId: ownerId ?? localOwner,
+        recordedAt: now(), retention: "session",
+      }));
+    },
+    appendRepair(capture) {
+      assertEditable();
+      if (!state.case) throw new CaseSessionError("NO_CASE", "Open a controlled verification case first.");
+      return session.update(appendRepairCapture(state.case, capture, { recordedAt: now() }));
     },
     update(nextCase) {
       assertEditable();

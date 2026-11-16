@@ -109,7 +109,7 @@ function timeline(nodes: EvidenceViewNode[]): EvidenceView["timeline"] {
 function modelLineage(value: DiagnosticCase): Set<string> {
   const records = [
     ...value.dataSources, ...value.observations, ...value.evidence, ...value.relations,
-    ...value.hypotheses, ...value.steps, ...value.stepResults, ...value.verifications,
+    ...value.hypotheses, ...value.steps, ...value.stepResults, ...value.verifications, ...(value.repairVerifications ?? []),
   ];
   const tainted = new Set(records.filter(record => record.origin === "model" || ("kind" in record && record.kind === "model")).map(record => record.id));
   if (tainted.size === 0) return tainted;
@@ -138,6 +138,11 @@ function modelLineage(value: DiagnosticCase): Set<string> {
 
 /** Read-only projection of one validated case. No derived graph relationships or clock reads. */
 function evidenceLabel(evidence: Evidence): string {
+  const run = evidence.repairRun;
+  if (run?.signal === "cleanup") return "Local run cleanup";
+  if (run?.signal === "build") return `${run.phase === "before" ? "Before" : "After"} build · ${run.commitSha.slice(0, 12)}`;
+  if (run?.signal === "check") return `${run.phase === "before" ? "Before" : "After"} regression · exit ${run.exitCode}`;
+  if (run?.signal === "request") return `${run.phase === "before" ? "Before" : "After"} ${run.checkId === "permission-denied" ? "permission check" : run.path} · HTTP ${run.statusCode}`;
   const code = evidence.codeContext;
   if (code?.signal === "repository") return `Revision · ${code.commitSha.slice(0, 12)}`;
   if (code?.signal === "release") return `Local activation · ${code.label}`;
