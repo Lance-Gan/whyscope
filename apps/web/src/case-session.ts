@@ -3,6 +3,7 @@ import {
   DataSourceSchema,
   createCaseFromText,
   createCaseFromBrowserCapture,
+  createCaseFromTelemetry,
   createDemoCase,
   getCasePlanObservationId,
   parseDiagnosticCase,
@@ -44,6 +45,7 @@ export interface CaseSession {
   createDemo(id: DemoId): SessionState;
   intake(text: unknown, options?: { environment?: string; sourceLabel?: string }): SessionState;
   intakeBrowser(capture: unknown): SessionState;
+  intakeTelemetry(capture: unknown): SessionState;
   update(nextCase: DiagnosticCase): SessionState;
   save(): Promise<SessionState>;
   reloadSaved(options?: { discardChanges?: boolean }): Promise<SessionState>;
@@ -297,6 +299,13 @@ export function createCaseSession(options: CaseSessionOptions = {}): CaseSession
     intakeBrowser(capture) {
       assertEditable();
       return replaceLocal(createCaseFromBrowserCapture(capture, {
+        caseId: `case-${newId()}`, ownerId: ownerId ?? localOwner,
+        recordedAt: now(), retention: "session",
+      }));
+    },
+    intakeTelemetry(capture) {
+      assertEditable();
+      return replaceLocal(createCaseFromTelemetry(capture, {
         caseId: `case-${newId()}`, ownerId: ownerId ?? localOwner,
         recordedAt: now(), retention: "session",
       }));

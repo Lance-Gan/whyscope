@@ -5,6 +5,7 @@ import { FileCaseStore, StoreError } from "./store.ts";
 export const SESSION_COOKIE_NAME = "whyscope_session";
 export const MAX_REQUEST_BODY_BYTES = MAX_CASE_BYTES + 1_024;
 const sessionMaxAge = 30 * 24 * 60 * 60;
+let telemetryRunning = false;
 
 class ApiError extends Error {
   readonly status: number;
@@ -194,6 +195,23 @@ async function route(request: IncomingMessage, response: ServerResponse, store: 
       response.setHeader("Set-Cookie", cookie("", 0));
       respond(response, 204);
     }
+    return;
+  }
+  if (requestedPath === "/api/telemetry/demo") {
+    if (method !== "POST") throw new ApiError(405, "METHOD_NOT_ALLOWED");
+    await authenticate(request, store);
+    const body = await readJson(request);
+    if (!plainObject(body) || Object.keys(body).join(",") !== "sampling" || !["on", "off"].includes(body.sampling as string)) throw new ApiError(400, "INVALID_TELEMETRY_REQUEST");
+    if (telemetryRunning) throw new ApiError(429, "TELEMETRY_BUSY");
+    telemetryRunning = true;
+    try {
+      // A deliberate, bounded local experiment. No collector or SDK runs at startup.
+      const { runTelemetryDemo } = await import("../../demo-app/src/telemetry-lab.ts");
+      const capture = await runTelemetryDemo({ sampling: body.sampling as "on" | "off" });
+      respond(response, 200, capture);
+    } catch {
+      throw new ApiError(503, "TELEMETRY_UNAVAILABLE");
+    } finally { telemetryRunning = false; }
     return;
   }
   if (requestedPath === "/api/cases") {

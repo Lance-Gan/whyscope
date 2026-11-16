@@ -1,7 +1,7 @@
 # WhyScope — rolling state
 
 Updated: 2026-11-16 (Asia/Shanghai)
-Current task: Phase C / T12 — VERIFIED; T13–T15 not started
+Current task: Phase C / T13 — VERIFIED locally; checkpoint synchronization pending
 Branch: feat/professional-diagnostics
 Historical WIP backup: wip/professional-diagnostics-t12 at018acec
 Accepted base: 66b83818e1cece1f5b95d214dfadd6c2b8a6c24f (main)
@@ -19,7 +19,11 @@ Boundary: authorized T12 → T15; STOP after T15; no T16/T17, live AI, auto-merg
 - Native gate PASS on2026-11-16: directly clicked Chrome's actual localhost **Deny** → production denied notice, Start enabled, no grants/capture; triggered realHTTP500 →0 events. Requested again and directly clicked native **Allow** → localhost grant/armed capture; same actualHTTP500 →1 event with real timestamp/requestID. Revoke → no grants, no target, no events. No mocked permission response or preapproval was used for this gate.
 - Native application ambiguity was resolved with a temporary copy of the installed Chromium using a unique app name/identifier; executable SHA256 matched the original. Only the test copy's Info.plist changed; no signing/security setting, dependency or installed runtime changed. Test process exited0; its profile and temporary runtime were removed. See PHASE_C_VERIFICATION.md for method and limits.
 - Historical WIP product backupdb66b32 and resume documentation018acec were pushed/remote-verified. The local batch branch was fast-forwarded to that history for the verified T12 checkpoint. No main/PR merge or Phase C PR yet; create the one PR after T15.
-- PHASE_C.md contains the batch ledger and boundaries. T13–T15 have not begun.
+- T12 checkpoint `80078bad4a4fea1a4af5ad93ea31146628c3e300` pushed and remote SHA verified; CI43816658726 SUCCESS.
+- T13 implemented actual two-service local Node/OTLP capture, bounded/redacted normalization and explicit reviewed intake into the existing graph/timeline/case workflow. Sampling-on yields3 spans/2 logs; actual sampling-off yields0 spans/2 logs with unknown links. No Chrome-request join or time-based causality.
+- T13 final `npm run check`: typecheck/lint, **280/280 core/API tests**, web/extension builds PASS. Final `npm run test:e2e`: **103/103 PASS (45.8s)**, zero retries. Actual desktop/390px keyboard, save/reopen/report/delete and negative recovery pass; Chrome DevTools desktop/actual500px inspection also completed. See PHASE_C_VERIFICATION.md and TELEMETRY.md.
+- Added7 pinned official OTel dependencies only for real SDK/exporter integration (11 total new packages including transitive dependencies; installation audit0). No global provider, automatic instrumentation, external destination, MCP or Skill. Fixed an actual SDK log-flush race; frozen-source full browser rerun resolved two development-reload interruptions.
+- T13 remains a controlled local experiment, not a production collector or repair claim. T14–T15 have not begun; one PR remains due after T15.
 
 ## Earlier completed B2 checkpoints
 
@@ -44,4 +48,4 @@ Boundary: authorized T12 → T15; STOP after T15; no T16/T17, live AI, auto-merg
 
 ## Next action
 
-Publish and verify the T12 checkpoint on the batch branch, then begin T13.
+Publish and verify the T13 checkpoint, then begin T14.

@@ -3,7 +3,9 @@
 Updated: 2026-11-16. Accepted baseline: `66b8381` (user-merged B2 PR #7).
 This record separates automated integration checks from actual native UI verification.
 
-## T12 — acceptance verified; checkpoint synchronization next
+## T12 — verified and synchronized
+
+Checkpoint `80078bad4a4fea1a4af5ad93ea31146628c3e300` pushed and remote verified; GitHub CI43816658726 SUCCESS.
 
 Implementation: optional MV3 Quick Capture, strict shared capture validation,
 redaction before extension storage, explicit preview and one-use local workspace
@@ -124,3 +126,67 @@ gate. Complete and verify the T12 checkpoint push on
 T13, T14 and T15 are not started. Live AI remains out of scope. T16/T17 are not
 authorized in this batch; noncritical usability observations are recorded only
 in `PHASE_C_USABILITY.md`.
+
+
+## T13 — controlled Node telemetry
+
+Implementation: two temporary loopback Node services and official SDK/exporters,
+W3C propagation over an actual HTTP request, bounded capability-protected OTLP
+HTTP/JSON intake, source-preserving normalization, explicit review and ordinary
+case persistence. No general production collector or browser-trace join.
+See TELEMETRY.md for exact dependencies, protocol limits and lifecycle.
+
+### Acceptance and checks
+
+- Final `npm run check`: typecheck, lint, **280/280 core/API tests** and both
+  production builds PASS. Log: `/private/tmp/whyscope-t13-check-final.log`.
+- Final `npm run test:e2e`: **103/103 PASS**, 45.8s, two workers, zero retries.
+  Includes all 100 previous cases and three new real-telemetry/browser cases.
+  Log: `/private/tmp/whyscope-t13-browser-final.log`.
+- The 24 added core/API tests comprise nine normalization/model tests, eight
+  actual SDK/collector integration tests and seven actual authenticated API
+  tests. No mock SDK, collector, trace IDs or timestamps stand in for acceptance.
+- Actual sampling on returns HTTP500, three spans across two named services and
+  two logs. Actual sampling off returns HTTP500, zero spans and two logs with
+  actual unsampled context IDs; there are no inferred graph edges.
+- Checks cover redaction, malformed/oversized/invalid UTF-8 input, source/ID/time
+  integrity, parent cycles and aliases, Host/Origin/capability/authentication,
+  no arbitrary URL or command, bounded concurrency/time/records, no automatic
+  persistence, environment exporter refusal, cleanup and independent providers.
+- Browser checks cover explicit review before replacement, graph/inspector IDs,
+  unchanged evidence through modes, save/reopen/private report/delete, actual
+  390px keyboard flow without overflow, malformed/unavailable response recovery.
+  Test-only response injection is used only for negative UI recovery tests.
+- Chrome DevTools actually exercised the opt-in capture/review, event selection
+  and contextual inspector at desktop and narrow widths. A requested390px resize
+  resolves to500px in this MCP runtime; true390px checks and screenshots use
+  Playwright. Screenshot export to the workspace was denied by this MCP's own
+  path configuration; its inline screenshot was reviewed without changing MCP.
+- Development MCP showed blocked Vite WebSocket/HMR connections in this runtime;
+  production preview on an isolated4185 listener successfully ran actual capture,
+  review and reload without a development WebSocket.
+- Ignored screenshots: `test-results/t13-desktop-workspace.png`,
+  `test-results/t13-mobile-preview.png`, `test-results/t13-mobile-unsampled.png`.
+  Existing typography, warm-white system, homepage/tutorial and local case state
+  remain intact. Repeated service spans now have distinct service/operation labels.
+
+### Defects discovered and resolved
+
+The first actual sampling-off run failed closed with503: the SDK simple log
+processor did not wait for all network exports. A bounded official batch log
+processor with explicit flush fixes this; same-process on/off cycles pass.
+The first full browser run had101 passes and2 interrupted cases while a final
+server source edit triggered Vite reload (trace records show connection loss and
+page navigation). After freezing source, the complete103-case zero-retry suite
+passed; no assertion was removed. Initial focused UI test also corrected an
+incorrect button locator before passing.
+
+### Limits
+
+This is an intentionally failing controlled integration within one Node process,
+not evidence about the user's application, a repair, a production deployment or
+an unrestricted OTLP receiver. Only bounded JSON scalar logs/allowlisted metadata
+are supported; unknown relationships remain explicit in retained evidence.
+OpenTelemetry logs/exporters have upstream development/experimental status;
+versions are pinned and future upgrades require real integration tests.
+No external AI, paid service, production access, MCP or Skill was added.

@@ -137,6 +137,16 @@ function modelLineage(value: DiagnosticCase): Set<string> {
 }
 
 /** Read-only projection of one validated case. No derived graph relationships or clock reads. */
+function evidenceLabel(evidence: Evidence): string {
+  if (!evidence.telemetry) return `${evidence.kind} evidence`;
+  const signal = evidence.telemetry.signal === "span" ? evidence.content.split("\n")[0]!.replace(/^Span: /, "") : "log";
+  return `${evidence.telemetry.serviceName} · ${signal}`;
+}
+
+function evidenceDescription(evidence: Evidence): string {
+  return evidence.telemetry ? `${evidence.content.split("\n")[0]} · ${evidence.scope}` : evidence.scope;
+}
+
 export function buildEvidenceView(input: DiagnosticCase): EvidenceView {
   const value = parseDiagnosticCase(input);
   const sourceIndex = new Map(value.dataSources.map(source => [source.id, source]));
@@ -156,7 +166,7 @@ export function buildEvidenceView(input: DiagnosticCase): EvidenceView {
     if (representedEvidence.has(evidence.id) && !endpointEvidence.has(evidence.id)) continue;
     nodes.push({
       key: key("evidence", evidence.id), ref: { kind: "evidence", id: evidence.id },
-      label: `${evidence.kind} evidence`, description: evidence.scope, category: evidence.kind,
+      label: evidenceLabel(evidence), description: evidenceDescription(evidence), category: evidence.kind,
       epistemicState: evidence.epistemicState, occurredAt: evidence.occurredAt, recordedAt: evidence.createdAt,
       sourceIds: [...evidence.sourceIds], evidenceIds: [evidence.id],
     });
@@ -231,8 +241,8 @@ export function getEvidenceSelection(view: EvidenceView, selectedKey: string): E
   const sourceIds = [...new Set([...value.sourceIds, ...evidence.flatMap(item => item.sourceIds)])];
   return structuredClone({
     key: selectedKey, ref: { kind: record.kind, id: value.id },
-    label: record.kind === "observation" ? record.value.summary : record.kind === "evidence" ? `${record.value.kind} evidence` : `Relation · ${record.value.kind}`,
-    description: record.kind === "observation" ? record.value.details : record.kind === "evidence" ? record.value.scope : record.value.rationale,
+    label: record.kind === "observation" ? record.value.summary : record.kind === "evidence" ? evidenceLabel(record.value) : `Relation · ${record.value.kind}`,
+    description: record.kind === "observation" ? record.value.details : record.kind === "evidence" ? evidenceDescription(record.value) : record.value.rationale,
     epistemicState: value.epistemicState, occurredAt: value.occurredAt, recordedAt: value.createdAt,
     sourceIds: [...value.sourceIds], sources: sourceIds.map(id => view.index.sources.get(id)!),
     evidence,

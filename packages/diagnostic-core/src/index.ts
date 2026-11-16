@@ -32,3 +32,4 @@ export * from "./import.ts";
 export * from "./report.ts";
 export * from "./advice.ts";
 export * from "./browser-capture.ts";
+export * from "./telemetry.ts";

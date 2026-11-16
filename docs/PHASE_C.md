@@ -20,8 +20,8 @@ never automatically merge. No external AI, paid services or production changes.
 
 | Task | State | Evidence |
 | --- | --- | --- |
-| T12 | Verified | 256 core/API, 100 browser tests and actual native Deny/Allow/capture/revoke passed; sync checkpoint before T13. |
-| T13 | Not started | Requires verified T12 checkpoint within this batch. |
+| T12 | Verified | 256 core/API, 100 browser tests and actual native Deny/Allow/capture/revoke passed; checkpoint `80078ba` pushed/remote verified; CI43816658726 SUCCESS. |
+| T13 | Verified locally | 280 core/API +103 browser PASS; actual SDK on/off capture and trust boundaries verified. Checkpoint synchronization next. |
 | T14 | Not started | Requires verified T13 checkpoint. |
 | T15 | Not started | Requires verified T13/T14 and real disposable failing/fixed demo regression. |
 

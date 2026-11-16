@@ -33,10 +33,10 @@ const sourcedIdentity = { ...identity, sourceIds: ids };
 
 export const DataSourceSchema = z.strictObject({
   ...identity,
-  kind: z.enum(["user-report", "import", "browser", "rule", "model", "fixture"]),
+  kind: z.enum(["user-report", "import", "browser", "telemetry", "rule", "model", "fixture"]),
   label: shortText,
   consent: z.enum(["local-only", "explicit"]),
-  capabilities: z.array(z.enum(["manual-report", "read-import", "read-browser", "local-computation"])).max(4),
+  capabilities: z.array(z.enum(["manual-report", "read-import", "read-browser", "read-telemetry", "local-computation"])).max(4),
   scope: shortText,
   retention: z.enum(["session", "until-deleted"]),
   revokedAt: utcTimestamp.nullable(),
@@ -53,6 +53,17 @@ export const ObservationSchema = z.strictObject({
   evidenceIds: ids,
 });
 
+const telemetrySpanId = z.string().regex(/^[0-9a-f]{16}$/).refine(value => !/^0+$/.test(value));
+const telemetryNanoTime = z.string().regex(/^[1-9][0-9]{0,19}$/).refine(value => BigInt(value) <= 18_446_744_073_709_551_615n);
+export const TelemetryEvidenceSchema = z.discriminatedUnion("signal", [
+  z.strictObject({ signal: z.literal("span"), serviceName: shortText, spanId: telemetrySpanId,
+    parentSpanId: telemetrySpanId.nullable(), startTimeUnixNano: telemetryNanoTime.nullable(), endTimeUnixNano: telemetryNanoTime.nullable(),
+    status: z.enum(["unset", "ok", "error"]) }),
+  z.strictObject({ signal: z.literal("log"), serviceName: shortText, spanId: telemetrySpanId.nullable(),
+    timeUnixNano: telemetryNanoTime.nullable(), observedTimeUnixNano: telemetryNanoTime.nullable(),
+    severityText: z.string().max(40), severityNumber: z.number().int().min(0).max(24).nullable() }),
+]);
+
 export const EvidenceSchema = z.strictObject({
   ...sourcedIdentity,
   kind: z.enum(["text", "http", "stack", "trace", "check-result"]),
@@ -62,6 +73,7 @@ export const EvidenceSchema = z.strictObject({
   qualityFlags: z.array(z.enum(["user-reported", "partial", "redacted", "synthetic"])).max(4),
   derivedFrom: refs,
   traceId: z.string().min(1).max(128).nullable(),
+  telemetry: TelemetryEvidenceSchema.optional(),
 });
 
 export const RelationSchema = z.strictObject({
@@ -267,6 +279,34 @@ function validateInvariants(value: DiagnosticCase, context: z.RefinementCtx): vo
     if (evidence.kind !== "trace" && evidence.traceId !== null) problem(`Only trace evidence may carry a traceId: ${evidence.id}.`);
     if (evidence.kind === "trace" && evidence.traceId === null) problem(`Trace evidence ${evidence.id} requires an explicit traceId.`);
     if (evidence.redacted && !evidence.qualityFlags.includes("redacted")) problem(`Redacted evidence ${evidence.id} requires its quality flag.`);
+    if (evidence.telemetry) {
+      const metadata = evidence.telemetry;
+      if (!evidence.sourceIds.some(sourceId => value.dataSources.some(source => source.id === sourceId && source.kind === "telemetry" && source.capabilities.includes("read-telemetry")))) problem(`Telemetry evidence ${evidence.id} requires a named telemetry source.`);
+      if (evidence.traceId !== null && (!/^[0-9a-f]{32}$/.test(evidence.traceId) || /^0+$/.test(evidence.traceId))) problem(`Telemetry evidence ${evidence.id} has an invalid trace ID.`);
+      if ((metadata.signal === "span" || metadata.spanId !== null) && evidence.traceId === null) problem(`Telemetry span context on ${evidence.id} requires a trace ID.`);
+      const nanos = metadata.signal === "span" ? metadata.startTimeUnixNano : metadata.timeUnixNano;
+      const eventTime = nanos === null ? null : new Date(Number(BigInt(nanos) / 1_000_000n)).toISOString();
+      if (evidence.occurredAt !== eventTime) problem(`Telemetry occurrence time on ${evidence.id} must match the exported timestamp, or remain unknown.`);
+      if (metadata.signal === "span" && (metadata.parentSpanId === metadata.spanId || (metadata.startTimeUnixNano !== null && metadata.endTimeUnixNano !== null && BigInt(metadata.endTimeUnixNano) < BigInt(metadata.startTimeUnixNano)))) problem(`Invalid telemetry span interval or self parent on ${evidence.id}.`);
+    }
+  }
+  const telemetrySpans = new Map<string, Evidence>();
+  for (const evidence of value.evidence) {
+    if (evidence.telemetry?.signal !== "span") continue;
+    const key = `${evidence.traceId}:${evidence.telemetry.spanId}`;
+    if (telemetrySpans.has(key)) problem(`Duplicate telemetry span context on ${evidence.id}.`);
+    telemetrySpans.set(key, evidence);
+  }
+  for (const evidence of telemetrySpans.values()) {
+    if (evidence.telemetry?.signal !== "span") continue;
+    const seen = new Set([evidence.telemetry.spanId]);
+    let parent = evidence.telemetry.parentSpanId;
+    while (parent !== null) {
+      if (seen.has(parent)) { problem(`Telemetry parent cycle on ${evidence.id}.`); break; }
+      seen.add(parent);
+      const metadata: Evidence["telemetry"] = telemetrySpans.get(`${evidence.traceId}:${parent}`)?.telemetry;
+      parent = metadata?.signal === "span" ? metadata.parentSpanId : null;
+    }
   }
   for (const relation of value.relations) {
     if (!["observation", "evidence"].includes(relation.from.kind) || !["observation", "evidence"].includes(relation.to.kind)) problem(`Relation ${relation.id} endpoints must be observations or evidence.`);
@@ -279,6 +319,14 @@ function validateInvariants(value: DiagnosticCase, context: z.RefinementCtx): vo
         const target = byId.get(endpoint.id)?.entity;
         const endpointTraceIds = target && "evidenceIds" in target ? target.evidenceIds : [endpoint.id];
         if (!traceEvidence.some((evidence) => endpointTraceIds.includes(evidence.id))) problem(`Trace evidence must support each endpoint of ${relation.id}.`);
+      }
+      const from = value.evidence.find(evidence => relation.from.kind === "evidence" && evidence.id === relation.from.id);
+      const to = value.evidence.find(evidence => relation.to.kind === "evidence" && evidence.id === relation.to.id);
+      if (traceEvidence.some(evidence => evidence.telemetry)) {
+        const parent = from?.telemetry;
+        const child = to?.telemetry;
+        if (parent?.signal !== "span" || !child || from?.traceId !== to?.traceId
+          || (child.signal === "span" ? child.parentSpanId !== parent.spanId : child.spanId !== parent.spanId)) problem(`Telemetry relation ${relation.id} requires an actual matching parent or log span context.`);
       }
     } else {
       if (relation.traceId !== null) problem(`Non-trace relation ${relation.id} cannot claim a traceId.`);
