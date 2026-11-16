@@ -23,7 +23,7 @@ never automatically merge. No external AI, paid services or production changes.
 | T12 | Verified | 256 core/API, 100 browser tests and actual native Deny/Allow/capture/revoke passed; checkpoint `80078ba` pushed/remote verified; CI43816658726 SUCCESS. |
 | T13 | Verified and pushed | 280 core/API +103 browser PASS; checkpoint `efa8a72` remote verified; CI43819845214 SUCCESS. |
 | T14 | Verified and pushed | 307 core/API +106 browser PASS; final focused6 PASS. Checkpoint `1a92faf` remote verified; CI43823528494 SUCCESS. |
-| T15 | Verified locally | 322 core/API +109 browser PASS; real500→200 regression, negative control, immutable history/reopen, report/privacy and desktop/mobile checks passed. Final synchronization pending. |
+| T15 | Verified and pushed | 322 core/API +109 browser PASS; real regression/reopen and privacy checks passed. Checkpoint `249521a` remote verified; CI43828403919 SUCCESS. |
 
 ## T12 integration boundaries
 
@@ -45,3 +45,11 @@ is not warranted while existing Playwright persistent isolated Chromium profiles
 can load and test MV3. No second MCP/Skill is installed. Report any native
 permission-testing limitation honestly; mocked chrome APIs do not count as real
 integration acceptance.
+
+## Delivery
+
+One review PR: https://github.com/Lance-Gan/whyscope/pull/8 (OPEN, targets main).
+All four task checkpoints are pushed and remote verified. The final T15 product
+commit is `249521a09524f6ad0514f6eb1ffceea842f3cabf`; its exact-head CI passed.
+No merge, external AI, production modification, T16 or T17 execution occurred.
+Next action is the user's PR review, not another implementation task.

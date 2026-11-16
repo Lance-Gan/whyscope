@@ -125,7 +125,7 @@ The WIP backup is historical.
 ## Deferred tasks
 
 T13 is locally verified and pushed as `efa8a72dc833cd4440cb83e0b17cdfc7b46c6fc6`;
-remote SHA matches, CI43819845214 SUCCESS. T14 checkpoint1a92faf is remote-verified with CI43823528494 SUCCESS. T15 is now in progress.
+remote SHA matches, CI43819845214 SUCCESS. T14 checkpoint1a92faf is remote-verified with CI43823528494 SUCCESS. T15 is complete at249521a with exact-head CI43828403919 SUCCESS.
 Live AI remains out of scope. T16/T17 are not
 authorized in this batch; noncritical usability observations are recorded only
 in `PHASE_C_USABILITY.md`.
@@ -351,3 +351,19 @@ Desktop verified scope, from the actual controlled regression:
 390px mobile unresolved scope, from the actual unchanged negative control:
 
 ![Controlled unresolved verification on mobile](visual-review/phase-c-repair-mobile.png)
+
+
+## Synchronized delivery
+
+T15 product checkpoint `249521a09524f6ad0514f6eb1ffceea842f3cabf` was pushed to
+the approved private personal remote and verified by `git ls-remote`. Exact-head
+[CI43828403919](https://github.com/Lance-Gan/whyscope/actions/runs/43828403919)
+completed successfully. [PR #8](https://github.com/Lance-Gan/whyscope/pull/8)
+is the single Phase C PR targeting main; it is open and was not merged.
+The final closeout commit changes these status documents only.
+
+The user's4183 production preview was restarted against the same private data
+directory. All14 pre-existing data files retained identical SHA256 hashes;
+health200 and the new verification route's expected GET405 were checked. No
+saved case was overwritten or deleted. Temporary4184 review service/context was
+closed. No personal browser account or production system was accessed.
