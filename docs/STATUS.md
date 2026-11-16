@@ -1,7 +1,7 @@
 # WhyScope — rolling state
 
-Updated: 2026-11-15 (Asia/Shanghai)
-Current task: Phase C / T12 — BLOCKED on native permission review; T13–T15 not started
+Updated: 2026-11-16 (Asia/Shanghai)
+Current task: Phase C / T12 — IN PROGRESS, awaiting native Cancel verification; T13–T15 not started
 WIP backup branch: wip/professional-diagnostics-t12
 Intended completed-task branch: feat/professional-diagnostics
 Accepted base: 66b83818e1cece1f5b95d214dfadd6c2b8a6c24f (main)
@@ -16,7 +16,9 @@ Boundary: authorized T12 → T15; STOP after T15; no T16/T17, live AI, auto-merg
 - T12 MV3 extension, strict/redacted capture intake and explicitly reviewed workspace handoff implemented. Final `npm run check`: typecheck/lint, 256/256 core/API tests and web/extension builds PASS. Final `npm run test:e2e`: 100/100 PASS (44.3s), zero retries, including all previous 91 cases, three handoff-negative cases and six actual extension integration cases.
 - No new dependency; lockfile adds only the extension workspace. Existing MCP lacks extension management, so isolated Playwright Chromium is used; no MCP reconfiguration/install.
 - Actual disposable Chromium integration passed real HTTP 500/connection-reset capture, sensitive header/body/cookie/query omission, wrong-tab/origin/replayed handoff refusal, revoked/pending-ticket cleanup, mode continuity, API save/reopen/report/delete and internal/same-origin navigation. Browser-discovered listener-refresh and inaccessible-navigation cleanup defects were fixed and verified. True390px screenshots, keyboard and focus checks passed; Chrome DevTools reviewed the invalid-handoff recovery at1440/actual500px.
-- **Blocker:** native Allow/Cancel prompt interaction remains unverified. Browser preapproval plus real `permissions.request()` success is not an Allow-button test; native restricted-site/missing-access safety is not a returned-false refusal. Computer-use inventory twice reports the Mac is locked and automatic unlock failed. User unlock requested; T12 is not accepted and T13 cannot start. No mocked permissions are counted as actual integration.
+- User unlocked Mac on2026-11-16. Native window control still could not select the disposable window. The user's manual Start in a fresh profile produced a real127.0.0.1 host grant and armed capture without preapproval/mocks; switching tabs stopped it with0 events. That profile was closed and removed. A native Allow-button click itself was not observed.
+- **Remaining gate:** actual refusal remains unverified; the user's later “no dialog” report is not a Cancel result. A new no-grant profile is open with the real toolbar-selected127.0.0.1:57892 target and enabled Start. User assistance with Cancel was requested; the harness then checks the actual denied notice, restored controls and a realHTTP500 with no collection. T12 is not accepted and T13 cannot start.
+- Resume verification: actual `browser.version()` reports Chromium159.0.8154.6; all6 extension integration tests passed again(12.7s), followed by complete `npm run check`(256/256 core/API, typecheck/lint/build) and `npm run test:e2e`(100/100). Product tree remains the prior passingdb66b32. Prior incorrect157 label was removed from PHASE_C_VERIFICATION.md.
 - Preserve this as a clearly marked WIP backup, not a verified milestone; no Phase C PR or merge. Current account `Lance-Gan` (User), approved origin and PRIVATE visibility reverified. Exact backup SHA and remote verification are recorded in Git history and the handoff report.
 - PHASE_C.md contains the batch ledger and boundaries. T13–T15 have not begun.
 
@@ -43,4 +45,4 @@ Boundary: authorized T12 → T15; STOP after T15; no T16/T17, live AI, auto-merg
 
 ## Next action
 
-Unlock the Mac, verify actual native Allow/Cancel in a disposable browser, then close and sync the T12 checkpoint before T13.
+Complete native Cancel and the no-capture check in the prepared disposable browser, then close and sync the T12 checkpoint before T13.

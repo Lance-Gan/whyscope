@@ -12,7 +12,7 @@ never automatically merge. No external AI, paid services or production changes.
 - T09–T11 passed 248 core/API and91 browser tests; limited positive real-user
   tutorial/baseline acceptance recorded in P0_ACCEPTANCE.md.
 - Branch `feat/professional-diagnostics` created from that exact origin/main.
-  While the native permission gate is blocked by the locked Mac, unfinished T12
+  While the native permission refusal gate awaits actual UI verification, unfinished T12
   is preserved on `wip/professional-diagnostics-t12`; no completed checkpoint or
   Phase C PR is claimed. See PHASE_C_VERIFICATION.md.
 
@@ -20,7 +20,7 @@ never automatically merge. No external AI, paid services or production changes.
 
 | Task | State | Evidence |
 | --- | --- | --- |
-| T12 | Blocked — native prompt review | 256 core/API and 100 browser tests pass; actual Allow/Cancel verification awaits Mac unlock. |
+| T12 | Awaiting native Cancel | 256 core/API and 100 browser tests pass again on resume; real grant observed, actual refusal remains unverified. |
 | T13 | Not started | Requires verified T12 checkpoint within this batch. |
 | T14 | Not started | Requires verified T13 checkpoint. |
 | T15 | Not started | Requires verified T13/T14 and real disposable failing/fixed demo regression. |

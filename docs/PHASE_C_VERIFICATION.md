@@ -1,6 +1,6 @@
 # Phase C verification record
 
-Date: 2026-11-15. Accepted baseline: `66b8381` (user-merged B2 PR #7).
+Updated: 2026-11-16. Accepted baseline: `66b8381` (user-merged B2 PR #7).
 This record distinguishes passing checks from incomplete task acceptance.
 
 ## T12 — blocked on native permission review
@@ -22,7 +22,8 @@ No dependency, MCP, external AI connection or production access was added.
   3/3 passed. Invalid mixed case/view handoffs and an unavailable extension cannot
   replace or save a case, and cancellation preserves the existing case.
 - `npx playwright test tests/e2e/extension.spec.ts --workers=1`: 6/6 passed
-  (10.6s), with actual bundled Chromium 157 and temporary persistent profiles.
+  (10.6s), with bundled Chromium and temporary persistent profiles. The original
+  version label was not reliably captured and is not used as version evidence.
   Chrome CDP `Extensions.triggerAction` opens the real toolbar/side-panel target;
   tests interact with the same production side-panel document in an extension tab
   because Playwright does not expose the native auxiliary target as a Page.
@@ -52,23 +53,47 @@ No dependency, MCP, external AI connection or production access was added.
 
 ### Native permission gate — not complete
 
+2026-11-16 resume: user confirmed Mac unlocked and native app inventory succeeded.
+`browser.version()` now reports Chromium **159.0.8154.6** (`chromium-1255`);
+the six genuine headless extension integration cases were rerun and all passed
+(12.7s) without product changes. A subsequent complete `npm run check` and
+`npm run test:e2e` also passed: typecheck/lint/build, 256 core/API tests and all100
+browser tests on the current runtime. Native UI acceptance remains separate.
+The native app connector timed out when addressed by path and selected a different
+window when addressed by name; it could not locate the disposable test window.
+In the first fresh disposable profile, the user's manual Start resulted in an
+actual new `http://127.0.0.1/*` grant and `armed=true`, with no preapproval or mock.
+Switching tabs then stopped capture and retained zero events. This verifies the
+actual granted branch; a specific native Allow-button click was not observed.
+That profile was closed normally and its temporary directory removed.
+
+The user reported no permission dialog on a later attempt; this was not counted
+as refusal. A fresh profile now has no host grants, and the temporary harness
+waits for the real action listener before triggering the real toolbar. It confirms
+the selected `http://127.0.0.1:57892` target and an enabled Start in the unmodified
+production panel. User assistance with native Cancel was requested. After an
+actual refusal notice, the harness will issue a real HTTP500 from the controlled
+tab and inspect absence of permission/capture plus recovered controls. This gate
+is still pending; no dependent task has started.
+
 Browser-managed per-host preapproval followed by the production UI's actual
 `chrome.permissions.request()` validates the granted branch. Native restricted
 site settings plus an unresolved request validate missing-access safety. Neither
 is evidence that the native permission prompt's Allow or Cancel button was used.
 In particular, pending permission is not a returned `false` denial.
 
-The native computer-use inventory reports: “The Mac is locked and automatic
+On 2026-11-15 the native computer-use inventory reported: “The Mac is locked and automatic
 unlock could not unlock it.” User unlock was requested, and a final inventory
-confirmed the same blocker after automated verification. Actual prompt refusal,
+confirmed the same blocker after automated verification. That lock was resolved
+on resume; the native window-control limitation above remains. Actual prompt refusal,
 its visible denial message, restored controls and continued absence of capture
 remain required before T12 acceptance. T13–T15 must not start while this gate is
 unresolved. No fake permission responses count as actual integration.
 
-Current changes are preserved only as an explicitly labeled WIP backup on
+Current product changes are preserved only as an explicitly labeled WIP backup on
 `wip/professional-diagnostics-t12`, not a completed T12 milestone. After unlocking,
-use a fresh disposable profile to verify actual Allow and Cancel, visible results,
-controls and no collection on refusal. Then complete the T12 checkpoint on
+finish the fresh disposable profile's Cancel check, visible results, controls and
+no collection on refusal. Then complete the T12 checkpoint on
 `feat/professional-diagnostics` before continuing to T13.
 
 ## Security boundaries reviewed
