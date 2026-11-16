@@ -1,9 +1,9 @@
 # Phase C verification record
 
 Updated: 2026-11-16. Accepted baseline: `66b8381` (user-merged B2 PR #7).
-This record distinguishes passing checks from incomplete task acceptance.
+This record separates automated integration checks from actual native UI verification.
 
-## T12 — blocked on native permission review
+## T12 — acceptance verified; checkpoint synchronization next
 
 Implementation: optional MV3 Quick Capture, strict shared capture validation,
 redaction before extension storage, explicit preview and one-use local workspace
@@ -14,10 +14,14 @@ No dependency, MCP, external AI connection or production access was added.
 
 - `npm run check`: 256/256 core/API tests, typecheck, lint and web/extension builds
   passed after both actual-browser repairs and the final preview copy correction.
-- `npm run test:e2e`: 100/100 passed in 44.3s, zero retries. This includes all
+  Repeated on 2026-11-16 with the same passing results; see the ignored local log
+  `/private/tmp/whyscope-t12-resume-check.log`.
+- `npm run test:e2e`: 100/100 passed, zero retries (44.3s initially; 47.3s on
+  2026-11-16 with the current Chromium runtime). This includes all
   previous 91 browser cases, three handoff-negative cases and six actual extension
   integration cases. The expected server SIGTERM teardown reports npm code 143;
-  Playwright exits 0. Passing automated checks do not close the native prompt gate.
+  Playwright exits 0. The latest log is
+  `/private/tmp/whyscope-t12-resume-browser.log`; native prompt results are below.
 - `npx playwright test tests/e2e/extension-import.spec.ts --workers=1`:
   3/3 passed. Invalid mixed case/view handoffs and an unavailable extension cannot
   replace or save a case, and cancellation preserves the existing case.
@@ -28,6 +32,11 @@ No dependency, MCP, external AI connection or production access was added.
   tests interact with the same production side-panel document in an extension tab
   because Playwright does not expose the native auxiliary target as a Page.
   No permission mocks, seeded events/storage or extra request observers remain.
+- On 2026-11-16, actual `browser.version()` confirmed **159.0.8154.6** from the
+  installed `chromium-1255` runtime. The six extension integration cases were
+  independently rerun: 6/6 passed in 12.7s. Full checks above also passed on this
+  runtime. Product files did not change during the later native UI verification,
+  so those suites were not repeated solely for the documentation closeout.
 - Actual integration covers HTTP 500 and connection reset, two explicit reviews,
   wrong-tab/wrong-origin/replayed ticket refusal, Guided/Advanced continuity,
   API save 201, new-tab load 200, redacted report download, delete 204 and later
@@ -51,50 +60,46 @@ No dependency, MCP, external AI connection or production access was added.
   by POST 201; no case-content request was sent. This is not a successful-capture
   or true 390px rendering claim.
 
-### Native permission gate — not complete
+### Native permission gate — passed on 2026-11-16
 
-2026-11-16 resume: user confirmed Mac unlocked and native app inventory succeeded.
-`browser.version()` now reports Chromium **159.0.8154.6** (`chromium-1255`);
-the six genuine headless extension integration cases were rerun and all passed
-(12.7s) without product changes. A subsequent complete `npm run check` and
-`npm run test:e2e` also passed: typecheck/lint/build, 256 core/API tests and all100
-browser tests on the current runtime. Native UI acceptance remains separate.
-The native app connector timed out when addressed by path and selected a different
-window when addressed by name; it could not locate the disposable test window.
-In the first fresh disposable profile, the user's manual Start resulted in an
-actual new `http://127.0.0.1/*` grant and `armed=true`, with no preapproval or mock.
-Switching tabs then stopped capture and retained zero events. This verifies the
-actual granted branch; a specific native Allow-button click was not observed.
-That profile was closed normally and its temporary directory removed.
+Computer use observed and clicked the actual Chromium permission sheet for
+**localhost**, using a disposable profile and the unmodified production panel
+document. The controlled loopback page emitted HTTP 500 only after its real
+button was pressed. No permission preapproval, API mocks, seeded capture state
+or injected request events were used for this native check.
 
-The user reported no permission dialog on a later attempt; this was not counted
-as refusal. A fresh profile now has no host grants, and the temporary harness
-waits for the real action listener before triggering the real toolbar. It confirms
-the selected `http://127.0.0.1:57892` target and an enabled Start in the unmodified
-production panel. User assistance with native Cancel was requested. After an
-actual refusal notice, the harness will issue a real HTTP500 from the controlled
-tab and inspect absence of permission/capture plus recovered controls. This gate
-is still pending; no dependent task has started.
+| Native action | Observed result |
+| --- | --- |
+| Click **Deny** on the site-permission sheet | Production denial message appeared; Start became enabled again and transfer remained disabled. Host grants were empty, capture was off and retained events were zero. |
+| Run the real local HTTP 500 after denial | The page displayed observed HTTP 500; grants remained empty, `armed=false` and events remained zero. |
+| Start again and click **Allow** on the localhost sheet | Actual host grants became exactly `["http://localhost/*"]` and `armed=true`. |
+| Run the real local HTTP 500 after allowing | Exactly one event was retained, with the actual Chrome event timestamp and request ID. |
+| Click **Revoke site access** | Grants became empty, target became null, capture stopped and retained events were cleared. |
 
-Browser-managed per-host preapproval followed by the production UI's actual
-`chrome.permissions.request()` validates the granted branch. Native restricted
-site settings plus an unresolved request validate missing-access safety. Neither
-is evidence that the native permission prompt's Allow or Cancel button was used.
-In particular, pending permission is not a returned `false` denial.
+The native accessibility tree and permission-sheet screenshots were inspected;
+safe state summaries are retained only in the ignored local log
+`/private/tmp/whyscope-t12-native-direct.log`. A prior grant whose native button
+interaction was not observed is not counted as Allow evidence. Temporary
+`activeTab` access is not counted as a persistent host grant.
 
-On 2026-11-15 the native computer-use inventory reported: “The Mac is locked and automatic
-unlock could not unlock it.” User unlock was requested, and a final inventory
-confirmed the same blocker after automated verification. That lock was resolved
-on resume; the native window-control limitation above remains. Actual prompt refusal,
-its visible denial message, restored controls and continued absence of capture
-remain required before T12 acceptance. T13–T15 must not start while this gate is
-unresolved. No fake permission responses count as actual integration.
+To bind computer use to the correct disposable window, the installed official
+Chromium 159 app was copied into `/private/tmp` with only its Info.plist bundle
+identifier/name/display name changed. The original and copied main executables
+had the identical SHA-256
+`cc8feb37062c287a2670c2dcb5d4de081a5fbeeb4a1a152e0ad2399b5bc6416f`.
+Both bundles produced the same pre-existing unsealed-resource result from
+`codesign --verify`; neither was re-signed and no system security setting was
+changed. Nothing was downloaded or installed. The harness exited normally with
+SIGTERM/status 0; its temporary profile and app copy were deleted, leaving the
+installed original intact.
 
-Current product changes are preserved only as an explicitly labeled WIP backup on
-`wip/professional-diagnostics-t12`, not a completed T12 milestone. After unlocking,
-finish the fresh disposable profile's Cancel check, visible results, controls and
-no collection on refusal. Then complete the T12 checkpoint on
-`feat/professional-diagnostics` before continuing to T13.
+Earlier headless preapproval and restricted-site tests remain distinct: they
+verify granted and missing-access safety, not native prompt clicks. In the
+current runtime, the restricted-site request still remained pending; it is not
+counted as a returned-false denial. The locked-desktop/window-selection blockers
+were resolved for the native check above, closing the remaining T12 acceptance
+gate. Complete and verify the T12 checkpoint push on
+`feat/professional-diagnostics` before starting T13; the WIP backup is historical.
 
 ## Security boundaries reviewed
 

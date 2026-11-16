@@ -12,15 +12,15 @@ never automatically merge. No external AI, paid services or production changes.
 - T09–T11 passed 248 core/API and91 browser tests; limited positive real-user
   tutorial/baseline acceptance recorded in P0_ACCEPTANCE.md.
 - Branch `feat/professional-diagnostics` created from that exact origin/main.
-  While the native permission refusal gate awaits actual UI verification, unfinished T12
-  is preserved on `wip/professional-diagnostics-t12`; no completed checkpoint or
-  Phase C PR is claimed. See PHASE_C_VERIFICATION.md.
+  Historical WIP checkpointsdb66b32/018acec preserved T12 while native permission
+  review was blocked. The native Deny/Allow/capture/revoke gate passed on2026-11-16;
+  work is restored to the batch feature branch. See PHASE_C_VERIFICATION.md.
 
 ## Task ledger
 
 | Task | State | Evidence |
 | --- | --- | --- |
-| T12 | Awaiting native Cancel | 256 core/API and 100 browser tests pass again on resume; real grant observed, actual refusal remains unverified. |
+| T12 | Verified | 256 core/API, 100 browser tests and actual native Deny/Allow/capture/revoke passed; sync checkpoint before T13. |
 | T13 | Not started | Requires verified T12 checkpoint within this batch. |
 | T14 | Not started | Requires verified T13 checkpoint. |
 | T15 | Not started | Requires verified T13/T14 and real disposable failing/fixed demo regression. |

@@ -1,9 +1,9 @@
 # WhyScope — rolling state
 
 Updated: 2026-11-16 (Asia/Shanghai)
-Current task: Phase C / T12 — IN PROGRESS, awaiting native Cancel verification; T13–T15 not started
-WIP backup branch: wip/professional-diagnostics-t12
-Intended completed-task branch: feat/professional-diagnostics
+Current task: Phase C / T12 — VERIFIED; T13–T15 not started
+Branch: feat/professional-diagnostics
+Historical WIP backup: wip/professional-diagnostics-t12 at018acec
 Accepted base: 66b83818e1cece1f5b95d214dfadd6c2b8a6c24f (main)
 Approved remote: https://github.com/Lance-Gan/whyscope.git — PRIVATE
 Prior B2 PR: https://github.com/Lance-Gan/whyscope/pull/7 — MERGED by user; merge CI43622338656 SUCCESS
@@ -13,13 +13,12 @@ Boundary: authorized T12 → T15; STOP after T15; no T16/T17, live AI, auto-merg
 
 - Verified PR #7 merged at2026-11-14T17:39:59Z; final B2 commit1d1f245 is an ancestor of latestmain66b8381. Accepted-main CI passed. Clean feature branch created from this base.
 - Brief Chrome DevTools usability preflight found no critical functional issue; noncritical T17 candidates recorded in PHASE_C_USABILITY.md. No redesign begun.
-- T12 MV3 extension, strict/redacted capture intake and explicitly reviewed workspace handoff implemented. Final `npm run check`: typecheck/lint, 256/256 core/API tests and web/extension builds PASS. Final `npm run test:e2e`: 100/100 PASS (44.3s), zero retries, including all previous 91 cases, three handoff-negative cases and six actual extension integration cases.
+- T12 MV3 extension, strict/redacted capture intake and explicitly reviewed workspace handoff implemented. Latest `npm run check`: typecheck/lint, 256/256 core/API tests and web/extension builds PASS. Latest `npm run test:e2e`: 100/100 PASS (47.3s), zero retries, including all previous 91 cases, three handoff-negative cases and six actual extension integration cases. Actual runtime verified as Chromium159.0.8154.6.
 - No new dependency; lockfile adds only the extension workspace. Existing MCP lacks extension management, so isolated Playwright Chromium is used; no MCP reconfiguration/install.
 - Actual disposable Chromium integration passed real HTTP 500/connection-reset capture, sensitive header/body/cookie/query omission, wrong-tab/origin/replayed handoff refusal, revoked/pending-ticket cleanup, mode continuity, API save/reopen/report/delete and internal/same-origin navigation. Browser-discovered listener-refresh and inaccessible-navigation cleanup defects were fixed and verified. True390px screenshots, keyboard and focus checks passed; Chrome DevTools reviewed the invalid-handoff recovery at1440/actual500px.
-- User unlocked Mac on2026-11-16. Native window control still could not select the disposable window. The user's manual Start in a fresh profile produced a real127.0.0.1 host grant and armed capture without preapproval/mocks; switching tabs stopped it with0 events. That profile was closed and removed. A native Allow-button click itself was not observed.
-- **Remaining gate:** actual refusal remains unverified; the user's later “no dialog” report is not a Cancel result. A new no-grant profile is open with the real toolbar-selected127.0.0.1:57892 target and enabled Start. User assistance with Cancel was requested; the harness then checks the actual denied notice, restored controls and a realHTTP500 with no collection. T12 is not accepted and T13 cannot start.
-- Resume verification: actual `browser.version()` reports Chromium159.0.8154.6; all6 extension integration tests passed again(12.7s), followed by complete `npm run check`(256/256 core/API, typecheck/lint/build) and `npm run test:e2e`(100/100). Product tree remains the prior passingdb66b32. Prior incorrect157 label was removed from PHASE_C_VERIFICATION.md.
-- Preserve this as a clearly marked WIP backup, not a verified milestone; no Phase C PR or merge. Current account `Lance-Gan` (User), approved origin and PRIVATE visibility reverified. Exact backup SHA and remote verification are recorded in Git history and the handoff report.
+- Native gate PASS on2026-11-16: directly clicked Chrome's actual localhost **Deny** → production denied notice, Start enabled, no grants/capture; triggered realHTTP500 →0 events. Requested again and directly clicked native **Allow** → localhost grant/armed capture; same actualHTTP500 →1 event with real timestamp/requestID. Revoke → no grants, no target, no events. No mocked permission response or preapproval was used for this gate.
+- Native application ambiguity was resolved with a temporary copy of the installed Chromium using a unique app name/identifier; executable SHA256 matched the original. Only the test copy's Info.plist changed; no signing/security setting, dependency or installed runtime changed. Test process exited0; its profile and temporary runtime were removed. See PHASE_C_VERIFICATION.md for method and limits.
+- Historical WIP product backupdb66b32 and resume documentation018acec were pushed/remote-verified. The local batch branch was fast-forwarded to that history for the verified T12 checkpoint. No main/PR merge or Phase C PR yet; create the one PR after T15.
 - PHASE_C.md contains the batch ledger and boundaries. T13–T15 have not begun.
 
 ## Earlier completed B2 checkpoints
@@ -45,4 +44,4 @@ Boundary: authorized T12 → T15; STOP after T15; no T16/T17, live AI, auto-merg
 
 ## Next action
 
-Complete native Cancel and the no-capture check in the prepared disposable browser, then close and sync the T12 checkpoint before T13.
+Publish and verify the T12 checkpoint on the batch branch, then begin T13.
