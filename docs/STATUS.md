@@ -1,7 +1,7 @@
 # WhyScope — rolling state
 
 Updated: 2026-11-16 (Asia/Shanghai)
-Current task: Phase C / T13 — VERIFIED locally; checkpoint synchronization pending
+Current task: Phase C / T14 — VERIFIED locally; checkpoint synchronization pending
 Branch: feat/professional-diagnostics
 Historical WIP backup: wip/professional-diagnostics-t12 at018acec
 Accepted base: 66b83818e1cece1f5b95d214dfadd6c2b8a6c24f (main)
@@ -23,7 +23,12 @@ Boundary: authorized T12 → T15; STOP after T15; no T16/T17, live AI, auto-merg
 - T13 implemented actual two-service local Node/OTLP capture, bounded/redacted normalization and explicit reviewed intake into the existing graph/timeline/case workflow. Sampling-on yields3 spans/2 logs; actual sampling-off yields0 spans/2 logs with unknown links. No Chrome-request join or time-based causality.
 - T13 final `npm run check`: typecheck/lint, **280/280 core/API tests**, web/extension builds PASS. Final `npm run test:e2e`: **103/103 PASS (45.8s)**, zero retries. Actual desktop/390px keyboard, save/reopen/report/delete and negative recovery pass; Chrome DevTools desktop/actual500px inspection also completed. See PHASE_C_VERIFICATION.md and TELEMETRY.md.
 - Added7 pinned official OTel dependencies only for real SDK/exporter integration (11 total new packages including transitive dependencies; installation audit0). No global provider, automatic instrumentation, external destination, MCP or Skill. Fixed an actual SDK log-flush race; frozen-source full browser rerun resolved two development-reload interruptions.
-- T13 remains a controlled local experiment, not a production collector or repair claim. T14–T15 have not begun; one PR remains due after T15.
+- T13 checkpoint `efa8a72dc833cd4440cb83e0b17cdfc7b46c6fc6` pushed and remote SHA verified; CI43819845214 SUCCESS, exact head matched.
+- T13 remains a controlled local experiment, not a production collector or repair claim. T14 is locally verified; T15 has not begun. One PR remains due after T15.
+
+- T14 implemented permission-gated, read-only Git/source-map context from an actual temporary repository and compiled JavaScript errors, preserving every occurrence and source. Two repeated TypeErrors group together; the distinct RangeError stays separate. Missing maps retain unknown locations; release proximity remains a non-causal time association.
+- T14 `npm run check`: **307/307 core/API tests**, typecheck/lint and both builds PASS. Full browser regression **106/106 PASS (48.8s)**; final label-spacing correction rechecked with typecheck/lint/build and6/6 T13/T14 browser cases (5.8s). Actual Git snapshots, native map positions, desktop/390px keyboard, mode/save/reopen/report/delete and negative trust boundaries passed. Chrome DevTools production review/reload had no console warnings/errors. See CODE_CONTEXT.md / PHASE_C_VERIFICATION.md.
+- T14 adds no dependency. Existing arbitrary repositories, remote hosting, Windows Git and production-release ingestion remain outside this controlled adapter's scope. No user repository or production system was modified.
 
 ## Earlier completed B2 checkpoints
 
@@ -48,4 +53,4 @@ Boundary: authorized T12 → T15; STOP after T15; no T16/T17, live AI, auto-merg
 
 ## Next action
 
-Publish and verify the T13 checkpoint, then begin T14.
+Publish and verify the T14 checkpoint, then begin T15.

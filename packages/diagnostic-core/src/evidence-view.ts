@@ -138,12 +138,18 @@ function modelLineage(value: DiagnosticCase): Set<string> {
 
 /** Read-only projection of one validated case. No derived graph relationships or clock reads. */
 function evidenceLabel(evidence: Evidence): string {
+  const code = evidence.codeContext;
+  if (code?.signal === "repository") return `Revision · ${code.commitSha.slice(0, 12)}`;
+  if (code?.signal === "release") return `Local activation · ${code.label}`;
+  if (code?.signal === "error") return code.stack.split("\n")[0]!.slice(0, 160);
+  if (code?.signal === "mapping") return code.mapping.status === "mapped" ? `Source · ${code.mapping.sourcePath}:${code.mapping.line}` : "Source location unknown";
   if (!evidence.telemetry) return `${evidence.kind} evidence`;
   const signal = evidence.telemetry.signal === "span" ? evidence.content.split("\n")[0]!.replace(/^Span: /, "") : "log";
   return `${evidence.telemetry.serviceName} · ${signal}`;
 }
 
 function evidenceDescription(evidence: Evidence): string {
+  if (evidence.codeContext?.signal === "mapping") return evidence.codeContext.mapping.reason;
   return evidence.telemetry ? `${evidence.content.split("\n")[0]} · ${evidence.scope}` : evidence.scope;
 }
 

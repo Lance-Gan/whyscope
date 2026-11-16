@@ -6,7 +6,7 @@ const snapshot = (page: Page): Promise<{ case: DiagnosticCase; persistence: stri
 async function openTelemetry(page: Page) {
   await page.getByRole("button", { name: "Start", exact: true }).click();
   await page.getByRole("button", { name: "Use my own error", exact: true }).click();
-  await page.locator(".telemetry-panel > summary").click();
+  await page.getByText("Local Node telemetry", { exact: true }).click();
 }
 async function runCapture(page: Page): Promise<TelemetryCapture> {
   const response = page.waitForResponse(response => response.url().endsWith("/api/telemetry/demo"));

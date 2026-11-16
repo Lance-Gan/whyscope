@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { MAX_TELEMETRY_BYTES, previewTelemetryCapture, type TelemetryCapture } from "@whyscope/diagnostic-core";
 import "./TelemetryPanel.css";
+import { requestLocalCapture } from "./local-capture.ts";
 
 interface Props {
   disabled: boolean;
@@ -33,27 +34,7 @@ export function TelemetryPanel({ disabled, resetKey, onAccept }: Props) {
     setRunning(true); setPreview(null); setReviewed(false); setFailure("");
     const timeout = setTimeout(() => controller.abort(), 15_000);
     try {
-      const response = await fetch("/api/telemetry/demo", {
-        method: "POST", credentials: "same-origin", mode: "same-origin", redirect: "error", cache: "no-store",
-        headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sampling }), signal: controller.signal,
-      });
-      if (!response.ok || !/^application\/json(?:;|$)/i.test(response.headers.get("content-type") ?? "")) throw new Error("Unavailable");
-      // Bound reads before parsing an untrusted response, including chunked bodies.
-      const reader = response.body?.getReader();
-      if (!reader) throw new Error("Missing response");
-      const chunks: Uint8Array[] = []; let size = 0;
-      try {
-        for (;;) {
-          const chunk = await reader.read();
-          if (chunk.done) break;
-          size += chunk.value.byteLength;
-          if (size > MAX_TELEMETRY_BYTES) throw new Error("Oversized response");
-          chunks.push(chunk.value);
-        }
-      } finally { await reader.cancel(); reader.releaseLock(); }
-      const bytes = new Uint8Array(size); let offset = 0;
-      for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
-      const next = previewTelemetryCapture(JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)) as unknown);
+      const next = previewTelemetryCapture(await requestLocalCapture("/api/telemetry/demo", { sampling }, MAX_TELEMETRY_BYTES, controller.signal));
       if (pending.current === controller) setPreview(next);
     } catch {
       if (pending.current === controller) setFailure("Local telemetry is unavailable or was rejected. The local service may be busy or disabled by its exporter settings. Your current case is unchanged; retry when ready.");

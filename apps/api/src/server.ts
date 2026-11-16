@@ -6,6 +6,7 @@ export const SESSION_COOKIE_NAME = "whyscope_session";
 export const MAX_REQUEST_BODY_BYTES = MAX_CASE_BYTES + 1_024;
 const sessionMaxAge = 30 * 24 * 60 * 60;
 let telemetryRunning = false;
+let codeContextRunning = false;
 
 class ApiError extends Error {
   readonly status: number;
@@ -195,6 +196,22 @@ async function route(request: IncomingMessage, response: ServerResponse, store: 
       response.setHeader("Set-Cookie", cookie("", 0));
       respond(response, 204);
     }
+    return;
+  }
+  if (requestedPath === "/api/code-context/demo") {
+    if (method !== "POST") throw new ApiError(405, "METHOD_NOT_ALLOWED");
+    await authenticate(request, store);
+    const body = await readJson(request);
+    if (!plainObject(body) || Object.keys(body).sort().join(",") !== "permission,sourceMap"
+      || !["present", "missing"].includes(body.sourceMap as string)) throw new ApiError(400, "INVALID_CODE_CONTEXT_REQUEST");
+    if (body.permission !== "read-controlled-repository") throw new ApiError(403, "REPOSITORY_PERMISSION_REQUIRED");
+    if (codeContextRunning) throw new ApiError(429, "CODE_CONTEXT_BUSY");
+    codeContextRunning = true;
+    try {
+      const { runCodeContextDemo } = await import("../../demo-app/src/code-context-lab.ts");
+      respond(response, 200, await runCodeContextDemo({ permission: "read-controlled-repository", sourceMap: body.sourceMap as "present" | "missing" }));
+    } catch { throw new ApiError(503, "CODE_CONTEXT_UNAVAILABLE"); }
+    finally { codeContextRunning = false; }
     return;
   }
   if (requestedPath === "/api/telemetry/demo") {

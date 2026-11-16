@@ -100,8 +100,9 @@ verify granted and missing-access safety, not native prompt clicks. In the
 current runtime, the restricted-site request still remained pending; it is not
 counted as a returned-false denial. The locked-desktop/window-selection blockers
 were resolved for the native check above, closing the remaining T12 acceptance
-gate. Complete and verify the T12 checkpoint push on
-`feat/professional-diagnostics` before starting T13; the WIP backup is historical.
+gate. The T12 checkpoint was subsequently pushed and verified on
+`feat/professional-diagnostics`; its SHA and successful CI are recorded above.
+The WIP backup is historical.
 
 ## Security boundaries reviewed
 
@@ -123,7 +124,9 @@ gate. Complete and verify the T12 checkpoint push on
 
 ## Deferred tasks
 
-T13, T14 and T15 are not started. Live AI remains out of scope. T16/T17 are not
+T13 is locally verified and pushed as `efa8a72dc833cd4440cb83e0b17cdfc7b46c6fc6`;
+remote SHA matches, CI43819845214 SUCCESS. T14 is in progress; T15 not started.
+Live AI remains out of scope. T16/T17 are not
 authorized in this batch; noncritical usability observations are recorded only
 in `PHASE_C_USABILITY.md`.
 
@@ -190,3 +193,61 @@ are supported; unknown relationships remain explicit in retained evidence.
 OpenTelemetry logs/exporters have upstream development/experimental status;
 versions are pinned and future upgrades require real integration tests.
 No external AI, paid service, production access, MCP or Skill was added.
+
+
+## T14 — read-only code context and grouping
+
+Implemented an explicit permission and review flow for controlled local Git,
+compiled JavaScript stacks and source maps. The production workspace retains
+individual occurrences and provenance, offers deterministic grouping and source
+excerpts, and labels local-activation time associations as non-causal.
+See CODE_CONTEXT.md for the exact adapter, build and trust boundaries.
+
+- `npm run check`: typecheck/lint, **307/307 core/API tests**, web/extension builds
+  PASS. Log `/private/tmp/whyscope-t14-check.log`.
+- Full `npm run test:e2e`: **106/106 PASS (48.8s)**, two workers, zero retries.
+  All previous103 tests plus three new code-context cases. Log
+  `/private/tmp/whyscope-t14-browser-final.log`.
+- Added27 core/API tests: nine core/schema/grouping cases, five actual read-only
+  Git cases, six actual compile/runtime/native-map cases and seven actual API
+  authorization/concurrency cases. The integration uses real temporary commits,
+  generated errors, artifact hashes and native map lookups, not mocked outcomes.
+- Two actual TypeError occurrences map generated7:15 to source5:11 and remain two
+  records in one group. A real RangeError maps12:11 to10:9 and remains a distinct
+  group. Unknown/missing maps retain generated frames and no source coordinates.
+- Stable grouping ignores only stack frame coordinate drift; type/message,
+  function/path/status differences stay separate. Full signatures determine
+  equality, so a display hash collision cannot merge distinct errors. Redacted
+  signatures are conservatively separated.
+- Negative tests cover arbitrary repository/path/revision rejection, explicit
+  grant and owner boundaries, symlink/private-file/config/replace-ref isolation,
+  malformed/mismatched/remote maps, invalid data and time/permission/reference
+  manipulation. Repository content/mode/mtime snapshots remain identical after
+  reads. No external code, Git hooks, text conversion or imported script runs.
+- Actual browser tests verify no read before permission, no case replacement
+  before review, exact source excerpts, two groups/three retained errors,
+  Guided/Advanced state continuity, save/reopen/report/delete and true390px
+  keyboard/unknown-source recovery with no page overflow.
+- Chrome DevTools used the isolated production preview to grant, run, inspect
+  and accept actual code context, then open grouped source records at desktop
+  and requested390/actual500px. Reviewed screenshots from both MCP and true390px
+  Playwright: `test-results/t14-desktop-code-context.png` and
+  `test-results/t14-mobile-missing-map.png` (ignored local test output).
+- Final small accessibility correction separates the group label and occurrence
+  count in its accessible name. After that change, typecheck/lint/build and all
+  six T13/T14 browser cases passed again (5.8s); production reload retained the
+  case, showed the corrected names and had no console warnings/errors.
+- The first full browser run passed103 cases and failed the three telemetry
+  tests because their shared CSS-class locator matched both new intake panels.
+  It was replaced with the exact visible feature name; all106 then passed.
+  No behavior assertion was removed. The selected-input reader now follows the
+  primary observation's evidence reference, so repository metadata cannot
+  replace the error text in that view.
+
+Limits: this integration opens only its explicitly permitted disposable local
+repository. It is not general access to user repositories or remote hosting.
+Simple local Git metadata and the fixed single-source controlled artifact are
+supported; arbitrary repository compatibility, Windows Git and production
+release ingestion are not claimed. Native Node source-map support is upstream
+Experimental. No dependency/MCP/Skill was installed. Mapping/grouping and nearby
+activation never prove root cause or repair. T15 verification remains separate.

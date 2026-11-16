@@ -33,10 +33,10 @@ const sourcedIdentity = { ...identity, sourceIds: ids };
 
 export const DataSourceSchema = z.strictObject({
   ...identity,
-  kind: z.enum(["user-report", "import", "browser", "telemetry", "rule", "model", "fixture"]),
+  kind: z.enum(["user-report", "import", "browser", "telemetry", "repository", "runtime", "rule", "model", "fixture"]),
   label: shortText,
   consent: z.enum(["local-only", "explicit"]),
-  capabilities: z.array(z.enum(["manual-report", "read-import", "read-browser", "read-telemetry", "local-computation"])).max(4),
+  capabilities: z.array(z.enum(["manual-report", "read-import", "read-browser", "read-telemetry", "read-repository", "read-runtime", "local-computation"])).max(4),
   scope: shortText,
   retention: z.enum(["session", "until-deleted"]),
   revokedAt: utcTimestamp.nullable(),
@@ -64,6 +64,28 @@ export const TelemetryEvidenceSchema = z.discriminatedUnion("signal", [
     severityText: z.string().max(40), severityNumber: z.number().int().min(0).max(24).nullable() }),
 ]);
 
+export const CodeContextPathSchema = z.string().min(1).max(300).regex(/^[A-Za-z0-9_.@[\] -]+(?:\/[A-Za-z0-9_.@[\] -]+)*$/)
+  .refine(value => value.split("/").every(segment => segment !== "." && segment !== ".." && segment.trim() === segment
+    && !/^(?:\.env(?:[.-].*)?|\.git|\.aws|\.ssh|\.npmrc|\.netrc|credentials|id_rsa|id_ed25519)$/i.test(segment) && !/\.(?:pem|key|p12|pfx)$/i.test(segment)));
+const codePosition = z.number().int().min(1).max(1_000_000);
+const artifactHash = z.string().regex(/^[0-9a-f]{64}$/);
+export const CodeGeneratedLocationSchema = z.strictObject({ file: CodeContextPathSchema, line: codePosition, column: codePosition });
+export const CodeMappingSchema = z.strictObject({
+  status: z.enum(["mapped", "missing", "unmapped"]), sourcePath: CodeContextPathSchema.nullable(), line: codePosition.nullable(), column: codePosition.nullable(),
+  excerpt: z.string().min(1).max(2048).nullable(), reason: shortText,
+}).superRefine((value, context) => {
+  const fields = [value.sourcePath, value.line, value.column, value.excerpt];
+  if (value.status === "mapped" ? fields.some(field => field === null) : fields.some(field => field !== null)) context.addIssue({ code: "custom", message: "Mapping results must be complete, or explicitly unavailable." });
+});
+export const CodeContextEvidenceSchema = z.discriminatedUnion("signal", [
+  z.strictObject({ signal: z.literal("repository"), label: shortText, commitSha: z.string().regex(/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/), committedAt: utcTimestamp, subject: shortText }),
+  z.strictObject({ signal: z.literal("release"), label: shortText, activatedAt: utcTimestamp, artifactFile: CodeContextPathSchema,
+    artifactSha256: artifactHash, sourceMapSha256: artifactHash.nullable() }),
+  z.strictObject({ signal: z.literal("error"), errorId: id, message: z.string().min(1).max(1024), stack: z.string().min(1).max(4096), generated: CodeGeneratedLocationSchema }),
+  z.strictObject({ signal: z.literal("mapping"), errorId: id, generated: CodeGeneratedLocationSchema, mapping: CodeMappingSchema,
+    artifactSha256: artifactHash, sourceMapSha256: artifactHash.nullable() }),
+]);
+
 export const EvidenceSchema = z.strictObject({
   ...sourcedIdentity,
   kind: z.enum(["text", "http", "stack", "trace", "check-result"]),
@@ -74,6 +96,7 @@ export const EvidenceSchema = z.strictObject({
   derivedFrom: refs,
   traceId: z.string().min(1).max(128).nullable(),
   telemetry: TelemetryEvidenceSchema.optional(),
+  codeContext: CodeContextEvidenceSchema.optional(),
 });
 
 export const RelationSchema = z.strictObject({
@@ -289,6 +312,49 @@ function validateInvariants(value: DiagnosticCase, context: z.RefinementCtx): vo
       if (evidence.occurredAt !== eventTime) problem(`Telemetry occurrence time on ${evidence.id} must match the exported timestamp, or remain unknown.`);
       if (metadata.signal === "span" && (metadata.parentSpanId === metadata.spanId || (metadata.startTimeUnixNano !== null && metadata.endTimeUnixNano !== null && BigInt(metadata.endTimeUnixNano) < BigInt(metadata.startTimeUnixNano)))) problem(`Invalid telemetry span interval or self parent on ${evidence.id}.`);
     }
+    if (evidence.telemetry && evidence.codeContext) problem(`Evidence ${evidence.id} cannot be both telemetry and code context.`);
+  }
+  const codeRecords = value.evidence.filter(evidence => evidence.codeContext);
+  if (codeRecords.length) {
+    const repositories = codeRecords.filter(evidence => evidence.codeContext?.signal === "repository");
+    const releases = codeRecords.filter(evidence => evidence.codeContext?.signal === "release");
+    if (repositories.length !== 1 || releases.length !== 1) problem("Code context requires one unambiguous repository and local artifact activation snapshot.");
+    const repository = repositories[0];
+    const release = releases[0];
+    const releaseMetadata = release?.codeContext?.signal === "release" ? release.codeContext : null;
+    const errors = new Map<string, Evidence>();
+    const mappings = new Set<string>();
+    for (const evidence of codeRecords) {
+      const metadata = evidence.codeContext!;
+      const hasSource = (kind: "repository" | "runtime", capability: "read-repository" | "read-runtime") => evidence.sourceIds.some(sourceId => value.dataSources.some(source => source.id === sourceId && source.kind === kind && source.consent === "explicit" && source.capabilities.includes(capability)));
+      if (metadata.signal === "repository" || metadata.signal === "mapping") {
+        if (!hasSource("repository", "read-repository")) problem(`Code evidence ${evidence.id} requires explicitly permitted repository provenance.`);
+      }
+      if (metadata.signal !== "repository" && !hasSource("runtime", "read-runtime")) problem(`Code evidence ${evidence.id} requires explicitly permitted runtime provenance.`);
+      if (metadata.signal === "mapping") {
+        if (evidence.epistemicState !== "derived" || evidence.origin !== "rule" || evidence.occurredAt !== null) problem(`Code mapping ${evidence.id} must remain a derived result with no invented event time.`);
+      } else if (evidence.epistemicState !== "observed" || evidence.origin !== "connector") problem(`Code context ${evidence.id} must retain its observed connector source.`);
+      if (metadata.signal === "repository" && evidence.occurredAt !== metadata.committedAt) problem(`Repository time on ${evidence.id} must match the recorded commit metadata.`);
+      if (metadata.signal === "release" && evidence.occurredAt !== metadata.activatedAt) problem(`Activation time on ${evidence.id} must match the local artifact record.`);
+      if (metadata.signal === "error") {
+        if (errors.has(metadata.errorId)) problem(`Duplicate code error occurrence ${metadata.errorId}.`);
+        errors.set(metadata.errorId, evidence);
+        if (metadata.generated.file !== releaseMetadata?.artifactFile || evidence.kind !== "stack") problem(`Runtime error ${evidence.id} must identify the captured artifact and stack.`);
+      }
+    }
+    for (const evidence of codeRecords) {
+      const metadata = evidence.codeContext;
+      if (metadata?.signal !== "mapping") continue;
+      const original = errors.get(metadata.errorId);
+      if (mappings.has(metadata.errorId)) problem(`Duplicate source mapping for ${metadata.errorId}.`);
+      mappings.add(metadata.errorId);
+      if (!original || original.codeContext?.signal !== "error" || JSON.stringify(original.codeContext.generated) !== JSON.stringify(metadata.generated)
+        || !evidence.derivedFrom.some(ref => ref.kind === "evidence" && ref.id === original.id)
+        || !evidence.derivedFrom.some(ref => ref.kind === "evidence" && ref.id === repository?.id)) problem(`Mapping ${evidence.id} must cite its exact runtime occurrence and repository evidence.`);
+      if (metadata.artifactSha256 !== releaseMetadata?.artifactSha256 || metadata.sourceMapSha256 !== releaseMetadata?.sourceMapSha256
+        || (metadata.mapping.status === "missing" ? metadata.sourceMapSha256 !== null : metadata.sourceMapSha256 === null)) problem(`Mapping ${evidence.id} must preserve the captured artifact/map identities.`);
+    }
+    if (errors.size !== mappings.size) problem("Every code error occurrence needs an explicit mapped or unknown source-context result.");
   }
   const telemetrySpans = new Map<string, Evidence>();
   for (const evidence of value.evidence) {
@@ -312,6 +378,17 @@ function validateInvariants(value: DiagnosticCase, context: z.RefinementCtx): vo
     if (!["observation", "evidence"].includes(relation.from.kind) || !["observation", "evidence"].includes(relation.to.kind)) problem(`Relation ${relation.id} endpoints must be observations or evidence.`);
     if (relation.from.id === relation.to.id) problem(`Relation ${relation.id} requires distinct endpoints.`);
     if (relation.epistemicState === "observed" && relation.evidenceIds.length === 0) problem(`Observed relation ${relation.id} requires supporting evidence.`);
+    if (relation.kind === "occurred-near-in-time") {
+      const from = value.evidence.find(evidence => relation.from.kind === "evidence" && evidence.id === relation.from.id);
+      const to = value.evidence.find(evidence => relation.to.kind === "evidence" && evidence.id === relation.to.id);
+      const codeAlias = [relation.from, relation.to].some(endpoint => endpoint.kind === "observation" && value.observations.some(observation => observation.id === endpoint.id
+        && observation.evidenceIds.some(id => value.evidence.some(evidence => evidence.id === id && evidence.codeContext))));
+      if (from?.codeContext || to?.codeContext || codeAlias) {
+        const delta = from?.occurredAt && to?.occurredAt ? Date.parse(to.occurredAt) - Date.parse(from.occurredAt) : Number.NaN;
+        if (from?.codeContext?.signal !== "release" || to?.codeContext?.signal !== "error" || !Number.isFinite(delta) || delta < 0 || delta > 300_000
+          || !relation.evidenceIds.includes(from.id) || !relation.evidenceIds.includes(to.id)) problem(`Code time association ${relation.id} requires actual activation/error times within the disclosed window.`);
+      }
+    }
     if (relation.kind === "explicit-trace") {
       const traceEvidence = value.evidence.filter((evidence) => relation.evidenceIds.includes(evidence.id) && evidence.kind === "trace" && evidence.traceId === relation.traceId);
       if (relation.traceId === null || traceEvidence.length === 0) problem(`Explicit trace relation ${relation.id} requires matching trace evidence.`);
