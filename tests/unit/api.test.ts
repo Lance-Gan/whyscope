@@ -8,8 +8,12 @@ import { MAX_REQUEST_BODY_BYTES, SESSION_COOKIE_NAME, startApiServer } from "../
 import { FileCaseStore, type StoredCase } from "../../apps/api/src/store.ts";
 import {
   answerDiagnosticStep,
+  appendRepairCapture,
+  buildRepairView,
+  createCaseFromRepairCapture,
   getDiagnosticState,
   initializeDiagnosticPlan,
+  previewRepairCapture,
   setCaseMode,
   type DiagnosticCase,
   type DiagnosticReport,
@@ -376,4 +380,247 @@ test("corrupt stored state is not leaked, overwritten or deleted by an API reque
   assert.equal(report.text.includes(h.directory), false);
   assert.equal(report.headers["content-disposition"], undefined);
   assert.equal(await readFile(storedPath, "utf8"), corrupt);
+});
+
+const verificationDemoPath = "/api/verification/demo";
+const permittedVerification = (change: "fix" | "none") => ({ permission: "run-controlled-verification", change });
+function verificationBoundary(response: HttpResult): void {
+  assert.equal(response.headers["cache-control"], "no-store");
+  assert.equal(response.headers["x-content-type-options"], "nosniff");
+  assert.equal(response.headers["access-control-allow-origin"], undefined);
+  assert.equal(response.headers["set-cookie"], undefined);
+}
+
+test("verification API requires an authenticated session and explicit controlled-experiment permission", async t => {
+  const h = await harness(t);
+  for (const cookie of [undefined, `${SESSION_COOKIE_NAME}=invalid`, `${SESSION_COOKIE_NAME}=${"a".repeat(64)}`]) {
+    const response = await request(h.api, "POST", verificationDemoPath, { json: permittedVerification("fix"), ...(cookie ? { cookie } : {}) });
+    assert.equal(response.status, 401);
+    verificationBoundary(response);
+    assert.doesNotMatch(response.text, /commitSha|artifact|stdout|stack/);
+  }
+  assert.deepEqual(await readdir(join(h.directory, "sessions")), []);
+  const identity = await session(h.api);
+  for (const permission of [null, false, true, "", "read-controlled-repository", "run-production-verification", "run-controlled-verification "]) {
+    const denied = await request(h.api, "POST", verificationDemoPath, { cookie: identity.cookie, json: { permission, change: "fix" } });
+    assert.equal(denied.status, 403);
+    verificationBoundary(denied);
+  }
+  assert.equal((await request(h.api, "POST", verificationDemoPath, { cookie: identity.cookie, json: { change: "fix" } })).status, 400);
+  assert.equal((await request(h.api, "DELETE", "/api/session", { cookie: identity.cookie })).status, 204);
+  assert.equal((await request(h.api, "POST", verificationDemoPath, { cookie: identity.cookie, json: permittedVerification("fix") })).status, 401);
+  assert.deepEqual(await readdir(join(h.directory, "cases")), []);
+});
+
+test("verification API preserves host, origin, MIME, method and payload-size boundaries", async t => {
+  const h = await harness(t);
+  const { cookie } = await session(h.api);
+  const denied: { headers: RequestOptions["headers"]; status: number }[] = [
+    { headers: { Host: "untrusted.invalid" }, status: 403 },
+    { headers: { Origin: undefined }, status: 403 },
+    { headers: { Origin: "null" }, status: 403 },
+    { headers: { Origin: "https://untrusted.invalid" }, status: 403 },
+    { headers: { "Sec-Fetch-Site": "cross-site" }, status: 403 },
+    { headers: { "Sec-Fetch-Site": "same-site" }, status: 403 },
+    { headers: { "Content-Type": undefined }, status: 415 },
+    { headers: { "Content-Type": "text/plain" }, status: 415 },
+    { headers: { "Content-Type": "application/json; charset=utf-16" }, status: 415 },
+    { headers: { "Content-Encoding": "gzip" }, status: 415 },
+  ];
+  for (const scenario of denied) {
+    const response = await request(h.api, "POST", verificationDemoPath, { cookie, json: permittedVerification("fix"), headers: scenario.headers });
+    assert.equal(response.status, scenario.status, JSON.stringify(scenario.headers));
+    verificationBoundary(response);
+    assert.doesNotMatch(response.text, /untrusted\.invalid|stack|stdout/);
+  }
+  for (const method of ["GET", "PUT", "DELETE", "OPTIONS"]) {
+    assert.equal((await request(h.api, method, verificationDemoPath, { cookie })).status, 405, method);
+  }
+  assert.equal((await request(h.api, "POST", `${verificationDemoPath}?command=private`, { cookie, json: permittedVerification("fix") })).status, 400);
+  assert.equal((await request(h.api, "POST", `${verificationDemoPath}/extra`, { cookie, json: permittedVerification("fix") })).status, 404);
+  assert.equal((await request(h.api, "POST", verificationDemoPath, { cookie, headers: { "Content-Length": String(MAX_REQUEST_BODY_BYTES + 1) } })).status, 413);
+  assert.deepEqual(await readdir(join(h.directory, "cases")), []);
+});
+
+test("verification API cannot run caller commands, edit selected repositories or accept fabricated outcomes", async t => {
+  const h = await harness(t);
+  const { cookie } = await session(h.api);
+  const marker = "authored-private-verification-do-not-reflect";
+  const invalid: unknown[] = [
+    null, [], {}, "fix", { permission: "run-controlled-verification" },
+    { permission: "run-controlled-verification", change: true },
+    { permission: "run-controlled-verification", change: "deploy" },
+    { ...permittedVerification("fix"), repository: `/private/${marker}` },
+    { ...permittedVerification("fix"), revision: marker },
+    { ...permittedVerification("fix"), path: `../../${marker}` },
+    { ...permittedVerification("fix"), url: `https://untrusted.invalid/${marker}` },
+    { ...permittedVerification("none"), headers: { Authorization: `Bearer ${marker}` } },
+    { ...permittedVerification("fix"), command: marker },
+    { ...permittedVerification("fix"), patch: marker },
+    { ...permittedVerification("none"), outcome: "verified" },
+    { ...permittedVerification("none"), exitCode: 0 },
+    { ...permittedVerification("fix"), ownerId: marker },
+  ];
+  for (const json of invalid) {
+    const response = await request(h.api, "POST", verificationDemoPath, { cookie, json });
+    assert.equal(response.status, 400);
+    verificationBoundary(response);
+    assert.equal(response.text.includes(marker), false);
+    assert.equal(response.text.includes(h.directory), false);
+  }
+  for (const raw of ["", "{", Buffer.from([0xff, 0xfe]), '{"permission":"run-controlled-verification","change":"fix","__proto__":{"polluted":true}}']) {
+    assert.equal((await request(h.api, "POST", verificationDemoPath, { cookie, raw })).status, 400);
+  }
+  assert.deepEqual(await readdir(join(h.directory, "cases")), []);
+});
+
+function actualRepairCapture(response: HttpResult, change: "fix" | "none", startedAt: number) {
+  assert.equal(response.status, 200, response.text);
+  verificationBoundary(response);
+  const capture = previewRepairCapture(response.body).capture;
+  assert.deepEqual(capture, response.body);
+  assert.equal(capture.change, change);
+  assert.equal(capture.environment, "controlled-local-node");
+  assert.equal(capture.nodeVersion, process.version);
+  assert.ok(Date.parse(capture.collectedAt) >= startedAt && Date.parse(capture.collectedAt) <= Date.now());
+  assert.notEqual(capture.before.commitSha, capture.after.commitSha);
+  assert.equal(capture.before.artifactSha256 === capture.after.artifactSha256, change === "none");
+  assert.equal(capture.before.branch, "controlled/baseline");
+  assert.equal(capture.after.branch, "controlled/repair-verification");
+  for (const [phase, fixed] of [[capture.before, false], [capture.after, change === "fix"]] as const) {
+    assert.match(phase.commitSha, /^[0-9a-f]{40}$/);
+    assert.match(phase.artifactSha256, /^[0-9a-f]{64}$/);
+    assert.equal(phase.command, "node --test --test-isolation=none --test-timeout=6000 --test-reporter=tap tests/regression.test.mjs");
+    assert.equal(phase.exitCode, fixed ? 0 : 1);
+    assert.match(phase.stdout, /# tests 3/);
+    assert.ok(phase.stdout.includes(`# pass ${fixed ? 3 : 2}`));
+    assert.ok(phase.stdout.includes(`# fail ${fixed ? 0 : 1}`));
+    assert.equal(phase.stderr, "");
+    assert.deepEqual(phase.events.map(event => [event.checkId, event.statusCode]), [
+      ["failure-response", fixed ? 200 : 500], ["health-response", 200], ["permission-denied", 403],
+    ]);
+    assert.ok(Date.parse(phase.startedAt) >= startedAt);
+    assert.ok(phase.startedAt <= phase.activatedAt && phase.activatedAt <= phase.finishedAt);
+    for (const event of phase.events) assert.ok(event.occurredAt >= phase.activatedAt && event.occurredAt <= phase.finishedAt);
+  }
+  assert.equal(capture.cleanup.repositoryRemoved, true);
+  assert.equal(capture.cleanup.serversClosed, true);
+  assert.ok(capture.cleanup.completedAt >= capture.after.finishedAt);
+  assert.doesNotMatch(response.text, /\/private\/|\/var\/folders\/|\/tmp\/|\/Users\//);
+  return capture;
+}
+
+test("verification API runs actual before/after checks and preserves an owner-only append-only repair lifecycle", async t => {
+  const h = await harness(t);
+  const alice = await session(h.api), bob = await session(h.api);
+  const startedAt = Date.now();
+  const fixed = actualRepairCapture(await request(h.api, "POST", verificationDemoPath, { cookie: alice.cookie, json: permittedVerification("fix") }), "fix", startedAt);
+  assert.deepEqual(await readdir(join(h.directory, "cases")), [], "running an experiment must not persist a case");
+  const value = createCaseFromRepairCapture(fixed, {
+    caseId: "case-api-repair-lifecycle", ownerId: alice.ownerId, recordedAt: new Date().toISOString(), retention: "until-deleted",
+  });
+  assert.equal(buildRepairView(value).outcome, "verified");
+  assert.equal(value.status, "open");
+  assert.deepEqual(value.verifications, []);
+  const path = `/api/cases/${value.id}`;
+  const contradictory = structuredClone(value);
+  const claimed = contradictory.repairVerifications![0]!;
+  contradictory.evidence.find(evidence => evidence.id === claimed.after.checkEvidenceId)!.content =
+    contradictory.evidence.find(evidence => evidence.id === claimed.before.checkEvidenceId)!.content;
+  const fabricated = await request(h.api, "POST", "/api/cases", { cookie: alice.cookie, json: contradictory });
+  assert.equal(fabricated.status, 422, "a passing outcome must not accept the actual failed baseline log as its command evidence");
+  assert.deepEqual(await readdir(join(h.directory, "cases")), []);
+  const created = await request(h.api, "POST", "/api/cases", { cookie: alice.cookie, json: value });
+  assert.equal(created.status, 201, created.text);
+  assert.deepEqual(created.body, { revision: 1, case: value });
+  assert.equal((await request(h.api, "GET", path, { cookie: bob.cookie })).status, 404);
+  assert.equal((await request(h.api, "GET", `${path}/report`, { cookie: bob.cookie })).status, 404);
+  assert.equal((await request(h.api, "POST", "/api/cases", { cookie: bob.cookie, json: value })).status, 403);
+  const reportResponse = await request(h.api, "GET", `${path}/report`, { cookie: alice.cookie });
+  assert.equal(reportResponse.status, 200, reportResponse.text);
+  const report = reportResponse.body as DiagnosticReport;
+  assert.equal(report.scope.repairTested, true);
+  assert.equal(report.scope.rootCause, "unknown");
+  assert.equal(report.scope.outcome, getDiagnosticState(value, value.observations[0]!.id).scopedOutcome);
+  assert.equal(report.repair.outcome, "verified");
+  assert.equal(report.repair.history.length, 1);
+  assert.equal(report.repair.latest?.after.commitSha, fixed.after.commitSha);
+  assert.equal(report.repair.latest?.after.checks[0]?.actualStatus, 200);
+  assert.match(report.scope.unknowns.join(" "), /no external incident or production repair was verified/);
+  assert.ok(report.evidence.every(evidence => evidence.rawContent === "omitted"));
+  for (const privateValue of [alice.ownerId, alice.cookie, h.directory, fixed.before.stdout, fixed.after.stdout]) {
+    assert.equal(reportResponse.text.includes(privateValue), false);
+  }
+  assert.doesNotMatch(reportResponse.text, /"stdout"|"stderr"|"ownerId"|TAP version/);
+
+  await h.api.close();
+  await h.store.close();
+  h.store = await FileCaseStore.open(h.directory);
+  h.api = await startApiServer({ store: h.store });
+  assert.deepEqual((await request(h.api, "GET", path, { cookie: alice.cookie })).body, created.body);
+  assert.deepEqual((await request(h.api, "GET", `${path}/report`, { cookie: alice.cookie })).body, report);
+
+  const mutations: ((draft: DiagnosticCase) => void)[] = [
+    draft => { draft.repairVerifications![0]!.outcome = "unresolved"; },
+    draft => { draft.repairVerifications![0]!.after.exitCode = 1; },
+    draft => { draft.repairVerifications![0]!.after.checks[0]!.actualStatus = 500; },
+    draft => { draft.repairVerifications![0]!.originalEvidenceId = "missing-evidence"; },
+    draft => { draft.repairVerifications![0]!.sourceIds = []; },
+    draft => { draft.repairVerifications![0]!.sequence = 2; },
+    draft => { draft.repairVerifications = []; },
+  ];
+  for (const mutate of mutations) {
+    const draft = structuredClone(value);
+    mutate(draft);
+    const rejected = await request(h.api, "PUT", path, { cookie: alice.cookie, json: { revision: 1, case: draft } });
+    assert.equal(rejected.status, 422, rejected.text);
+    assert.doesNotMatch(rejected.text, /TAP version|stdout|commitSha/);
+  }
+  assert.deepEqual((await request(h.api, "GET", path, { cookie: alice.cookie })).body, created.body);
+
+  const repeatedAt = Date.now();
+  const unchanged = actualRepairCapture(await request(h.api, "POST", verificationDemoPath, { cookie: alice.cookie, json: permittedVerification("none") }), "none", repeatedAt);
+  const unresolved = createCaseFromRepairCapture(unchanged, {
+    caseId: "case-api-unresolved-repair", ownerId: alice.ownerId, recordedAt: new Date().toISOString(), retention: "session",
+  });
+  assert.equal(buildRepairView(unresolved).outcome, "unresolved");
+  const reopened = appendRepairCapture(value, unchanged, { recordedAt: new Date().toISOString() });
+  assert.equal(buildRepairView(reopened).outcome, "reopened");
+  assert.deepEqual(reopened.repairVerifications![0], value.repairVerifications![0]);
+  assert.deepEqual(reopened.stepResults, value.stepResults);
+  assert.deepEqual(reopened.verifications, value.verifications);
+  assert.equal(reopened.status, value.status);
+  const updated = await request(h.api, "PUT", path, { cookie: alice.cookie, json: { revision: 1, case: reopened } });
+  assert.equal(updated.status, 200, updated.text);
+  assert.deepEqual(updated.body, { revision: 2, case: reopened });
+  assert.equal((await readdir(join(h.directory, "cases"))).length, 1, "the second run must not silently create another saved case");
+  const updatedReport = (await request(h.api, "GET", `${path}/report`, { cookie: alice.cookie })).body as DiagnosticReport;
+  assert.equal(updatedReport.repair.outcome, "reopened");
+  assert.deepEqual(updatedReport.repair.history.map(record => record.outcome), ["verified", "unresolved"]);
+  assert.equal(updatedReport.scope.outcome, report.scope.outcome);
+  assert.deepEqual((await request(h.api, "GET", path, { cookie: alice.cookie })).body, updated.body);
+  assert.equal((await request(h.api, "DELETE", path, { cookie: alice.cookie, headers: { "If-Match": '"2"' } })).status, 204);
+  assert.equal((await request(h.api, "GET", path, { cookie: alice.cookie })).status, 404);
+  assert.equal((await request(h.api, "GET", `${path}/report`, { cookie: alice.cookie })).status, 404);
+  assert.deepEqual(await readdir(join(h.directory, "cases")), []);
+});
+
+test("verification API serializes actual experiments across local API servers and releases the gate", async t => {
+  const first = await harness(t), second = await harness(t);
+  const a = await session(first.api), b = await session(second.api);
+  const responses = await Promise.all([
+    request(first.api, "POST", verificationDemoPath, { cookie: a.cookie, json: permittedVerification("fix") }),
+    request(second.api, "POST", verificationDemoPath, { cookie: b.cookie, json: permittedVerification("none") }),
+  ]);
+  assert.deepEqual(responses.map(response => response.status).sort(), [200, 429]);
+  const busy = responses.find(response => response.status === 429)!;
+  assert.deepEqual(busy.body, { error: { code: "VERIFICATION_BUSY", message: "The request was rejected by the local API boundary." } });
+  verificationBoundary(busy);
+  assert.doesNotMatch(busy.text, /stdout|stack|commitSha/);
+  previewRepairCapture(responses.find(response => response.status === 200)!.body);
+  const next = await request(second.api, "POST", verificationDemoPath, { cookie: b.cookie, json: permittedVerification("none") });
+  assert.equal(next.status, 200, next.text);
+  assert.equal(previewRepairCapture(next.body).capture.after.exitCode, 1);
+  assert.deepEqual(await readdir(join(first.directory, "cases")), []);
+  assert.deepEqual(await readdir(join(second.directory, "cases")), []);
 });

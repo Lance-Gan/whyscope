@@ -1,0 +1,13 @@
+.connector-import { width: min(100%, 760px); min-height: calc(100vh - 105px); margin: 0 auto; padding: 38px 28px; }
+.connector-import h1 { font-size: 30px; line-height: 1.25; letter-spacing: -.8px; margin: 16px 0 12px; }
+.connector-import > p { color: var(--muted); margin-bottom: 22px; max-width: 65ch; }
+.connector-import section { margin-top: 24px; }
+.connector-import pre { max-height: 360px; }
+.connector-import details { margin: 16px 0; color: var(--muted); font-size: 12px; }
+.connector-import .consent { margin: 20px 0 14px; }
+.connector-cancel { display: block; margin-top: 20px; }
+@media(max-width:700px) {
+  .connector-import { padding: 28px 20px; }
+  .connector-import h1 { font-size: 26px; }
+  .connector-import button, .connector-import summary, .connector-import .consent { min-height: 44px; }
+}

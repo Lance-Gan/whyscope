@@ -2,6 +2,11 @@ import {
   MAX_CASE_BYTES,
   DataSourceSchema,
   createCaseFromText,
+  createCaseFromBrowserCapture,
+  createCaseFromTelemetry,
+  createCaseFromCodeContext,
+  createCaseFromRepairCapture,
+  appendRepairCapture,
   createDemoCase,
   getCasePlanObservationId,
   parseDiagnosticCase,
@@ -42,6 +47,11 @@ export interface CaseSession {
   initialize(options?: { caseId?: string }): Promise<SessionState>;
   createDemo(id: DemoId): SessionState;
   intake(text: unknown, options?: { environment?: string; sourceLabel?: string }): SessionState;
+  intakeBrowser(capture: unknown): SessionState;
+  intakeTelemetry(capture: unknown): SessionState;
+  intakeCodeContext(capture: unknown): SessionState;
+  intakeRepair(capture: unknown): SessionState;
+  appendRepair(capture: unknown): SessionState;
   update(nextCase: DiagnosticCase): SessionState;
   save(): Promise<SessionState>;
   reloadSaved(options?: { discardChanges?: boolean }): Promise<SessionState>;
@@ -237,7 +247,7 @@ export function createCaseSession(options: CaseSessionOptions = {}): CaseSession
     const copy = structuredClone(value);
     copy.id = id;
     copy.ownerId = authenticatedOwner;
-    for (const collection of [copy.dataSources, copy.observations, copy.evidence, copy.relations, copy.hypotheses, copy.steps, copy.stepResults, copy.verifications]) {
+    for (const collection of [copy.dataSources, copy.observations, copy.evidence, copy.relations, copy.hypotheses, copy.steps, copy.stepResults, copy.verifications, copy.repairVerifications ?? []]) {
       for (const entity of collection) { entity.caseId = copy.id; entity.ownerId = authenticatedOwner; }
     }
     for (const source of copy.dataSources) source.retention = "until-deleted";
@@ -291,6 +301,39 @@ export function createCaseSession(options: CaseSessionOptions = {}): CaseSession
         environment: inputOptions.environment ?? "User-supplied capture; environment not established",
         sourceLabel: inputOptions.sourceLabel ?? "Manual text supplied in this browser tab",
       }));
+    },
+    intakeBrowser(capture) {
+      assertEditable();
+      return replaceLocal(createCaseFromBrowserCapture(capture, {
+        caseId: `case-${newId()}`, ownerId: ownerId ?? localOwner,
+        recordedAt: now(), retention: "session",
+      }));
+    },
+    intakeTelemetry(capture) {
+      assertEditable();
+      return replaceLocal(createCaseFromTelemetry(capture, {
+        caseId: `case-${newId()}`, ownerId: ownerId ?? localOwner,
+        recordedAt: now(), retention: "session",
+      }));
+    },
+    intakeCodeContext(capture) {
+      assertEditable();
+      return replaceLocal(createCaseFromCodeContext(capture, {
+        caseId: `case-${newId()}`, ownerId: ownerId ?? localOwner,
+        recordedAt: now(), retention: "session",
+      }));
+    },
+    intakeRepair(capture) {
+      assertEditable();
+      return replaceLocal(createCaseFromRepairCapture(capture, {
+        caseId: `case-${newId()}`, ownerId: ownerId ?? localOwner,
+        recordedAt: now(), retention: "session",
+      }));
+    },
+    appendRepair(capture) {
+      assertEditable();
+      if (!state.case) throw new CaseSessionError("NO_CASE", "Open a controlled verification case first.");
+      return session.update(appendRepairCapture(state.case, capture, { recordedAt: now() }));
     },
     update(nextCase) {
       assertEditable();

@@ -180,7 +180,7 @@ export function Investigation({ value, onChange, disabled, evidence, variant = "
         <span className="badge">{value.epistemicState === "simulated" ? "Simulated outcome" : "User-reported outcome"}</span>
         <h3>{plan.scopedOutcome === "verified" ? "Capture check confirmed" : "Capture remains unresolved"}</h3>
         {explanation("outcome",
-          <p>{plan.scopedOutcome === "verified" ? "Your answers confirm that the reported symptom and its context match this capture. The cause remains unknown, and no repair was tested." : "Your answers do not establish both the symptom and its context. Keep the uncertainty visible, or undo an answer to review the existing capture again."}</p>,
+          <p>{plan.scopedOutcome === "verified" ? "Your answers confirm that the reported symptom and its context match this capture. The cause remains unknown; this capture check does not test a repair." : "Your answers do not establish both the symptom and its context. Keep the uncertainty visible, or undo an answer to review the existing capture again."}</p>,
           <><p>{plan.scope}</p><p>Current scoped outcome: <strong>{plan.scopedOutcome}</strong>. This outcome is reconstructed from the active answers; it does not establish a root cause or a successful fix.</p></>,
         )}
       </section>}

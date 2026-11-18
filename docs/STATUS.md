@@ -1,21 +1,58 @@
 # WhyScope — rolling state
 
-Updated: 2026-11-15 (Asia/Shanghai)
-Current task: Phase B2 / T09–T11 — COMPLETE within the authorized non-AI P0 scope
-Branch: feat/diagnostic-completion
-Accepted base: 3d049a7faf094d6b79d6473b56efc126ed5b2fb9 (main)
+Updated: 2026-11-16 (Asia/Shanghai)
+Current task: Phase C / T15 — COMPLETE, verified and pushed; PR #8 OPEN for review
+Branch: feat/professional-diagnostics
+Historical WIP backup: wip/professional-diagnostics-t12 at018acec
+Accepted base: 66b83818e1cece1f5b95d214dfadd6c2b8a6c24f (main)
 Approved remote: https://github.com/Lance-Gan/whyscope.git — PRIVATE
-Review PR: https://github.com/Lance-Gan/whyscope/pull/7 → main; not merged
-Boundary: STOP after T11; no T12, live AI, auto-merge or external deployment
+Prior B2 PR: https://github.com/Lance-Gan/whyscope/pull/7 — MERGED by user; merge CI43622338656 SUCCESS
+Boundary: authorized T12 → T15; STOP after T15; no T16/T17, live AI, auto-merge or production changes
 
-## Verified checkpoints
+## Current Phase C progress
+
+- Verified PR #7 merged at2026-11-14T17:39:59Z; final B2 commit1d1f245 is an ancestor of latestmain66b8381. Accepted-main CI passed. Clean feature branch created from this base.
+- Brief Chrome DevTools usability preflight found no critical functional issue; noncritical T17 candidates recorded in PHASE_C_USABILITY.md. No redesign begun.
+- T12 MV3 extension, strict/redacted capture intake and explicitly reviewed workspace handoff implemented. Latest `npm run check`: typecheck/lint, 256/256 core/API tests and web/extension builds PASS. Latest `npm run test:e2e`: 100/100 PASS (47.3s), zero retries, including all previous 91 cases, three handoff-negative cases and six actual extension integration cases. Actual runtime verified as Chromium159.0.8154.6.
+- No new dependency; lockfile adds only the extension workspace. Existing MCP lacks extension management, so isolated Playwright Chromium is used; no MCP reconfiguration/install.
+- Actual disposable Chromium integration passed real HTTP 500/connection-reset capture, sensitive header/body/cookie/query omission, wrong-tab/origin/replayed handoff refusal, revoked/pending-ticket cleanup, mode continuity, API save/reopen/report/delete and internal/same-origin navigation. Browser-discovered listener-refresh and inaccessible-navigation cleanup defects were fixed and verified. True390px screenshots, keyboard and focus checks passed; Chrome DevTools reviewed the invalid-handoff recovery at1440/actual500px.
+- Native gate PASS on2026-11-16: directly clicked Chrome's actual localhost **Deny** → production denied notice, Start enabled, no grants/capture; triggered realHTTP500 →0 events. Requested again and directly clicked native **Allow** → localhost grant/armed capture; same actualHTTP500 →1 event with real timestamp/requestID. Revoke → no grants, no target, no events. No mocked permission response or preapproval was used for this gate.
+- Native application ambiguity was resolved with a temporary copy of the installed Chromium using a unique app name/identifier; executable SHA256 matched the original. Only the test copy's Info.plist changed; no signing/security setting, dependency or installed runtime changed. Test process exited0; its profile and temporary runtime were removed. See PHASE_C_VERIFICATION.md for method and limits.
+- Historical WIP product backupdb66b32 and resume documentation018acec were pushed/remote-verified. The local batch branch was fast-forwarded to that history for the verified T12 checkpoint. At the T12 checkpoint no Phase C PR existed; the completed batch is now in PR #8, still unmerged.
+- T12 checkpoint `80078bad4a4fea1a4af5ad93ea31146628c3e300` pushed and remote SHA verified; CI43816658726 SUCCESS.
+- T13 implemented actual two-service local Node/OTLP capture, bounded/redacted normalization and explicit reviewed intake into the existing graph/timeline/case workflow. Sampling-on yields3 spans/2 logs; actual sampling-off yields0 spans/2 logs with unknown links. No Chrome-request join or time-based causality.
+- T13 final `npm run check`: typecheck/lint, **280/280 core/API tests**, web/extension builds PASS. Final `npm run test:e2e`: **103/103 PASS (45.8s)**, zero retries. Actual desktop/390px keyboard, save/reopen/report/delete and negative recovery pass; Chrome DevTools desktop/actual500px inspection also completed. See PHASE_C_VERIFICATION.md and TELEMETRY.md.
+- Added7 pinned official OTel dependencies only for real SDK/exporter integration (11 total new packages including transitive dependencies; installation audit0). No global provider, automatic instrumentation, external destination, MCP or Skill. Fixed an actual SDK log-flush race; frozen-source full browser rerun resolved two development-reload interruptions.
+- T13 checkpoint `efa8a72dc833cd4440cb83e0b17cdfc7b46c6fc6` pushed and remote SHA verified; CI43819845214 SUCCESS, exact head matched.
+- T13 remains a controlled local experiment, not a production collector or repair claim. T14 and T15 are verified and synchronized; one Phase C PR (#8) is now open.
+
+- T14 implemented permission-gated, read-only Git/source-map context from an actual temporary repository and compiled JavaScript errors, preserving every occurrence and source. Two repeated TypeErrors group together; the distinct RangeError stays separate. Missing maps retain unknown locations; release proximity remains a non-causal time association.
+- T14 `npm run check`: **307/307 core/API tests**, typecheck/lint and both builds PASS. Full browser regression **106/106 PASS (48.8s)**; final label-spacing correction rechecked with typecheck/lint/build and6/6 T13/T14 browser cases (5.8s). Actual Git snapshots, native map positions, desktop/390px keyboard, mode/save/reopen/report/delete and negative trust boundaries passed. Chrome DevTools production review/reload had no console warnings/errors. See CODE_CONTEXT.md / PHASE_C_VERIFICATION.md.
+- T14 adds no dependency. Existing arbitrary repositories, remote hosting, Windows Git and production-release ingestion remain outside this controlled adapter's scope. No user repository or production system was modified.
+
+- T14 checkpoint `1a92faf833af1557d55426f1956cba18530b1fad` pushed and remote SHA verified; exact-head CI43823528494 SUCCESS. T15 began only after this gate.
+
+## T15 and complete Phase C acceptance
+
+- Implemented explicit local regression permission/review, actual disposable Git baseline/fix branches, Node HTTP tests, immutable repair history, before/after comparison, scoped verified/unresolved/reopened states, safe reports and shared-case persistence. Original manual capture-check semantics are preserved.
+- Actual fixed run: HTTP500→200, Node test exit1→0; unchanged negative control stays500/exit1. Health200 and unauthorized403 checks remain intact. Command, TAP output, actual timestamps, build/artifact identity, local activation and confirmed cleanup are retained. No imported command or repository code is executed.
+- `npm run check` PASS: typecheck/lint, **322/322 core/API tests**, web/extension builds. Final UI link/focus fix rechecked with typecheck/lint/build; final `npm run test:e2e` **109/109 PASS (51.2s)**, two workers, zero retries. Includes all prior106 cases and three new actual T15 browser flows. Focused T15 first run3/3 PASS (7.3s).
+- Chrome DevTools production desktop1440 and requested390/actual500 review passed; true390px keyboard/overflow and screenshots passed in Playwright. Actual timeline selection, reviewed intake, persisted case, Advanced mode and focus-preserving comparison navigation inspected. Final reload console had no warnings/errors (initial anonymous-session GET401 preceded normal session creation).
+- Fixed contradictions between TAP output and claimed exit/HTTP results at preview AND canonical save boundaries. Also fixed unconditional cleanup wording and a comparison anchor that rewrote the saved-case URL. Regression tests preserve evidence, original baseline artifact, owner/permissions, append-only history, mode, save/reopen/report/delete, and reject fabricated/inconsistent results.
+- No T15 dependency/MCP/Skill added. Full batch added only7 pinned official OTel direct dependencies in T13. Live AI remains DEFERRED, unconnected and untested. No production modification/deployment, automatic merge, T16 or T17 work.
+- Remaining limits: integrations are controlled local prototypes, not arbitrary repository/production collectors or production repair certification. Redaction is best effort. Build passes with existing ReactFlow notice and a nonblocking main-chunk warning (529.60kB minified /154.44kB gzip); measured production performance and broader usability refinement remain deferred. See PHASE_C_VERIFICATION.md and REPAIR_VERIFICATION.md.
+- User preview http://127.0.0.1:4183/ refreshed with the verified production build and new API. Existing14 data files are byte-identical by SHA256 comparison; health200 and verification-route GET405 confirmed.
+- No known acceptance blocker remains for the authorized local Phase C scope. T15 product checkpoint `249521a09524f6ad0514f6eb1ffceea842f3cabf` is pushed and its remote SHA verified; exact-head CI43828403919 SUCCESS, including browser acceptance.
+- Single Phase C PR: https://github.com/Lance-Gan/whyscope/pull/8 — OPEN, targets main, not merged. Latest accepted main remains66b8381. Official gh verified active personal `Lance-Gan` (User/keyring), repositoryPRIVATE and approved origin. This closeout changes documentation only; tested product source remains249521a.
+
+## Earlier completed B2 checkpoints
 
 - T05–T08 and approved UI are integrated in accepted main via user-merged PR #6; baseline CI 43592242051 passed.
 - T09: `26ff517ea2391e19d6be4ece8ccddcfb60d49091`, pushed/remote verified; secure local import/review, private reports and deletion. 232 core/API +65 browser tests; CI 43594409578 passed.
 - T10: `e57f35c2410d43bfba5d53d93fc3747fc8d7e188`, pushed/remote verified; structured advice validation, explicit unavailable state and non-AI fallback. 248 core/API +71 browser tests; CI 43595470060 passed. Mocks are test-only.
 - T11: `b66fe81` first-use/state repairs, followed by `4ef98d8f13d0205ca7a727af3d2d632fe61a7938` explanatory homepage and isolated practice tutorial. Both pushed/remote verified. Documentation checkpoint `dc1f9f2578cbd43d0e7e604eacae2bb9272ddd27` also remote verified; its push CI 43618404095 and PR CI 43618409341 passed.
 
-## Final acceptance evidence
+## Earlier B2 acceptance evidence
 
 - `npm run check`: PASS — typecheck/lint, 248/248 core/API tests and production build. Final `npm run test:e2e`: 91/91 PASS (38.2s), zero retries; focused first-use/tutorial 20/20 PASS. Native security/API/demo subset 120/120 and official npm audit 181 dependencies/0 known vulnerabilities were verified earlier in T11; no subsequent dependency changes.
 - Chrome DevTools actual desktop/narrow walkthrough and Playwright actual 1440×1000 /390×844 screenshots, keyboard/focus, responsive layout, evidence provenance, Guided/Advanced continuity, imports/reports/deletion and no-AI fallback passed. MCP minimum width is 500px; true 390 evidence uses Playwright. Details and command limits: P0_ACCEPTANCE.md / P0_SECURITY_REVIEW.md.
@@ -23,7 +60,7 @@ Boundary: STOP after T11; no T12, live AI, auto-merge or external deployment
 - Two earlier negative usability responses led to the focused entry and tutorial repairs. The latest actual user response is: **“更清楚，教程也比文字提示容易跟随”** (“Clearer; the tutorial is easier to follow than the text prompt”). This closes the bounded formative discoverability/baseline gate. It is one returning user's qualitative report; no measured 10–20s result, count of avoided actions or broad novice-study claim is made.
 - This closeout changes documentation only. Prior source/test results remain applicable; product files and dependencies match the tested checkpoint. `git diff --check` and staged scope/secret review passed for the five documentation files. That commit's exact SHA and final remote/CI status are recorded in PR #7 and Git history.
 
-## Remaining limitations
+## Earlier B2 limitations
 
 - No blocking issue remains for the authorized non-AI P0 delivery. Live AI integration/verification stays DEFERRED and untested; no key/provider/billing was configured.
 - Redaction is best effort; HAR/general JSON/image/OCR imports unavailable; downloaded reports cannot be recalled; local OS/session isolation limits remain. No public deployment or production access. Existing non-failing ReactFlow build notice remains.
@@ -31,4 +68,4 @@ Boundary: STOP after T11; no T12, live AI, auto-merge or external deployment
 
 ## Next action
 
-User review of PR #7. Do not merge automatically or start another task.
+Review PR #8 and merge manually if accepted. Work is stopped after T15; T16/T17 require separate authorization.

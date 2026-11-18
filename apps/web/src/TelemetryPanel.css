@@ -1,0 +1,11 @@
+.telemetry-panel { margin-top: 1.4rem; font-size: .82rem; line-height: 1.55; }
+.telemetry-panel > summary { cursor: pointer; font-weight: 650; color: var(--ink); }
+.telemetry-panel > p { margin-block: .7rem; }
+.telemetry-panel > label { display: block; font-weight: 600; margin-top: 1rem; }
+.telemetry-panel select { width: 100%; max-width: 100%; padding: .5rem; margin: .4rem 0 .7rem; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); color: inherit; font: inherit; }
+.telemetry-panel button { max-width: 100%; white-space: normal; }
+.telemetry-review { margin-top: 1rem; padding-top: .75rem; border-top: 1px solid var(--line); }
+.telemetry-review h3 { font-size: .95rem; margin-block: 0 .5rem; }
+.telemetry-review pre { max-height: 18rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .72rem; padding: .6rem; background: var(--canvas); border: 1px solid var(--line); border-radius: 4px; }
+.telemetry-review ul { padding-left: 1.2rem; }
+.telemetry-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .7rem; }

@@ -1,0 +1,26 @@
+.repair-summary { margin: 1.4rem 0; padding: 1rem 0; border-block: 1px solid var(--line); min-width: 0; }
+.repair-summary > header { display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: wrap; }
+.repair-summary h3 { font-size: 1.15rem; margin: .45rem 0; }
+.repair-summary.verified h3 { color: #315b49; }
+.repair-summary.unresolved h3, .repair-summary.reopened h3 { color: #8c4438; }
+.repair-run-count { color: var(--muted); font-size: .8rem; }
+.repair-summary p { line-height: 1.55; }
+.repair-comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin-block: 1rem; }
+.repair-comparison > div { background: var(--canvas); padding: .8rem; border-radius: 5px; }
+.repair-comparison h4 { font-size: .82rem; font-weight: 500; margin: 0 0 .5rem; }
+.repair-comparison strong { font-size: 1.3rem; letter-spacing: -.02em; }
+.repair-comparison p, .repair-comparison code { font-size: .8rem; margin: .4rem 0 0; }
+.repair-summary summary { cursor: pointer; padding-block: .55rem; font-size: .85rem; }
+.repair-summary code, .repair-summary dd { overflow-wrap: anywhere; }
+.repair-summary .technical-facts { min-width: 0; }
+.repair-phase { padding: .7rem; margin-block: .6rem; background: var(--paper); border-left: 2px solid var(--line); min-width: 0; }
+.repair-phase h4 { margin: .2rem 0 .6rem; }
+.repair-phase table { width: 100%; border-collapse: collapse; margin-block: .8rem; font-size: .8rem; text-align: left; }
+.repair-phase caption { text-align: left; font-weight: 600; margin-bottom: .5rem; }
+.repair-phase th, .repair-phase td { padding: .45rem .25rem; border-bottom: 1px solid var(--line); }
+.repair-phase tbody th { font-weight: 500; }
+.repair-summary pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 18rem; overflow: auto; font-size: .75rem; padding: .6rem; background: var(--canvas); border: 1px solid var(--line); border-radius: 4px; }
+.repair-test-ideas { margin: .8rem 0; }
+.repair-test-ideas summary { font-size: .8rem; font-weight: 500; }
+.repair-test-ideas ol { padding-left: 1.2rem; }
+@media (max-width: 540px) { .repair-phase { padding: .6rem .35rem; } .repair-summary .technical-facts { grid-template-columns: 1fr; gap: .2rem; } .repair-summary .technical-facts dd { margin: 0 0 .5rem; } }

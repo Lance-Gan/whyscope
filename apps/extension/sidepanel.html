@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>WhyScope Quick Capture</title></head>
+<body>
+  <header><img src="/wordmark.svg" width="154" height="30" alt="WhyScope" /><span>Quick Capture</span></header>
+  <main>
+    <h1>Capture a browser failure.</h1>
+    <p class="intro">Choose a tab with the toolbar, allow that site, then reproduce the error. You decide what enters your investigation.</p>
+    <section aria-labelledby="scope-heading" class="scope">
+      <h2 id="scope-heading">Selected page</h2>
+      <p id="target">No page selected</p>
+      <p class="hint">Chrome grants site access across ports. WhyScope records only this selected tab and exact origin, for up to five minutes.</p>
+      <button id="start" class="primary" type="button" disabled>Allow this site and start capture</button>
+      <div class="controls"><button id="stop" type="button" disabled>Stop capture</button><button id="revoke" type="button" disabled>Revoke site access</button></div>
+    </section>
+    <p id="status" role="status" aria-live="polite"></p>
+    <section aria-labelledby="preview-heading">
+      <div class="section-heading"><h2 id="preview-heading">Redacted preview</h2><span id="count">0 events</span></div>
+      <p class="hint">Failed HTTP responses and request errors only. Headers, cookies, bodies, URL queries, fragments and credentials are excluded. Redaction is best effort; review paths before sharing.</p>
+      <pre id="preview" tabindex="0" aria-label="Redacted browser capture">No failures captured yet.</pre>
+      <button id="clear" type="button">Clear capture</button>
+    </section>
+    <section aria-labelledby="transfer-heading" class="transfer">
+      <h2 id="transfer-heading">Continue in your workspace</h2>
+      <label for="workspace">Local WhyScope address</label>
+      <input id="workspace" type="url" value="http://127.0.0.1:4183/" maxlength="100" spellcheck="false" />
+      <p class="hint">Use your running localhost or 127.0.0.1 workspace. No capture is put in the address.</p>
+      <label class="consent"><input id="reviewed" type="checkbox" disabled />I reviewed this redacted capture.</label>
+      <button id="transfer" class="primary" type="button" disabled>Review in WhyScope</button>
+      <p class="hint">A one-use handoff expires after five minutes. The workspace asks you to review again; saving a case remains a separate action.</p>
+    </section>
+    <details><summary>Capture limits and privacy</summary><p>No past history, response bodies, JavaScript console interception or server internals. Cross-origin requests, browser internal pages and events before you start are unavailable. Request IDs do not establish a distributed trace or a root cause.</p><p>The extension does not fetch or upload diagnostic data. Captures stay in extension memory for this browser session until cleared, revoked or transferred for review. Changing tabs stops collection; leaving the selected origin clears it. Copies already accepted in WhyScope require deletion there.</p></details>
+  </main>
+  <script type="module" src="/src/sidepanel.ts"></script>
+</body>
+</html>
