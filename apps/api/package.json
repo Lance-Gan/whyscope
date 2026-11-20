@@ -3,6 +3,11 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "scripts": { "start": "node src/main.ts" },
-  "dependencies": { "@whyscope/diagnostic-core": "0.0.0" }
+  "scripts": {
+    "start": "node src/main.ts"
+  },
+  "dependencies": {
+    "@whyscope/diagnostic-core": "0.0.0",
+    "google-auth-library": "11.3.4"
+  }
 }

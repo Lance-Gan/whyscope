@@ -17,7 +17,11 @@ import {
   type DiagnosticCase,
 } from "../../../packages/diagnostic-core/src/index.ts";
 
+import { EXPECTED_OWNER, parseAuthStatus, parsePrincipal, type AuthPrincipal } from "./account-client.ts";
+
 export interface SessionState {
+  principal: AuthPrincipal | null;
+  identityPending: boolean;
   case: DiagnosticCase | null;
   revision: number | null;
   dirty: boolean;
@@ -38,6 +42,7 @@ interface TabStorage {
 
 export interface CaseSessionOptions {
   fetch?: typeof globalThis.fetch;
+  accountSupport?: boolean;
   storage?: TabStorage | null;
   now?: () => string;
   newId?: () => string;
@@ -45,6 +50,8 @@ export interface CaseSessionOptions {
 
 export interface CaseSession {
   getState(): SessionState;
+  invalidateIdentity(): SessionState;
+  openSaved(id: string, options?: { discardChanges?: boolean }): Promise<SessionState>;
   initialize(options?: { caseId?: string }): Promise<SessionState>;
   createDemo(id: DemoId): SessionState;
   createArchitectureDemo(): SessionState;
@@ -130,9 +137,11 @@ export function createCaseSession(options: CaseSessionOptions = {}): CaseSession
   let ownerId: string | null = null;
   const localOwner = `local-${newId()}`;
   let generation = 0;
+  let identityEpoch = 0;
+  let quarantined: { state: SessionState; pendingSave: DiagnosticCase | null } | null = null;
   let pendingSave: DiagnosticCase | null = null;
   let state: SessionState = {
-    case: null, revision: null, dirty: false, initialized: false, busy: false,
+    principal: null, identityPending: false, case: null, revision: null, dirty: false, initialized: false, busy: false,
     connection: "offline", persistence: "tab", storage: storage ? "tab" : "memory",
     notice: storage ? null : "Tab storage is unavailable. Keep this page open to retain your case.", pendingSaveId: null,
   };
@@ -146,7 +155,7 @@ export function createCaseSession(options: CaseSessionOptions = {}): CaseSession
     }
     try {
       if (state.case === null) storage.removeItem(storageKey);
-      else storage.setItem(storageKey, JSON.stringify({ version: 1, case: state.case, revision: state.revision, dirty: state.dirty, persistence: state.persistence, pendingSave }));
+      else storage.setItem(storageKey, JSON.stringify({ version: 1, case: state.case, revision: state.revision, dirty: state.dirty, persistence: state.persistence, pendingSave, principal: state.principal }));
       state.storage = "tab";
     } catch {
       state.storage = "memory";
@@ -161,13 +170,13 @@ export function createCaseSession(options: CaseSessionOptions = {}): CaseSession
     if (serialized) {
       if (new TextEncoder().encode(serialized).byteLength > MAX_CASE_BYTES * 2 + 2_048) throw new Error("Oversized tab state");
       const restored: unknown = JSON.parse(serialized);
-      if (!isObject(restored) || !["case,dirty,pendingSave,persistence,revision,version", "case,dirty,persistence,revision,version"].includes(Object.keys(restored).sort().join(",")) || restored["version"] !== 1 || typeof restored["dirty"] !== "boolean") throw new Error("Invalid tab state");
+      if (!isObject(restored) || !["case,dirty,pendingSave,persistence,revision,version", "case,dirty,persistence,revision,version", "case,dirty,pendingSave,persistence,principal,revision,version"].includes(Object.keys(restored).sort().join(",")) || restored["version"] !== 1 || typeof restored["dirty"] !== "boolean") throw new Error("Invalid tab state");
       const value = checkedCase(restored["case"]);
       const revision = restored["revision"];
       const persistence = restored["persistence"];
       if (persistence !== "tab" && persistence !== "device") throw new Error("Invalid persistence");
       if (persistence === "tab" ? revision !== null || value.dataSources.some((source) => source.retention !== "session") : !Number.isSafeInteger(revision) || (revision as number) < 1 || value.dataSources.some((source) => source.retention !== "until-deleted")) throw new Error("Invalid retention or revision");
-      state = { ...state, case: value, revision: revision as number | null, dirty: restored["dirty"], persistence };
+      state = { ...state, case: value, revision: revision as number | null, dirty: restored["dirty"], persistence, principal: restored["principal"] === undefined ? null : parsePrincipal(restored["principal"]) };
       if (restored["pendingSave"] !== null && restored["pendingSave"] !== undefined) {
         const candidate = checkedCase(restored["pendingSave"]);
         if (persistence !== "tab" || candidate.id === value.id || !/^owner-[0-9a-f-]{36}$/.test(candidate.ownerId) || JSON.stringify(copyForSave(value, candidate.id, candidate.ownerId)) !== JSON.stringify(candidate)) throw new Error("Invalid pending copy");
@@ -175,8 +184,15 @@ export function createCaseSession(options: CaseSessionOptions = {}): CaseSession
         state.pendingSaveId = candidate.id;
         state.notice = "A previous save was not confirmed. Retry Save or Delete to resolve this copy before starting another case.";
       }
+      if (options.accountSupport && (state.principal?.kind === "account" || state.persistence === "device" || pendingSave !== null)) {
+        quarantined = { state: structuredClone(state), pendingSave };
+        state = { ...state, case: null, revision: null, dirty: false, pendingSaveId: null, identityPending: true };
+        pendingSave = null;
+      }
     }
   } catch {
+    state.principal = null;
+    state.identityPending = false;
     state.case = null;
     state.revision = null;
     state.persistence = "tab";
@@ -187,20 +203,43 @@ export function createCaseSession(options: CaseSessionOptions = {}): CaseSession
     try { storage?.removeItem(storageKey); } catch { state.storage = "memory"; }
   }
 
+  function invalidateIdentity(): SessionState {
+    generation++; identityEpoch++;
+    ownerId = null; pendingSave = null; quarantined = null;
+    state = { ...state, case: null, revision: null, dirty: false, busy: false, persistence: "tab", principal: null,
+      pendingSaveId: null, identityPending: false, notice: "The local identity changed. Previous account content was cleared from this tab; saved copies remain in their original history." };
+    persist();
+    return getState();
+  }
+  const identityChanged = () => new CaseSessionError("PRINCIPAL_CHANGED", "Your local identity changed. Reopen the correct history before continuing.");
+
   async function request(path: string, method = "GET", body?: unknown, headers?: Record<string, string>): Promise<{ status: number; data: unknown }> {
+    const started = generation;
+    const protectedRequest = path.startsWith("/api/cases");
     let response: Response;
     try {
       response = await fetcher(path, {
         method, credentials: "same-origin", mode: "same-origin", redirect: "error", cache: "no-store",
         signal: AbortSignal.timeout(4_000),
-        ...(method === "GET" ? {} : { headers: { "Content-Type": "application/json", ...headers }, body: JSON.stringify(body ?? {}) }),
+        headers: { ...(protectedRequest && ownerId ? { [EXPECTED_OWNER]: ownerId } : {}), ...(method === "GET" ? {} : { "Content-Type": "application/json" }), ...headers },
+        ...(method === "GET" ? {} : { body: JSON.stringify(body ?? {}) }),
       });
     } catch { throw unavailable(); }
-    if (!response.ok) throw apiError(response.status);
+    if (protectedRequest && generation !== started) throw identityChanged();
+    if (!response.ok) {
+      if (protectedRequest && response.status === 401) { invalidateIdentity(); throw identityChanged(); }
+      if (response.status === 409) {
+        const data: unknown = await response.json().catch(() => null);
+        if (protectedRequest && generation !== started) throw identityChanged();
+        if (isObject(data) && isObject(data["error"]) && data["error"]["code"] === "PRINCIPAL_CHANGED") { invalidateIdentity(); throw identityChanged(); }
+      }
+      throw apiError(response.status);
+    }
     if (response.status === 204) return { status: response.status, data: null };
     if (!/^application\/json(?:;|$)/i.test(response.headers.get("content-type") ?? "")) throw unavailable();
     let text: string;
     try { text = await response.text(); } catch { throw unavailable(); }
+    if (protectedRequest && generation !== started) throw identityChanged();
     if (new TextEncoder().encode(text).byteLength > MAX_CASE_BYTES + 1_024) throw new CaseSessionError("INVALID_RESPONSE", "The local response exceeded the case size limit.");
     try { return { status: response.status, data: JSON.parse(text) as unknown }; }
     catch { throw new CaseSessionError("INVALID_RESPONSE", "The local service returned invalid JSON."); }
@@ -210,6 +249,7 @@ export function createCaseSession(options: CaseSessionOptions = {}): CaseSession
   let sessionRequest: Promise<string> | null = null;
   async function authenticate(): Promise<string> {
     if (sessionRequest) return sessionRequest;
+    const startedIdentity = identityEpoch;
     sessionRequest = (async () => {
       let response;
       try { response = await request("/api/session"); }
@@ -220,12 +260,44 @@ export function createCaseSession(options: CaseSessionOptions = {}): CaseSession
       const data = response.data;
       if (!isObject(data) || Object.keys(data).sort().join(",") !== "expiresAt,ownerId" || typeof data["ownerId"] !== "string" || !/^owner-[0-9a-f-]{36}$/.test(data["ownerId"])) throw new CaseSessionError("INVALID_RESPONSE", "The local anonymous session response was invalid.");
       DataSourceSchema.shape.createdAt.parse(data["expiresAt"]);
+      if (identityEpoch !== startedIdentity) throw identityChanged();
+      if (options.accountSupport) {
+        const status = parseAuthStatus((await request("/api/auth")).data);
+        if (identityEpoch !== startedIdentity) throw identityChanged();
+        if (!status.principal || status.principal.ownerId !== data["ownerId"]) {
+          invalidateIdentity(); state.principal = status.principal; ownerId = status.principal?.ownerId ?? null;
+          state.connection = status.principal ? "ready" : "offline";
+          throw identityChanged();
+        }
+        const previous = quarantined?.state.principal ?? state.principal;
+        if (previous && (previous.ownerId !== status.principal.ownerId || previous.kind !== status.principal.kind)) {
+          invalidateIdentity(); state.principal = status.principal; ownerId = status.principal.ownerId;
+          state.connection = "ready";
+          throw identityChanged();
+        }
+        const candidate = quarantined?.state ?? state;
+        const candidatePending = quarantined?.pendingSave ?? pendingSave;
+        const foreignSaved = candidate.persistence === "device" && candidate.case?.ownerId !== status.principal.ownerId;
+        const foreignPending = candidatePending !== null && candidatePending.ownerId !== status.principal.ownerId;
+        const foreignAccountWorking = candidate.principal?.kind === "account" && candidate.case !== null
+          && candidate.case.ownerId !== status.principal.ownerId && !candidate.case.ownerId.startsWith("local-");
+        if (foreignSaved || foreignPending || foreignAccountWorking) {
+          invalidateIdentity(); state.principal = status.principal; ownerId = status.principal.ownerId; state.connection = "ready";
+          throw identityChanged();
+        }
+        state.principal = status.principal;
+        if (quarantined) {
+          state = { ...quarantined.state, principal: status.principal, identityPending: false, initialized: state.initialized };
+          pendingSave = quarantined.pendingSave; quarantined = null;
+        }
+        state.identityPending = false;
+      }
       ownerId = data["ownerId"];
       state.connection = "ready";
       return ownerId;
     })();
     try { return await sessionRequest; }
-    catch (error) { state.connection = "offline"; throw error; }
+    catch (error) { if (!(error instanceof CaseSessionError && error.code === "PRINCIPAL_CHANGED")) state.connection = "offline"; throw error; }
     finally { sessionRequest = null; }
   }
 
@@ -235,6 +307,7 @@ export function createCaseSession(options: CaseSessionOptions = {}): CaseSession
 
   function assertEditable(): void {
     assertIdle();
+    if (state.identityPending) throw new CaseSessionError("IDENTITY_PENDING", "Verify the current account before using its cached investigation.");
     if (pendingSave) throw new CaseSessionError("SAVE_UNCONFIRMED", "The previous save may have completed. Retry Save or Delete to resolve that copy before changing or clearing this case.");
   }
 
@@ -264,6 +337,24 @@ export function createCaseSession(options: CaseSessionOptions = {}): CaseSession
 
   const session: CaseSession = {
     getState,
+    invalidateIdentity,
+    async openSaved(id, { discardChanges = false } = {}) {
+      assertEditable();
+      DataSourceSchema.shape.caseId.parse(id);
+      if (state.dirty && !discardChanges) throw new CaseSessionError("UNSAVED_CHANGES", "Save or explicitly discard tab changes before opening another investigation.");
+      state.busy = true; const started = ++generation;
+      try {
+        const authenticatedOwner = await authenticate();
+        if (generation !== started) throw identityChanged();
+        const saved = snapshot((await request(`/api/cases/${encodeURIComponent(id)}`)).data, authenticatedOwner, id);
+        if (generation !== started) throw identityChanged();
+        acceptSaved(saved, "Opened the saved investigation from this device.");
+      } catch (error) {
+        if (generation === started) state.notice = error instanceof CaseSessionError ? error.message : "The saved investigation could not be opened.";
+        throw error;
+      } finally { if (generation === started) state.busy = false; }
+      return getState();
+    },
     async initialize({ caseId } = {}) {
       const started = generation;
       try {
@@ -356,9 +447,10 @@ export function createCaseSession(options: CaseSessionOptions = {}): CaseSession
       if (!state.case) throw new CaseSessionError("NO_CASE", "Open an example or paste an error first.");
       state.busy = true;
       state.notice = null;
-      generation++;
+      const started = ++generation;
       try {
         const authenticatedOwner = await authenticate();
+        if (generation !== started || !state.case) throw identityChanged();
         const existing = state.persistence === "device";
         if (existing && state.case.ownerId !== authenticatedOwner) throw apiError(403);
         let recovered: { case: DiagnosticCase; revision: number } | null = null;
@@ -391,7 +483,7 @@ export function createCaseSession(options: CaseSessionOptions = {}): CaseSession
         state.notice = error instanceof CaseSessionError ? error.message : "The case could not be saved safely. Your working copy was preserved.";
         if (pendingSave) state.notice += " The save outcome is unconfirmed. Retry Save or Delete to resolve the same copy.";
         throw error instanceof CaseSessionError ? error : new CaseSessionError("SAVE_FAILED", state.notice);
-      } finally { state.busy = false; }
+      } finally { if (generation === started) state.busy = false; }
       return getState();
     },
     async reloadSaved({ discardChanges = false } = {}) {
@@ -401,25 +493,27 @@ export function createCaseSession(options: CaseSessionOptions = {}): CaseSession
       if (!id) throw new CaseSessionError("NOT_SAVED", "This case has no saved copy to reload.");
       if (state.dirty && !discardChanges) throw new CaseSessionError("UNSAVED_CHANGES", "Explicitly choose to discard local changes before reloading the saved copy.");
       state.busy = true;
-      generation++;
+      const started = ++generation;
       try {
         const authenticatedOwner = await authenticate();
+        if (generation !== started) throw identityChanged();
         if (expectedOwner !== authenticatedOwner) throw apiError(403);
         const saved = snapshot((await request(`/api/cases/${encodeURIComponent(id)}`)).data, authenticatedOwner, id);
         acceptSaved(saved, "Reloaded the saved copy from this device.");
       } catch (error) {
         state.notice = error instanceof CaseSessionError ? error.message : "The saved case could not be reloaded safely. Your working copy was preserved.";
         throw error instanceof CaseSessionError ? error : new CaseSessionError("RELOAD_FAILED", state.notice);
-      } finally { state.busy = false; }
+      } finally { if (generation === started) state.busy = false; }
       return getState();
     },
     async remove() {
       assertIdle();
       if (state.case && (state.persistence === "device" || pendingSave)) {
         state.busy = true;
-        generation++;
+        const started = ++generation;
         try {
           const authenticatedOwner = await authenticate();
+          if (generation !== started || !state.case) throw identityChanged();
           const value = pendingSave ?? state.case;
           if (value.ownerId !== authenticatedOwner) throw apiError(403);
           let revision = state.revision;
@@ -439,7 +533,7 @@ export function createCaseSession(options: CaseSessionOptions = {}): CaseSession
         } catch (error) {
           state.notice = error instanceof CaseSessionError ? error.message : "The saved copy could not be deleted. It has been kept in the current view.";
           throw error instanceof CaseSessionError ? error : new CaseSessionError("DELETE_FAILED", state.notice);
-        } finally { state.busy = false; }
+        } finally { if (generation === started) state.busy = false; }
       }
       return session.clear();
     },

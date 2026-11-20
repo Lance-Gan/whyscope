@@ -1,6 +1,6 @@
 # Accounts and investigation history — implementation plan
 
-Status: **planned, not implemented or live-verified**. Reviewed 2026-11-21 for the user-authorized expanded T16/T17 batch. This document fixes the intended boundary before backend implementation. It does not authorize deployment, billing, additional identity providers, or automatic retention of captures.
+Status: **implemented and locally verified; live Google unverified**. Reviewed 2026-11-21 for the user-authorized expanded T16/T17 batch. This document fixes the intended boundary before backend implementation. It does not authorize deployment, billing, additional identity providers, or automatic retention of captures.
 
 ## Existing boundary to preserve
 
@@ -31,7 +31,7 @@ Use only Google Identity Services (GIS) authentication. Load its official script
 
 Keep `GET/POST /api/session` success payload exactly `{ ownerId, expiresAt }` for current clients. Add separate status and challenge routes:
 
-| Endpoint | Planned behavior |
+| Endpoint | Implemented behavior |
 | --- | --- |
 | `GET /api/auth` | Current guest/account mode, limited account display label, and Google configuration availability; expose a client ID only when configured. |
 | `POST /api/auth/google/challenge` | Same-origin JSON request; create a cryptographically random, short-lived, single-use nonce bound to the current opaque session. Suggested expiry: two minutes. |
@@ -48,13 +48,13 @@ The client must detect owner changes before displaying cached account material. 
 
 ## Explicit guest-to-account copying
 
-`POST /api/history/migrate` is a proposed **copy** operation, requiring both the current valid guest credential and the verified account session. Accept only selected case IDs and expected revisions, with `permission: "copy-guest-history"`; no caller-supplied source/target owner. Bound each request, initially to 20 cases.
+`POST /api/history/migrate` is an explicit **copy** operation, requiring both the current valid guest credential and the verified account session. Accept only selected case IDs and expected revisions, with `permission: "copy-guest-history"`; no caller-supplied source/target owner. Bound each request, initially to 20 cases.
 
 Generate new case IDs and use the existing `copyForSave` identity-remapping semantics: update case/owner identity fields throughout the copied case while preserving evidence bytes, source permissions, provenance, timestamps and diagnostic progress. Revalidate the complete result. Record a durable source/revision-to-copy mapping so retries return the same copies rather than duplicates. Never rewrite originals, automatically delete them, or describe a copied record as a new capture. Explain that guest originals remain accessible under guest access. A partial failure must identify completed copies and allow safe retry without reporting the whole migration complete.
 
 ## Dependency decision and deferred live setup
 
-Google recommends a vetted client/JWT library for verification. Prefer **one server-only `google-auth-library` dependency**, justified by signature/claim verification and signing-key rotation instead of custom JWT security code. No installation has occurred.
+Google recommends a vetted client/JWT library for verification. Prefer **one server-only `google-auth-library` dependency**, justified by signature/claim verification and signing-key rotation instead of custom JWT security code. Pinned official `google-auth-library@11.3.4` installed in the API workspace only with lifecycle scripts disabled;21packages added by npm. Installation audit reported0vulnerabilities. Subsequent production audit also reported0known vulnerabilities; the tree includes a nonblocking transitive `node-domexception` deprecation notice.
 
 Registry metadata actually checked with:
 
@@ -62,13 +62,13 @@ Registry metadata actually checked with:
 npm view google-auth-library version engines dependencies dist.unpackedSize --json --fetch-timeout=10000 --fetch-retries=0
 ```
 
-Observed latest version: **11.3.4**, declared Node engine **`>=22`**, package unpacked size **785,192 bytes**, six direct dependencies. This engine range includes repository Node **26.8.1**; actual runtime compatibility still requires installation and local tests. The unpacked size is this package alone, not its full dependency tree or browser cost. Pin the evaluated version and audit its lockfile before accepting it. [Official registry metadata](https://registry.npmjs.org/google-auth-library/latest).
+Observed latest version: **11.3.4**, declared Node engine **`>=22`**, package unpacked size **785,192 bytes**, six direct dependencies. This engine range includes repository Node **26.8.1**; actual local runtime and official signed-token tests pass on Node26.8.1; live Google compatibility remains deferred. The unpacked size is this package alone, not its full dependency tree or browser cost. Pin the evaluated version and audit its lockfile before accepting it. [Official registry metadata](https://registry.npmjs.org/google-auth-library/latest).
 
 No Google configuration variable or authentication dependency was found in the tracked API/client configuration; no secret files were opened. Live Google verification remains deferred. To enable it later:
 
 1. In an owned Google project, configure the OAuth app's branding/audience and a **Web application** client, using only the default `openid`, `email`, `profile` identity scopes. Do not enable paid APIs, Firebase Authentication, Cloud Identity Platform, hosting, trials or billing. Standalone GIS setup does not list billing activation; do not generalize this into a price guarantee for other Google products.
 2. Register the actual local application's JavaScript origin in that client. Google's local setup examples use `http://localhost` and `http://localhost:<port>`. WhyScope currently uses strict `http://127.0.0.1:<port>`; confirm the owned client's accepted origin and perform a real test before claiming compatibility. Do not broaden the API Host allowlist or change origins merely to bypass a failed login.
-3. Supply a proposed server setting `WHYSCOPE_GOOGLE_CLIENT_ID`; serve only its public value through `/api/auth`. Do not commit downloaded credentials or add a client secret to browser variables. Missing configuration keeps Google sign-in unavailable while guest features work.
+3. Supply the server setting `WHYSCOPE_GOOGLE_CLIENT_ID`; serve only its public value through `/api/auth`. Do not commit downloaded credentials or add a client secret to browser variables. Missing configuration keeps Google sign-in unavailable while guest features work.
 4. Review the exact GIS script/frame/connect allowances and popup/referrer requirements for the sign-in UI using the setup guide. Do not relax API JSON security headers. Run real sign-in, cancellation, sign-out, expiry and return-login tests using the owned configuration. Record browser/version and observed outcomes.
 5. Mark external verification complete only after those real tests. Local mocks and generated signed test tokens do not establish live Google integration.
 
@@ -88,3 +88,15 @@ The existing local API has one guest identity, but account switching introduces 
 Account-associated tab caches must be withheld until their principal is revalidated; an identity mismatch must clear inaccessible content, drafts and selections instead of retaining a readable old-owner case under a notice. Broadcast/focus revalidation complements, but does not replace, the server request precondition.
 
 The current Vite middleware constructs `createApiHandler` per request. Account challenges, rate limits and verifier state must instead share one runtime per mounted API/store. Consume nonce challenges atomically; do not hold the file store's global mutation queue during external signature-key fetches. Keep legacy `{ownerId, expiresAt}` and `{case, revision}` responses compatible, with account metadata on its own endpoint.
+
+## Implemented local verification so far
+
+Store focused suite28/28PASS, including private account/guest namespaces, rotation/revoke, owner-bound signed pagination,55records across restart, legacy save-time nulls, sidecar integrity, explicit idempotent copy and recovery/conflict controls. API/auth/legacy focused suite37/37PASS, including actual generated RSA-signed tokens verified by the official library, malformed claims, key changes/failure, no-config/no-network behavior, bounded rates/nonces and logout during verification/publication. These tests do not establish live Google authentication.
+
+Initial new browser run5/9 passed: configured test identities exposed a mismatch between client/server public clientID syntax; aligned the client validator. The next run9/9PASS(15.9s), using constructor-only injected identities and real local cookie/ownership/nonce routes. It also exposed a React sibling-key warning; distinct history/account keys fixed. Client cache restoration is undergoing additional owner/race negative tests before the final acceptance gate. No credential, token or account secret was supplied or persisted in diagnostic data.
+
+The final client race suite now passes33/33 focused checks (15account-session,14legacy session,4client validators), including delayed old-owner409 bodies, revoked-session GET/PUT/DELETE401 and old401 after a new owner. `npm run check` passes typecheck, lint,397/397 core/API tests and both builds. Protected401 clears invalid identity; obsolete errors cannot mutate new-owner content. Full browser regression remains pending at this record.
+
+Actual Chrome DevTools desktop1440/mobile390 inspection found and fixed a header cascade overflow; the mobile viewport and document now both measure390px. The first keyboard check exposed native modal Tab escape and focus loss on unmount; explicit Tab wrap and layout-effect close/focus restoration fixed both. The revised10-test history suite passed16.9s, zero retries, with console/page-error audit; screenshot artifacts show only authored simulated cases. Additional expired-session browser negatives are being added before the final checkpoint gate.
+
+Final checkpoint gate: `npm run test:e2e` **129/129PASS (1.2m)**, two workers, zero retries. Includes12 history/account cases, actual expired-cookie export/delete401, previous117 feature checks, console audit and desktop/mobile screenshots. No stale download/delete, saved records remain intact, old-account content does not return after reload. `npm run check` **397/397PASS**, typecheck/lint and web/extension build PASS. The main client bundle is562.84kB minified/164.04kB gzip at the final checkpoint build; existing size/ReactFlow notices remain nonblocking. No live Google claim; the exact setup steps above remain deferred.

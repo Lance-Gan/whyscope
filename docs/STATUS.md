@@ -1,7 +1,7 @@
 # WhyScope — rolling state
 
 Updated: 2026-11-21 (Asia/Shanghai)
-Current batch: expanded T16/T17 — checkpoint2 T16 VERIFIED; commit/push being recorded
+Current batch: expanded T16/T17 — checkpoint3 accounts/history VERIFIED; checkpoint commit/push pending
 Branch: feat/investigation-experience
 Accepted base: 854d7125b6450dbd5ba96ae9a21056193cb4e986 (latest main, re-fetched)
 Approved remote: https://github.com/Lance-Gan/whyscope.git — PRIVATE
@@ -26,7 +26,17 @@ Boundary: newly authorized autonomous T16→expandedT17 ONLY; optional2.5D deliv
 - Fixed first-viewport timeline displacement by moving exploration disclosure into the existing toolbar; isolated Frontend layers now remain inspectable without fabricated links. Hidden-link labels and hop-depth wording corrected. All source proofs, case/permission state and meaningful simple workflows remain.
 - Synthetic128 initially failed p95 guard133.3ms vsbound117.8ms. Reused unchanged node descriptions/data/SVG/edge objects while retainingall128nodes. Final2D/layered selectionp95=116.0/83.1ms, all4guardsPASS; actual-on52.9/51.0ms. Retained failed runs separately; no threshold relaxation or fabricated participant benefit. Reviewable samples/screenshots and detailed limits in T16_EVALUATION.md.
 - No new dependency/MCP/Skill. Google/live external AI remain unconnected; account/history implementation has not begun. Desktop/mobile density and existing2Doverview refinement remain in approved T17.
-- Next: commit/push verified checkpoint2, then implement checkpoint3 accounts/history. One final PR only after the full authorized T16/T17 batch; no auto-merge.
+- Checkpoint2 `02556f385badfaeeb8d4b2e0955d654b8e8fccae` committed/pushed with exact remote SHA verified. Next: implement checkpoint3 accounts/history. One final PR only after the full authorized T16/T17 batch; no auto-merge.
+
+## Checkpoint3 accounts/history — verified locally
+
+- Added private guest history search/filter/pagination/open/export/delete, optional Google-only account/session boundaries and explicit guest-copy UI. Preserved legacy response/store formats and added request expected-owner preconditions. Vite now retains one auth runtime per mounted store.
+- One justified server-only dependency: official google-auth-library11.3.4; install and production audit0known vulnerabilities. No Google configuration, credentials, live request or paid service. Official-library verification tests use locally generated signed tokens only.
+- `npm run check` PASS: typecheck/lint,397/397 core/API tests, web+extension builds. Focused client compatibility33/33 includes delayed old409 bodies, revoked protected401 and stale401 after account changes. Official-library signed-token tests are local only.
+- Saved/pending/account caches wait for owner revalidation; cross-tab identity changes clear old content. Late responses cannot restore or clear another owner’s draft; confirmed protected401 invalidates the old identity.
+- Actual Chrome DevTools1440/390 inspection found/fixed mobile header cascade overflow. Browser keyboard tests found/fixed modal Tab escape and lost return focus. Revised10/10 history browser tests PASS(16.9s), zero retries, with console audit; final full `npm run test:e2e`129/129PASS(1.2m), zero retries, including12 new history/account cases. Actual expired-cookie export/delete401 preserve saved records, prevent downloads, clear stale content and recover after explicit reauthentication.
+- Final screenshots: visual-review/t17-history-desktop-1440.png, t17-history-mobile-390.png and t17-account-mobile-390.png; authored simulated data only. Diff/credential/path review clean; repo owner/origin/PRIVATE reconfirmed. Live Google remains DEFERRED for owned client/origin configuration and actual sign-in tests. No paid/external AI/production operation.
+- Next: commit/push this verified checkpoint and confirm remote SHA, then implement checkpoint4 spotlight onboarding; no final PR until the full batch gate.
 
 ## Historical T16 experiment (superseded adoption gate, results retained)
 
@@ -99,4 +109,4 @@ Boundary: newly authorized autonomous T16→expandedT17 ONLY; optional2.5D deliv
 
 ## Next action
 
-Commit/push verified T16 checkpoint2, then continue checkpoint3 accounts/history under the approved batch.
+Implement checkpoint3 accounts/history under the approved batch; keep live Google deferred pending owned configuration.

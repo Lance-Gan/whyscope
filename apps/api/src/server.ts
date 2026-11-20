@@ -1,8 +1,11 @@
 import { createServer, type IncomingMessage, type RequestListener, type Server, type ServerResponse } from "node:http";
-import { MAX_CASE_BYTES, buildDiagnosticReport } from "../../../packages/diagnostic-core/src/index.ts";
-import { FileCaseStore, StoreError } from "./store.ts";
+import { MAX_CASE_BYTES, buildDiagnosticReport, DataSourceSchema, EpistemicStateSchema } from "../../../packages/diagnostic-core/src/index.ts";
+import { FileCaseStore, StoreError, type HistoryQuery } from "./store.ts";
+import { AUTH_BODY_BYTES, AuthError, AuthRuntime, type AuthPrincipal, type AuthRuntimeOptions, type AuthStatus } from "./auth.ts";
 
 export const SESSION_COOKIE_NAME = "whyscope_session";
+export const ACCOUNT_COOKIE_NAME = "whyscope_account";
+export const EXPECTED_OWNER_HEADER = "x-whyscope-expected-owner";
 export const MAX_REQUEST_BODY_BYTES = MAX_CASE_BYTES + 1_024;
 const sessionMaxAge = 30 * 24 * 60 * 60;
 let telemetryRunning = false;
@@ -38,7 +41,7 @@ function respond(response: ServerResponse, status: number, body?: unknown): void
 }
 
 function reject(response: ServerResponse, error: unknown): void {
-  const expected = error instanceof ApiError || error instanceof StoreError;
+  const expected = error instanceof ApiError || error instanceof StoreError || error instanceof AuthError;
   const status = expected && [400, 401, 403, 404, 405, 409, 413, 415, 422, 429, 500, 503].includes(error.status) ? error.status : 500;
   const code = expected && /^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(error.code) ? error.code : "INTERNAL_ERROR";
   // Store messages, untrusted values, stack traces, bodies and cookies are never reflected.
@@ -70,9 +73,9 @@ function enforceRequestBoundary(request: IncomingMessage, origin: string): void 
   }
 }
 
-async function readBody(request: IncomingMessage): Promise<string> {
+async function readBody(request: IncomingMessage, limit = MAX_REQUEST_BODY_BYTES): Promise<string> {
   const length = singleHeader(request, "content-length");
-  if (length !== undefined && (!/^\d+$/.test(length) || Number(length) > MAX_REQUEST_BODY_BYTES)) throw new ApiError(413, "BODY_TOO_LARGE");
+  if (length !== undefined && (!/^\d+$/.test(length) || Number(length) > limit)) throw new ApiError(413, "BODY_TOO_LARGE");
   return new Promise<string>((resolve, rejectBody) => {
     let bytes = 0;
     const chunks: Buffer[] = [];
@@ -84,7 +87,7 @@ async function readBody(request: IncomingMessage): Promise<string> {
     };
     const onData = (chunk: Buffer) => {
       bytes += chunk.byteLength;
-      if (bytes > MAX_REQUEST_BODY_BYTES) {
+      if (bytes > limit) {
         request.pause();
         cleanup();
         rejectBody(new ApiError(413, "BODY_TOO_LARGE"));
@@ -113,8 +116,8 @@ async function readBody(request: IncomingMessage): Promise<string> {
   });
 }
 
-async function readJson(request: IncomingMessage, allowEmpty = false): Promise<unknown> {
-  const text = await readBody(request);
+async function readJson(request: IncomingMessage, allowEmpty = false, limit = MAX_REQUEST_BODY_BYTES): Promise<unknown> {
+  const text = await readBody(request, limit);
   if (allowEmpty && text.length === 0) return {};
   try {
     return JSON.parse(text) as unknown;
@@ -131,27 +134,70 @@ function emptyObject(value: unknown): void {
   if (!plainObject(value) || Object.keys(value).length !== 0) throw new ApiError(400, "EMPTY_OBJECT_REQUIRED");
 }
 
-function sessionToken(request: IncomingMessage): string | undefined {
+function sessionToken(request: IncomingMessage, name = SESSION_COOKIE_NAME): string | undefined {
   const cookie = singleHeader(request, "cookie");
   if (!cookie) return undefined;
-  const matches = cookie.split(";").map((part) => part.trim()).filter((part) => part.startsWith(`${SESSION_COOKIE_NAME}=`));
+  const matches = cookie.split(";").map((part) => part.trim()).filter((part) => part.startsWith(`${name}=`));
   if (matches.length === 0) return undefined;
   if (matches.length !== 1) throw new ApiError(401, "INVALID_SESSION");
-  const token = matches[0]!.slice(SESSION_COOKIE_NAME.length + 1);
+  const token = matches[0]!.slice(name.length + 1);
   if (!/^[A-Za-z0-9_-]{32,256}$/.test(token)) throw new ApiError(401, "INVALID_SESSION");
   return token;
 }
 
-async function authenticate(request: IncomingMessage, store: FileCaseStore): Promise<{ token: string; ownerId: string; expiresAt: string }> {
-  const token = sessionToken(request);
-  if (!token) throw new ApiError(401, "SESSION_REQUIRED");
-  const identity = await store.authenticate(token);
-  if (!identity) throw new ApiError(401, "INVALID_SESSION");
-  return { token, ...identity };
+interface AuthenticatedIdentity extends AuthPrincipal { token: string }
+interface RequestIdentities {
+  active: AuthenticatedIdentity | null;
+  guest: AuthenticatedIdentity | null;
+  account: AuthenticatedIdentity | null;
 }
 
-function cookie(value: string, maxAge: number): string {
-  return `${SESSION_COOKIE_NAME}=${value}; HttpOnly; SameSite=Strict; Path=/api; Max-Age=${maxAge}`;
+function cookie(value: string, maxAge: number, name = SESSION_COOKIE_NAME): string {
+  return `${name}=${value}; HttpOnly; SameSite=Strict; Path=/api; Max-Age=${maxAge}`;
+}
+
+function appendCookie(response: ServerResponse, value: string): void {
+  const previous = response.getHeader("Set-Cookie");
+  response.setHeader("Set-Cookie", [...(Array.isArray(previous) ? previous.map(String) : previous ? [String(previous)] : []), value]);
+}
+
+async function identities(request: IncomingMessage, response: ServerResponse, store: FileCaseStore): Promise<RequestIdentities> {
+  const guestToken = sessionToken(request);
+  const accountToken = sessionToken(request, ACCOUNT_COOKIE_NAME);
+  const [guestSession, accountSession] = await Promise.all([
+    guestToken ? store.authenticate(guestToken) : null,
+    accountToken ? store.authenticateAccount(accountToken) : null,
+  ]);
+  const guest: AuthenticatedIdentity | null = guestSession && guestToken ? { ...guestSession, token: guestToken, kind: "guest", displayName: null } : null;
+  const account: AuthenticatedIdentity | null = accountSession && accountToken ? { ...accountSession, token: accountToken, kind: "account" } : null;
+  if (accountToken && !account) appendCookie(response, cookie("", 0, ACCOUNT_COOKIE_NAME));
+  return { active: account ?? guest, guest, account };
+}
+
+function authenticated(request: IncomingMessage, context: RequestIdentities, requireExpected = false): AuthenticatedIdentity {
+  const identity = context.active;
+  if (!identity) throw new ApiError(401, sessionToken(request) || sessionToken(request, ACCOUNT_COOKIE_NAME) ? "INVALID_SESSION" : "SESSION_REQUIRED");
+  const expected = singleHeader(request, EXPECTED_OWNER_HEADER);
+  if (expected === undefined && (requireExpected || identity.kind === "account")) throw new ApiError(400, "PRINCIPAL_REQUIRED");
+  if (expected !== undefined && (!/^owner-[0-9a-f-]{36}$/.test(expected) || expected !== identity.ownerId)) throw new ApiError(409, "PRINCIPAL_CHANGED");
+  return identity;
+}
+
+function authStatus(context: RequestIdentities, runtime: AuthRuntime): AuthStatus {
+  const value = context.active;
+  return { principal: value ? { kind: value.kind, ownerId: value.ownerId, expiresAt: value.expiresAt, displayName: value.displayName } : null,
+    google: runtime.configuration(), guestAvailable: context.guest !== null };
+}
+
+function historyQuery(value: unknown): HistoryQuery {
+  if (!plainObject(value) || Object.keys(value).sort().join(",") !== "cursor,epistemicState,limit,query,sourceKind,status"
+    || typeof value.query !== "string" || value.query.length > 200
+    || (value.status !== null && !["open", "unresolved", "verified"].includes(value.status as string))
+    || (value.epistemicState !== null && !EpistemicStateSchema.safeParse(value.epistemicState).success)
+    || (value.sourceKind !== null && !DataSourceSchema.shape.kind.safeParse(value.sourceKind).success)
+    || (value.cursor !== null && (typeof value.cursor !== "string" || value.cursor.length < 1 || value.cursor.length > 2_048))
+    || !Number.isInteger(value.limit) || (value.limit as number) < 1 || (value.limit as number) > 50) throw new ApiError(400, "INVALID_HISTORY_QUERY");
+  return value as unknown as HistoryQuery;
 }
 
 function path(request: IncomingMessage): string {
@@ -168,7 +214,7 @@ function revisionHeader(request: IncomingMessage): number {
   return revision;
 }
 
-async function route(request: IncomingMessage, response: ServerResponse, store: FileCaseStore, origin: string): Promise<void> {
+async function route(request: IncomingMessage, response: ServerResponse, store: FileCaseStore, origin: string, runtime: AuthRuntime): Promise<void> {
   enforceRequestBoundary(request, origin);
   const requestedPath = path(request);
   const method = request.method ?? "";
@@ -180,28 +226,105 @@ async function route(request: IncomingMessage, response: ServerResponse, store: 
   if (requestedPath === "/api/session") {
     if (method === "POST") {
       emptyObject(await readJson(request));
+      const context = await identities(request, response, store);
+      if (context.account) {
+        respond(response, 201, { ownerId: context.account.ownerId, expiresAt: context.account.expiresAt });
+        return;
+      }
       const session = await store.createSession();
       if (!/^[A-Za-z0-9_-]{32,256}$/.test(session.token)) throw new ApiError(500, "INVALID_SESSION_STATE");
       const maxAge = Math.max(0, Math.min(sessionMaxAge, Math.floor((Date.parse(session.expiresAt) - Date.now()) / 1_000)));
-      response.setHeader("Set-Cookie", cookie(session.token, maxAge));
+      appendCookie(response, cookie(session.token, maxAge));
       respond(response, 201, { ownerId: session.ownerId, expiresAt: session.expiresAt });
       return;
     }
     if (method !== "GET" && method !== "DELETE") throw new ApiError(405, "METHOD_NOT_ALLOWED");
-    const session = await authenticate(request, store);
+    const context = await identities(request, response, store);
+    const session = context.active;
+    if (!session) throw new ApiError(401, sessionToken(request) || sessionToken(request, ACCOUNT_COOKIE_NAME) ? "INVALID_SESSION" : "SESSION_REQUIRED");
     if (method === "GET") {
       respond(response, 200, { ownerId: session.ownerId, expiresAt: session.expiresAt });
     } else {
+      authenticated(request, context);
       emptyObject(await readJson(request, true));
+      if (context.account) throw new ApiError(409, "ACCOUNT_SESSION_ACTIVE");
       await store.revokeSession(session.token);
-      response.setHeader("Set-Cookie", cookie("", 0));
+      runtime.invalidate(session);
+      appendCookie(response, cookie("", 0));
       respond(response, 204);
+    }
+    return;
+  }
+  if (requestedPath === "/api/auth") {
+    if (method !== "GET") throw new ApiError(405, "METHOD_NOT_ALLOWED");
+    respond(response, 200, authStatus(await identities(request, response, store), runtime));
+    return;
+  }
+  if (["/api/auth/google/challenge", "/api/auth/google", "/api/auth/logout"].includes(requestedPath)) {
+    if (method !== "POST") throw new ApiError(405, "METHOD_NOT_ALLOWED");
+    const body = await readJson(request, false, AUTH_BODY_BYTES);
+    const context = await identities(request, response, store);
+    const identity = authenticated(request, context, true);
+    if (requestedPath === "/api/auth/google/challenge") {
+      emptyObject(body);
+      respond(response, 200, runtime.challenge(identity));
+    } else if (requestedPath === "/api/auth/logout") {
+      emptyObject(body);
+      // A guest logout also cancels a sign-in which is still being verified.
+      runtime.invalidate(identity);
+      if (context.account) {
+        await store.revokeAccountSession(context.account.token);
+      }
+      appendCookie(response, cookie("", 0, ACCOUNT_COOKIE_NAME));
+      respond(response, 204);
+    } else {
+      if (!plainObject(body) || Object.keys(body).sort().join(",") !== "credential,nonce"
+        || typeof body.credential !== "string" || body.credential.length < 1 || body.credential.length > 12_000
+        || typeof body.nonce !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(body.nonce)) throw new ApiError(400, "INVALID_AUTH_REQUEST");
+      const verified = await runtime.verify(identity, body.credential, body.nonce);
+      // Revalidate the request's credential after external verification; a
+      // concurrent logout/revocation must not recreate its account session.
+      const stillValid = identity.kind === "account" ? await store.authenticateAccount(identity.token) : await store.authenticate(identity.token);
+      if (!stillValid || stillValid.ownerId !== identity.ownerId) throw new ApiError(409, "PRINCIPAL_CHANGED");
+      runtime.assertCurrent(identity, verified);
+      const session = await store.signInGoogle(verified, context.account?.token);
+      try { runtime.assertCurrent(identity, verified); }
+      catch (error) {
+        // Logout can race the store's single-writer queue too. A newly issued
+        // token must be revoked before it can be returned to that stale request.
+        await store.revokeAccountSession(session.token);
+        throw error;
+      }
+      const maxAge = Math.max(0, Math.min(sessionMaxAge, Math.floor((Date.parse(session.expiresAt) - Date.now()) / 1_000)));
+      appendCookie(response, cookie(session.token, maxAge, ACCOUNT_COOKIE_NAME));
+      runtime.invalidate(identity);
+      const account: AuthenticatedIdentity = { ...session, kind: "account" };
+      respond(response, 200, authStatus({ ...context, account, active: account }, runtime));
+    }
+    return;
+  }
+  if (["/api/history/search", "/api/history/guest/search", "/api/history/migrate"].includes(requestedPath)) {
+    if (method !== "POST") throw new ApiError(405, "METHOD_NOT_ALLOWED");
+    const body = await readJson(request, false, AUTH_BODY_BYTES);
+    const context = await identities(request, response, store);
+    const identity = authenticated(request, context, true);
+    if (requestedPath !== "/api/history/search" && (!context.account || !context.guest)) throw new ApiError(403, "BOTH_SESSIONS_REQUIRED");
+    if (requestedPath === "/api/history/migrate") {
+      if (!plainObject(body) || Object.keys(body).sort().join(",") !== "cases,permission" || !Array.isArray(body.cases)
+        || body.cases.length < 1 || body.cases.length > 20 || body.cases.some(item => !plainObject(item)
+          || Object.keys(item).sort().join(",") !== "id,revision" || typeof item.id !== "string"
+          || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$/.test(item.id) || !Number.isSafeInteger(item.revision) || (item.revision as number) < 1)
+        || new Set(body.cases.map(item => (item as { id: string }).id)).size !== body.cases.length) throw new ApiError(400, "INVALID_MIGRATION_REQUEST");
+      if (body.permission !== "copy-guest-history") throw new ApiError(403, "COPY_PERMISSION_REQUIRED");
+      respond(response, 200, await store.copyGuestHistory(context.guest!.ownerId, context.account!.ownerId, body.cases as { id: string; revision: number }[]));
+    } else {
+      respond(response, 200, await store.searchHistory(requestedPath === "/api/history/guest/search" ? context.guest!.ownerId : identity.ownerId, historyQuery(body)));
     }
     return;
   }
   if (requestedPath === "/api/verification/demo") {
     if (method !== "POST") throw new ApiError(405, "METHOD_NOT_ALLOWED");
-    await authenticate(request, store);
+    authenticated(request, await identities(request, response, store));
     const body = await readJson(request);
     if (!plainObject(body) || Object.keys(body).sort().join(",") !== "change,permission"
       || !["fix", "none"].includes(body.change as string)) throw new ApiError(400, "INVALID_VERIFICATION_REQUEST");
@@ -217,7 +340,7 @@ async function route(request: IncomingMessage, response: ServerResponse, store: 
   }
   if (requestedPath === "/api/code-context/demo") {
     if (method !== "POST") throw new ApiError(405, "METHOD_NOT_ALLOWED");
-    await authenticate(request, store);
+    authenticated(request, await identities(request, response, store));
     const body = await readJson(request);
     if (!plainObject(body) || Object.keys(body).sort().join(",") !== "permission,sourceMap"
       || !["present", "missing"].includes(body.sourceMap as string)) throw new ApiError(400, "INVALID_CODE_CONTEXT_REQUEST");
@@ -233,7 +356,7 @@ async function route(request: IncomingMessage, response: ServerResponse, store: 
   }
   if (requestedPath === "/api/telemetry/demo") {
     if (method !== "POST") throw new ApiError(405, "METHOD_NOT_ALLOWED");
-    await authenticate(request, store);
+    authenticated(request, await identities(request, response, store));
     const body = await readJson(request);
     if (!plainObject(body) || Object.keys(body).join(",") !== "sampling" || !["on", "off"].includes(body.sampling as string)) throw new ApiError(400, "INVALID_TELEMETRY_REQUEST");
     if (telemetryRunning) throw new ApiError(429, "TELEMETRY_BUSY");
@@ -250,7 +373,7 @@ async function route(request: IncomingMessage, response: ServerResponse, store: 
   }
   if (requestedPath === "/api/cases") {
     if (method !== "POST") throw new ApiError(405, "METHOD_NOT_ALLOWED");
-    const identity = await authenticate(request, store);
+    const identity = authenticated(request, await identities(request, response, store));
     const result = await store.create(identity.ownerId, await readJson(request));
     response.setHeader("ETag", `"${result.revision}"`);
     respond(response, 201, result);
@@ -263,7 +386,7 @@ async function route(request: IncomingMessage, response: ServerResponse, store: 
   if (!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$/.test(id)) throw new ApiError(400, "INVALID_CASE_ID");
   const reporting = matched[2] !== undefined;
   if (reporting ? method !== "GET" : !["GET", "PUT", "DELETE"].includes(method)) throw new ApiError(405, "METHOD_NOT_ALLOWED");
-  const identity = await authenticate(request, store);
+  const identity = authenticated(request, await identities(request, response, store));
   if (reporting) {
     const saved = await store.read(identity.ownerId, id);
     // This is a private projection of the persisted revision, never a public
@@ -292,13 +415,14 @@ async function route(request: IncomingMessage, response: ServerResponse, store: 
 }
 
 /** Reuse the exact API boundary on a trusted loopback HTTP listener, without a proxy. */
-export function createApiHandler(store: FileCaseStore, getOrigin: () => string): RequestListener {
+export function createApiHandler(store: FileCaseStore, getOrigin: () => string, options: AuthRuntimeOptions = {}): RequestListener {
+  const runtime = new AuthRuntime(options);
   return (request, response) => {
     void (async () => {
       const origin = getOrigin();
       const parsed = /^http:\/\/127\.0\.0\.1:([1-9]\d{0,4})$/.exec(origin);
       if (!parsed || Number(parsed[1]) > 65_535) throw new ApiError(503, "LOCAL_LISTENER_REQUIRED");
-      await route(request, response, store, origin);
+      await route(request, response, store, origin, runtime);
     })().catch((error: unknown) => {
       if (!response.headersSent && !response.destroyed) {
         response.once("finish", () => { if (!request.complete) request.destroy(); });
@@ -308,10 +432,10 @@ export function createApiHandler(store: FileCaseStore, getOrigin: () => string):
   };
 }
 
-export async function startApiServer({ store, port = 0 }: { store: FileCaseStore; port?: number }): Promise<{ server: Server; origin: string; close(): Promise<void> }> {
+export async function startApiServer({ store, port = 0, auth }: { store: FileCaseStore; port?: number; auth?: AuthRuntimeOptions }): Promise<{ server: Server; origin: string; close(): Promise<void> }> {
   if (!Number.isInteger(port) || port < 0 || port > 65_535) throw new TypeError("The local API port must be an integer from 0 to 65535.");
   let origin = "";
-  const server = createServer({ maxHeaderSize: 16_384 }, createApiHandler(store, () => origin));
+  const server = createServer({ maxHeaderSize: 16_384 }, createApiHandler(store, () => origin, auth));
   server.headersTimeout = 5_000;
   server.requestTimeout = 10_000;
   server.keepAliveTimeout = 1_000;
