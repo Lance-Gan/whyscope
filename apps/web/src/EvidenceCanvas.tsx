@@ -4,7 +4,7 @@ import { type buildEvidenceView } from "@whyscope/diagnostic-core";
 import "@xyflow/react/dist/style.css";
 
 type View = ReturnType<typeof buildEvidenceView>;
-interface Props { view: View; selectedKey: string | null; onSelect: (key: string) => void }
+interface Props { view: View; selectedKey: string | null; onSelect: (key: string) => void; highlightedKeys?: ReadonlySet<string> }
 const labels = { "explicit-trace": "Explicit trace link", computed: "Computed association", "occurred-near-in-time": "Time correlation", suggested: "Suggested relationship" } as const;
 const canvasLabels = { "explicit-trace": "Trace link", computed: "Computed", "occurred-near-in-time": "Time correlation", suggested: "Suggested" } as const;
 const edgeColors = { "explicit-trace": "var(--verified)", computed: "var(--action)", "occurred-near-in-time": "var(--muted)", suggested: "var(--hypothesis)" } as const;
@@ -31,7 +31,7 @@ function SelectionViewport({ selectedKey, edges, container }: { selectedKey: str
   return null;
 }
 
-function Canvas({ view, selectedKey, onSelect }: Props) {
+function Canvas({ view, selectedKey, onSelect, highlightedKeys }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const [compact, setCompact] = useState(() => matchMedia("(max-width: 760px)").matches);
   useEffect(() => {
@@ -41,21 +41,19 @@ function Canvas({ view, selectedKey, onSelect }: Props) {
     return () => query.removeEventListener("change", update);
   }, []);
   // A canvas position is display-only state. Dragging never parses or updates a case.
-  const graphNodes = useMemo(() => {
-    const endpoints = new Set(view.edges.flatMap(edge => [edge.from, edge.to]));
-    return view.nodes.filter(node => endpoints.has(node.key));
-  }, [view]);
+  const graphNodes = view.nodes;
+  const endpoints = useMemo(() => new Set(view.edges.flatMap(edge => [edge.from, edge.to])), [view.edges]);
   const definitions = useMemo<Node[]>(() => graphNodes.map((node, index) => ({
     id: node.key,
     position: graphNodes.length === 3
       ? [{ x: 0, y: 0 }, { x: compact ? 172 : 300, y: 0 }, { x: compact ? 86 : 150, y: compact ? 200 : 215 }][index]!
       : { x: (index % (graphNodes.length <= 6 ? 2 : 4)) * (compact ? 172 : 300), y: Math.floor(index / (graphNodes.length <= 6 ? 2 : 4)) * 215 },
-    selected: node.key === selectedKey,
-    data: { compact, label: <><span className="graph-node-kind"><span className="graph-record-index">{String(index + 1).padStart(2, "0")}</span>{node.label.startsWith("Controlled demo event: ") ? "Captured event" : node.category}</span><strong className="graph-node-label">{node.label.replace(/^Controlled demo event: /, "")}</strong><span className="graph-node-state">{node.epistemicState}<span aria-hidden="true">↗</span></span></> },
+    selected: node.key === selectedKey, className: highlightedKeys?.has(node.key) ? "evidence-highlighted" : "",
+    data: { compact, label: <><span className="graph-node-kind"><span className="graph-record-index">{String(index + 1).padStart(2, "0")}</span>{node.label.startsWith("Controlled demo event: ") ? "Captured event" : node.category}</span><strong className="graph-node-label">{node.label.replace(/^Controlled demo event: /, "")}</strong>{!endpoints.has(node.key) && <span className="graph-unlinked">No visible link in this view</span>}<span className="graph-node-state">{node.epistemicState}<span aria-hidden="true">↗</span></span></> },
     ariaLabel: `${node.label}. ${node.epistemicState}. Select to inspect evidence.`,
     style: { width: compact ? 150 : 232, minHeight: 108, borderColor: node.key === selectedKey ? "var(--action)" : "var(--stroke)", background: node.key === selectedKey ? "var(--selection)" : "var(--paper)" },
     draggable: true, connectable: false, deletable: false,
-  })), [graphNodes, selectedKey, compact]);
+  })), [graphNodes, selectedKey, compact, highlightedKeys, endpoints]);
   const [nodes, setNodes] = useState<Node[]>(definitions);
   useEffect(() => {
     setNodes(previous => {
@@ -68,12 +66,12 @@ function Canvas({ view, selectedKey, onSelect }: Props) {
   }, [definitions]);
   const edges = useMemo<Edge[]>(() => view.edges.map(edge => ({
     id: edge.key, source: edge.from, target: edge.to, label: canvasLabels[edge.kind],
-    selected: edge.key === selectedKey, className: `relation-${edge.kind}`,
+    selected: edge.key === selectedKey, className: `relation-${edge.kind}${highlightedKeys?.has(edge.key) ? " evidence-highlighted" : ""}`,
     ariaLabel: `${labels[edge.kind]}. ${edge.epistemicState}. Select to inspect source evidence.`,
     style: { stroke: edgeColors[edge.kind], strokeWidth: edge.key === selectedKey ? 3 : 1.7, strokeDasharray: edge.kind === "suggested" ? "8 5" : edge.kind === "occurred-near-in-time" ? "2 5" : undefined },
     labelStyle: { fill: "var(--ink)", fontSize: 12 }, labelBgStyle: { fill: "var(--canvas)", fillOpacity: 0.95 },
     focusable: true, deletable: false, reconnectable: false,
-  })), [view.edges, selectedKey]);
+  })), [view.edges, selectedKey, highlightedKeys]);
   const changeNodes = useCallback((changes: NodeChange[]) => {
     setNodes(previous => applyNodeChanges(changes, previous));
     for (const change of changes) if (change.type === "select" && change.selected) onSelect(change.id);

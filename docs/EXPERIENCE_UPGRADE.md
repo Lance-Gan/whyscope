@@ -8,8 +8,8 @@ Accepted base: main `854d7125b6450dbd5ba96ae9a21056193cb4e986`, containing user-
 
 | Checkpoint | Deliverable / gate | Current state |
 | --- | --- | --- |
-| 1 Research and audit | Seven official product references, two coherent directions, actual current UI audit, explicit constraints, updated T16/T17 cards | VERIFIED within accessible official documentation; external pixel/interactive review unavailable, explicitly recorded |
-| 2 T16 | Optional production 2.5D with declared layers/unknowns, shared engine/state, meaningful exploration and equivalent-task validation | Not started under expanded scope; prior dev-only prototype retained |
+| 1 Research and audit | Seven official product references, two coherent directions, actual current UI audit, explicit constraints, updated T16/T17 cards | VERIFIED and pushed as `958847bf4373627379f3863472f3e53b90f3c81b`; external pixel/interactive review unavailable, explicitly recorded |
+| 2 T16 | Optional production 2.5D with declared layers/unknowns, shared engine/state, meaningful exploration and equivalent-task validation | VERIFIED:340 core/API,117 full browser,8 dedicated comparison/instrument checks pass; commit/push being recorded |
 | 3 Accounts/history | Guest persistent saved history, search/filter/open/delete/export; secure optional Google-only account boundary and explicit migration | Architecture audited; implementation pending |
 | 4 Spotlight | Interactive accessible optional tour, exact overlay/targets, persistence/replay and real interactions | Pending |
 | 5 Visual refinement | Consistent selected system across home, workspace, identity, history/accounts, modes/views, states and responsive interactions | Pending |

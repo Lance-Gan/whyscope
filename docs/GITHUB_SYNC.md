@@ -58,3 +58,12 @@ on accepted main with T09–T11 merged. Each verified task is committed and its
 remote SHA confirmed before continuing. One PR to main after T15 and complete
 Phase C verification; no automatic merge, external AI, paid services, production
 writes or T16/T17 work. See PHASE_C.md.
+
+### Authorized T16/T17 experience upgrade (2026-11-21)
+The user authorizes the six checkpoints in `EXPERIENCE_UPGRADE.md` sequentially
+on `feat/investigation-experience` from accepted main854d712. Verify, document,
+commit and confirm each checkpoint push; continue automatically through expanded
+T17. Create one final PR to main. No automatic merge, public deployment, billing
+or external AI; live Google verification remains explicitly deferred when owned
+configuration is unavailable. This supersedes earlier task-stop wording only for
+this approved batch.

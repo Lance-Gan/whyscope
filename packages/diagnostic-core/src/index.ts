@@ -27,6 +27,7 @@ export * from "./redaction.ts";
 export * from "./engine.ts";
 export * from "./intake.ts";
 export * from "./demo-catalog.ts";
+export * from "./architecture-demo.ts";
 export * from "./evidence-view.ts";
 export * from "./import.ts";
 export * from "./report.ts";

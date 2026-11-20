@@ -3,7 +3,7 @@ import { cpus, platform, release } from "node:os";
 import type { Page } from "@playwright/test";
 import { buildEvidenceView, type DiagnosticCase } from "../packages/diagnostic-core/src/index.ts";
 
-export const T16_LAYOUTS = ["Graph and timeline", "Layered evaluation"] as const;
+export const T16_LAYOUTS = ["Graph and timeline", "2.5D layers"] as const;
 type Layout = typeof T16_LAYOUTS[number];
 type Sample = { layout: Layout; trial: number; warmup: boolean; renderMs: number; selectionMs: number };
 
@@ -13,10 +13,11 @@ function summarize(values: number[]) {
 }
 
 /** Controlled browser timings only. Never called from the participant timer. */
-export async function benchmarkT16(page: Page, value: DiagnosticCase, material: "actual-sampling-on" | "actual-sampling-off" | "synthetic-128") {
+export async function benchmarkT16(page: Page, value: DiagnosticCase, material: "actual-sampling-on" | "actual-sampling-off" | "synthetic-128" | "authored-four-layer") {
   const view = buildEvidenceView(value);
-  const endpoints = new Set(view.edges.flatMap(edge => [edge.from, edge.to]));
-  const graphKeys = view.nodes.filter(node => endpoints.has(node.key)).map(node => node.key);
+  // Production T16 draws every canonical record when sourced relationships
+  // exist, including isolated records without inventing an edge for them.
+  const graphKeys = view.graphSupported ? view.nodes.map(node => node.key) : [];
   const choices = graphKeys.length > 1 ? graphKeys : view.nodes.map(node => node.key);
   if (choices.length < 2) throw new Error("The preregistered benchmark needs two distinct selectable records.");
   const baseline = choices[0]!;
@@ -71,7 +72,7 @@ export async function benchmarkT16(page: Page, value: DiagnosticCase, material: 
         console.error(`T16 incomplete automated measurements: ${JSON.stringify({ material, failedLayout: layout, failedTrial: trial + 1, warmup: trial < 3, samples, error: error instanceof Error ? error.message : String(error) })}`);
         throw error;
       });
-      samples.push({ layout, trial: Math.max(0, trial - 3) + 1, warmup: trial < 3, ...timing });
+      samples.push({ layout, trial: trial < 3 ? trial + 1 : trial - 2, warmup: trial < 3, ...timing });
     }
   }
   const conditions = T16_LAYOUTS.map(layout => {
@@ -82,12 +83,13 @@ export async function benchmarkT16(page: Page, value: DiagnosticCase, material: 
   const limitMs = Math.max(baselineP95 * 1.2, baselineP95 + 50);
   return {
     material,
+    comparisonVersion: "Production optional T16; all canonical records in graph-supported cases. Separate from the historical development-only layout.",
     caseSnapshotSha256: createHash("sha256").update(JSON.stringify(value)).digest("hex"),
     canonicalRecords: view.nodes.length,
     renderedGraphNodes: graphKeys.length,
     renderedGraphEdges: view.edges.length,
     fallbackOnly: !view.graphSupported,
-    provenance: material === "synthetic-128" ? "Authored simulated stress fixture; not an actual service topology or human sample." : "Actual controlled local telemetry; same immutable snapshot in both layouts.",
+    provenance: material.startsWith("actual-") ? "Actual controlled local telemetry; same immutable snapshot in both layouts." : "Authored simulated fixture; not an actual service topology or human sample.",
     environment: { browser: page.context().browser()?.version(), node: process.version, os: `${platform()} ${release()}`, cpu: cpus()[0]?.model, viewport: page.viewportSize(), rendering: "Headless Chromium, deviceScaleFactor 1, default motion, no throttling, one evaluation worker" },
     measurement: "Browser performance.now: programmatic display-button click to matching graph/fallback DOM and two animation frames; timeline-button click to matching inspector, timeline and selected graph node plus two frames. Initial render means warm layout mount from list, not page load. Same state and timing boundary in both conditions. Not human task time, field INP, or actual screen-paint instrumentation.",
     order: "3 warm-up paired blocks then 20 measured paired blocks; alternating 2D/layered block order; all successful samples retained, timeout fails test",

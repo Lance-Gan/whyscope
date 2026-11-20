@@ -229,8 +229,8 @@ function DevStudyPanel({ value, selectedKey, display, filter, onPrepare }: Study
     if (!prepared || study.active) { setReady(false); return; }
     const check = () => {
       const scope = panel.current?.closest(".evidence-workspace") ?? document;
-      const canvas = scope.querySelector(`[aria-label="${condition === "graph" ? "Evidence graph" : "Layered evidence graph"}"][data-graph-nodes="5"][data-graph-edges="4"]`);
-      setReady(Boolean(canvas && canvas.querySelectorAll(".react-flow__node").length === 5 && canvas.querySelectorAll(".react-flow__edge").length === 4));
+      const canvas = scope.querySelector(`[aria-label="${condition === "graph" ? "Evidence graph" : "Layered evidence graph"}"][data-graph-nodes="6"][data-graph-edges="4"]`);
+      setReady(Boolean(canvas && canvas.querySelectorAll(".react-flow__node").length === 6 && canvas.querySelectorAll(".react-flow__edge").length === 4));
     };
     check(); const timer = setInterval(check, 150);
     return () => clearInterval(timer);

@@ -80,3 +80,11 @@ No Google configuration variable or authentication dependency was found in the t
 - Migration tests cover both-credential requirements, unrelated guests/accounts, stale revisions, retry/idempotency, partial failure and unchanged original bytes/provenance.
 - Browser tests cover dirty/pending work, guest persistence across restart, identity changes in multiple tabs, logout cache clearing, cancellation and disabled Google UI.
 - Test doubles are injected by test constructors only, never exposed by a runtime environment flag or login endpoint. No live Google request is required for the local test suite.
+
+## Pre-implementation race review
+
+The existing local API has one guest identity, but account switching introduces a new two-request race: authenticating first and then deleting by only case ID/revision could target a different owner after another tab switches cookies. Add an expected-principal request precondition, checked against the identity authenticated for that same request; it must never let a caller select an owner. Cover reads/reports as well as mutations and history migration. Preserve existing guest tests while requiring the account client's ownership precondition.
+
+Account-associated tab caches must be withheld until their principal is revalidated; an identity mismatch must clear inaccessible content, drafts and selections instead of retaining a readable old-owner case under a notice. Broadcast/focus revalidation complements, but does not replace, the server request precondition.
+
+The current Vite middleware constructs `createApiHandler` per request. Account challenges, rate limits and verifier state must instead share one runtime per mounted API/store. Consume nonce challenges atomically; do not hold the file store's global mutation queue during external signature-key fetches. Keep legacy `{ownerId, expiresAt}` and `{case, revision}` responses compatible, with account metadata on its own endpoint.

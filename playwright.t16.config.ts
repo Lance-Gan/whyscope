@@ -1,8 +1,8 @@
 import { defineConfig } from "@playwright/test";
 import { fileURLToPath } from "node:url";
 
-// Isolated opt-in evaluation. The ordinary suite and production build never
-// enable the experimental layout. Do not run beside a suite using demo 5174.
+// Isolated evaluation with a development-only study recorder. The optional
+// layered renderer is production-available. Do not run beside demo 5174 suites.
 export default defineConfig({
   testDir: "./tests/evaluation",
   testMatch: "t16*.spec.ts",

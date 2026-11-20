@@ -1,6 +1,6 @@
 import { writeFile } from "node:fs/promises";
 import { expect, test, type Locator, type Page, type TestInfo } from "@playwright/test";
-import { buildEvidenceView, filterEvidenceView, getEvidenceSelection, type DiagnosticCase, type TelemetryCapture } from "../../packages/diagnostic-core/src/index.ts";
+import { buildEvidenceView, createArchitectureDemoCase, filterEvidenceView, getEvidenceSelection, type DiagnosticCase, type TelemetryCapture } from "../../packages/diagnostic-core/src/index.ts";
 import { benchmarkT16, T16_LAYOUTS } from "../../scripts/t16-benchmark.ts";
 import { createEvidenceGraphFixture } from "../fixtures/evidence-graph.ts";
 import { openWorkspace } from "../e2e/workspace-helpers.ts";
@@ -69,10 +69,10 @@ async function actualCase(page: Page, sampling: "on" | "off") {
 }
 async function assertProjection(page: Page, view: ReturnType<typeof buildEvidenceView>, layered: boolean) {
   const canvas = graph(page, layered);
-  const endpointKeys = [...new Set(view.edges.flatMap(edge => [edge.from, edge.to]))].sort();
-  await expect(canvas).toHaveAttribute("data-graph-nodes", String(endpointKeys.length));
+  const nodeKeys = view.nodes.map(node => node.key).sort();
+  await expect(canvas).toHaveAttribute("data-graph-nodes", String(nodeKeys.length));
   await expect(canvas).toHaveAttribute("data-graph-edges", String(view.edges.length));
-  await expect.poll(() => canvas.locator(".react-flow__node").evaluateAll(nodes => nodes.map(node => node.getAttribute("data-id")).sort())).toEqual(endpointKeys);
+  await expect.poll(() => canvas.locator(".react-flow__node").evaluateAll(nodes => nodes.map(node => node.getAttribute("data-id")).sort())).toEqual(nodeKeys);
   await expect.poll(() => canvas.locator(".react-flow__edge").evaluateAll(edges => edges.map(edge => edge.getAttribute("data-id")).sort())).toEqual(view.edges.map(edge => edge.key).sort());
   const timelineKeys = await page.locator(".incident-timeline button[data-record-key]").evaluateAll(nodes => nodes.map(node => node.getAttribute("data-record-key")).sort());
   expect(timelineKeys).toEqual(view.nodes.map(node => node.key).sort());
@@ -107,7 +107,7 @@ test("actual sampled evidence preserves exact IDs, source proofs, selection and 
   expect(worker).toBeDefined();
   for (const layout of T16_LAYOUTS) {
     await page.getByRole("button", { name: layout, exact: true }).click();
-    await assertProjection(page, view, layout === "Layered evaluation");
+    await assertProjection(page, view, layout === "2.5D layers");
     for (const node of view.nodes) {
       await page.locator(`.incident-timeline button[data-record-key="${node.key}"]`).click();
       await assertProof(page, view, node.key);
@@ -116,7 +116,7 @@ test("actual sampled evidence preserves exact IDs, source proofs, selection and 
     for (const edge of view.edges) {
       await page.locator(`.evidence-relations button[data-relation-key="${edge.key}"]`).click();
       await assertProof(page, view, edge.key);
-      await expect(graph(page, layout === "Layered evaluation").locator(`.react-flow__edge[data-id="${edge.key}"]`)).toHaveClass(/selected/);
+      await expect(graph(page, layout === "2.5D layers").locator(`.react-flow__edge[data-id="${edge.key}"]`)).toHaveClass(/selected/);
     }
   }
   await page.locator(`.incident-timeline button[data-record-key="${worker.key}"]`).click();
@@ -131,12 +131,12 @@ test("actual sampled evidence preserves exact IDs, source proofs, selection and 
   expect(filtered.nodes.length).toBeLessThan(view.nodes.length);
   expect(filtered.edges.length).toBeGreaterThan(0);
   expect(filtered.edges.length).toBeLessThan(view.edges.length);
-  for (const layout of ["Graph and timeline", "Layered evaluation", "Evidence list", "Layered evaluation"] as const) {
+  for (const layout of ["Graph and timeline", "2.5D layers", "Evidence list", "2.5D layers"] as const) {
     await page.getByRole("button", { name: layout, exact: true }).click();
     await expect(page.locator(".filter-active")).toHaveText("Time filter active");
     await expect(page.getByRole("checkbox", { name: "Include unknown event times", exact: true })).not.toBeChecked();
     await assertProof(page, filtered, worker.key);
-    if (layout !== "Evidence list") await assertProjection(page, filtered, layout === "Layered evaluation");
+    if (layout !== "Evidence list") await assertProjection(page, filtered, layout === "2.5D layers");
     else await expect(page.locator(`.evidence-list button[data-record-key="${worker.key}"]`)).toHaveAttribute("aria-pressed", "true");
     expect((await snapshot(page)).case).toEqual(value);
   }
@@ -151,7 +151,8 @@ test("actual sampled evidence preserves exact IDs, source proofs, selection and 
   await page.getByRole("tab", { name: "Evidence", exact: true }).click();
   for (const layout of T16_LAYOUTS) {
     await page.getByRole("button", { name: layout, exact: true }).click();
-    await assertProjection(page, view, layout === "Layered evaluation");
+    await assertProjection(page, filtered, layout === "2.5D layers");
+    await assertProof(page, filtered, worker.key);
   }
   const advanced = (await snapshot(page)).case;
   expect(advanced.evidence).toEqual(value.evidence);
@@ -200,7 +201,7 @@ test("390px reduced-motion evidence supports reachable reading zoom, keyboard se
   await page.emulateMedia({ reducedMotion: "reduce" });
   const value = await actualCase(page, "on");
   const view = buildEvidenceView(value);
-  const button = page.getByRole("button", { name: "Layered evaluation", exact: true });
+  const button = page.getByRole("button", { name: "2.5D layers", exact: true });
   await assertProjection(page, view, false);
   const baselineLabels = await labelSizes(graph(page, false));
   await graph(page, false).screenshot({ path: testInfo.outputPath("actual-on-mobile-2d.png") });
@@ -225,12 +226,25 @@ test("390px reduced-motion evidence supports reachable reading zoom, keyboard se
   const layeredReading = await readableZoom(graph(page, true));
   const pane = graph(page, true).locator(".react-flow__pane");
   await pane.scrollIntoViewIfNeeded();
-  const bounds = (await pane.boundingBox())!;
+  // Find an actual blank pane hit target. The production renderer has a
+  // bottom-left reading toolbar where the old fixed drag coordinate landed.
+  const panPoint = await pane.evaluate(element => {
+    const bounds = element.getBoundingClientRect();
+    for (const horizontal of [0.03, 0.97, 0.5]) {
+      for (const vertical of [0.2, 0.4, 0.6]) {
+        const x = bounds.left + bounds.width * horizontal;
+        const y = bounds.top + bounds.height * vertical;
+        if (document.elementFromPoint(x, y) === element) return { x, y };
+      }
+    }
+    return null;
+  });
+  if (!panPoint) throw new Error("No visible blank canvas point is available for the pointer-pan check.");
   const viewport = graph(page, true).locator(".react-flow__viewport");
   const beforePan = await viewport.getAttribute("style");
-  await page.mouse.move(bounds.x + 12, bounds.y + bounds.height - 18);
+  await page.mouse.move(panPoint.x, panPoint.y);
   await page.mouse.down();
-  await page.mouse.move(bounds.x + 50, bounds.y + bounds.height - 48, { steps: 8 });
+  await page.mouse.move(panPoint.x + 38, panPoint.y + 30, { steps: 8 });
   await page.mouse.up();
   await expect(viewport).not.toHaveAttribute("style", beforePan!);
   const inspectorTextPx = await inspector(page).locator(":scope > p").first().evaluate(element => Number.parseFloat(getComputedStyle(element).fontSize));
@@ -242,7 +256,7 @@ test("390px reduced-motion evidence supports reachable reading zoom, keyboard se
   expect(await page.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches)).toBe(true);
   const motion = await graph(page, true).evaluate(element => element.getAnimations({ subtree: true }).filter(animation => animation.playState === "running").length);
   expect(motion).toBe(0);
-  for (const layout of ["Evidence list", "Graph and timeline", "Layered evaluation"]) {
+  for (const layout of ["Evidence list", "Graph and timeline", "2.5D layers"]) {
     await page.getByRole("button", { name: layout, exact: true }).focus(); await page.keyboard.press("Enter");
     await expect(inspector(page)).toHaveAttribute("data-selection-key", key);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
@@ -254,10 +268,10 @@ test("390px reduced-motion evidence supports reachable reading zoom, keyboard se
   await attachJson(testInfo, "accessibility-boundary.json", { viewport: 390, reducedMotion: true, initialOverview: { baseline2DMinPx: Math.min(...baselineLabels), layeredMinPx: Math.min(...renderedLabels), allInitialLabelsAtLeast12Px: Math.min(...baselineLabels, ...renderedLabels) >= 12 }, reachableReadingZoom: { baseline2D: baselineReading, layered: layeredReading }, inspectorTextPx, rawSourceTextPx, screenReaderUserStudy: "not performed", participantTrials: 0, measurement: "Automated user-control action counts; not human task time or ease. Initial overview limitation remains explicit." });
 });
 
-test("a failed experimental renderer keeps the shared record list and source inspector", async ({ page }) => {
-  await page.route("**/experiments/t16/LayeredCanvas.tsx*", route => route.abort("connectionfailed"));
+test("a failed optional layered renderer keeps the shared record list and source inspector", async ({ page }) => {
+  await page.route("**/src/LayeredCanvas.tsx*", route => route.abort("connectionfailed"));
   const value = await actualCase(page, "on");
-  await page.getByRole("button", { name: "Layered evaluation", exact: true }).click();
+  await page.getByRole("button", { name: "2.5D layers", exact: true }).click();
   await expect(page.getByText("The graph could not be displayed. All records remain available in the list.", { exact: true })).toBeVisible();
   await page.locator(".evidence-list button[data-record-key]").last().click();
   await assertProof(page, buildEvidenceView(value), buildEvidenceView(value).nodes.at(-1)!.key);
@@ -266,7 +280,7 @@ test("a failed experimental renderer keeps the shared record list and source ins
   expect((await snapshot(page)).case).toEqual(value);
 });
 
-test("automated performance: actual sampling on/off and synthetic 128 share 3 warm-up and 20 measured trials", async ({ page }, testInfo) => {
+test("automated performance: actual captures and authored fixtures share 3 warm-up and 20 measured trials", async ({ page }, testInfo) => {
   test.setTimeout(180_000);
   const reports = [];
   for (const sampling of ["on", "off"] as const) {
@@ -277,19 +291,19 @@ test("automated performance: actual sampling on/off and synthetic 128 share 3 wa
     await attachJson(testInfo, `${report.material}.json`, report);
     expect.soft(report.performanceGuard.passed, `${report.material}: layered selection p95 engineering guard`).toBe(true);
   }
-  const synthetic = createEvidenceGraphFixture(128);
-  await page.evaluate(value => sessionStorage.setItem("whyscope.case-session.v1", JSON.stringify({ version: 1, case: value, persistence: "tab", revision: null, dirty: true, pendingSave: null })), synthetic);
-  // The preceding off-capture already uses #view=advanced. Explicit reload is
-  // required: a fragment-only navigation can retain the old in-memory case.
-  await page.reload();
-  await page.getByRole("tab", { name: "Evidence", exact: true }).click();
-  // Wait for restored fixture material, not only the prior case's tab button.
-  // Restoration can replace the workspace and reset its presentation state.
-  await assertProjection(page, buildEvidenceView(synthetic), false);
-  const report = await benchmarkT16(page, synthetic, "synthetic-128");
-  reports.push(report);
-  expect((await snapshot(page)).case).toEqual(synthetic);
-  await attachJson(testInfo, `${report.material}.json`, report);
-  expect.soft(report.performanceGuard.passed, "synthetic-128: layered selection p95 engineering guard").toBe(true);
+  const architecture = createArchitectureDemoCase({ caseId: "architecture-performance", ownerId: "architecture-performance-owner", retention: "session" });
+  architecture.displayMode = "advanced";
+  for (const { fixture, material } of [{ fixture: createEvidenceGraphFixture(128), material: "synthetic-128" }, { fixture: architecture, material: "authored-four-layer" }] as const) {
+    await page.evaluate(value => sessionStorage.setItem("whyscope.case-session.v1", JSON.stringify({ version: 1, case: value, persistence: "tab", revision: null, dirty: true, pendingSave: null })), fixture);
+    // Explicit reload avoids a fragment-only navigation retaining the old case.
+    await page.reload();
+    await page.getByRole("tab", { name: "Evidence", exact: true }).click();
+    await assertProjection(page, buildEvidenceView(fixture), false);
+    const report = await benchmarkT16(page, fixture, material);
+    reports.push(report);
+    expect((await snapshot(page)).case).toEqual(fixture);
+    await attachJson(testInfo, `${report.material}.json`, report);
+    expect.soft(report.performanceGuard.passed, `${material}: layered selection p95 engineering guard`).toBe(true);
+  }
   console.log(`T16 controlled automated timings (not human task time): ${JSON.stringify(reports.map(({ material, renderedGraphNodes, renderedGraphEdges, conditions, performanceGuard }) => ({ material, renderedGraphNodes, renderedGraphEdges, conditions, performanceGuard })))}`);
 });

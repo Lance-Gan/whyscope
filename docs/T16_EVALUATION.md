@@ -1,3 +1,57 @@
+# T16 — production optional layered workspace verification
+
+Updated2026-11-21. The expanded T16/T17 authorization approves delivering an optional view; it supersedes the original adopt/reject-only gate. Default2D and the same diagnostic engine remain. Human task timing/correctness/clarity are **unmeasured**. The earlier experiment below is retained as historical evidence, not reused as a fresh production result.
+
+## Implemented scope and boundaries
+
+- Both renderers now display every canonical record when the case has sourced relationships, including disconnected records. Actual sampling-on:6nodes/4links; authored four-layer example:8nodes/5links. The earlier endpoint-only5node experiment is a different presentation and its numbers are not directly substituted.
+- Four layers use strict optional supplied component declarations, with named sources and inherited provenance. Missing roles stay Unassigned; inconsistent/incomplete declarations stay Mixed. Actual T13 telemetry has no role declarations. No layer is inferred from a service name.
+- The cross-layer example is explicitly authored/simulated, with authored times/trace context. Browser HTTP and queue records stay disconnected. It is not real runtime telemetry or evidence of a repaired system. Existing three captured examples are preserved.
+- 2D/2.5D/list share canonical selection, time/source/layer filtering, inspector and timeline. Guided keeps its simpler source reader; returning to Advanced restores presentation state. Collapse affects canvas only and selected hidden layers expand; source/list/timeline remain available.
+- Recorded error paths use explicit trace links and structured error status. Related scope uses bounded explicit/computed associations, excluding time/suggested links by default. Scope/bounds/unknowns are disclosed. Neither geometry nor traversal claims causality, propagation or a complete blast radius.
+- Safe report projections retain declared component metadata after redaction, excluding raw captures. View interactions do not change case evidence, permissions or check history. No dependency/MCP/Skill added.
+
+## Equivalent-task and browser evidence
+
+Production focused suite initially **7/7 PASS (15.3s)**; the added isolated-layer regression is included in the final **117/117 full browser PASS (1.0m)**. Tasks in both layouts inspect exact records/source bytes, traverse the same link proofs, filter the same event-time/source/layer subset, preserve selection across modes, follow recorded error ancestry (3records/2links), explore related scope (6records/5links), and retain disconnected unknowns. These are automated correctness/interoperation tasks, not participant comprehension or task-time measurements.
+
+Actual local OTel sampling-on/off integrations pass: sampling-off yields0spans/2logs and no inferred trace graph. Save/reload/report/delete preserve component declarations, original bytes, provenance and relations. A deliberately aborted layered chunk recovers through the evidence list and2D. Keyboard selection, visible focus, reduced motion, true390px and no page overflow pass.
+
+Chrome DevTools actual1440×1000 and390×844 review completed; final production screenshots were separately captured and visually reviewed:
+
+- `visual-review/t16-production-2d-desktop.png`
+- `visual-review/t16-production-layered-desktop.png`
+- `visual-review/t16-production-layer-focus.png`
+- `visual-review/t16-production-layered-mobile.png`
+
+The mobile default layered label is13.5px versus2D overview8.383px. Layered readable framing uses0additionalZoom-in actions;2D needs2 to reach12.07px in the controlled actual-telemetry case. ExplicitOverview trades detail for orientation;pan/layer focus/source list remain necessary for larger diagrams. No claim that all layers are simultaneously readable on a narrow screen. Existing2D overview and dense workspace typography remain T17 refinement work.
+
+## Engineering performance
+
+Same immutable case and timing boundary in both conditions;3warm-up and20measured paired trials per condition, alternating order. Headless Chromium on the local machine;performance.now from programmatic action to matching DOM plus2animationframes. These are warm-mount/selection proxies, not field INP, screen-paint instrumentation or human speed.
+
+| Material | Graph nodes/links | Mount p95 ms 2D / layered | Selection p95 ms 2D / layered | Guard |
+| --- | --- | --- | --- | --- |
+| Actual local sampling-on | 6/4 | 58.0 /59.8 | 52.9 /51.0 | PASS |
+| Actual sampling-off, same list fallback | 0/0 | 40.1 /40.1 | 51.7 /51.6 | PASS; no visualization gain |
+| Authored four-layer fixture | 8/5 | 57.4 /57.6 | 51.7 /51.7 | PASS |
+| Synthetic stress fixture | 128/127 | 141.4 /135.1 | 116.0 /83.1 | PASS |
+
+Guard: layered selectionp95≤max(2Dp95×1.2,2Dp95+50ms). All successful samples retained; no human participant trial included. Reviewable measurements with all successful samples and no raw captures are in `visual-review/t16-production-measurements.json`. Final private benchmark artifacts are in `.cache/t16-production-evaluation-optimized`; earlier failed and exploratory runs are separately retained. Results describe this local run, not a guarantee across devices.
+
+## Commands, failures and outcome
+
+- `npm run check`: **PASS**,340/340core/API tests, typecheck/lint and web/extension builds. Final accessible-name/selected-example corrections rechecked with typecheck/lint/build.
+- Focused production suite initially6/7: exact label matching exposed select accessible names that included option text; explicit names fixed and7/7rerun passed.
+- Dedicated evaluation initially7/8, including all4performance guards and3explicitly automated study-instrument tests. Mobile drag started on the new toolbar; the test now locates a verified blank pane point. Focused mobile rerun **1/1PASS(4.0s)** with actual mouse drag and transform assertion; product unchanged. A later frozen-source full run is separately recorded below.
+- A subsequent synthetic128 guard failed: layered selectionp95=133.3ms versus2D67.8ms, limit117.8ms. Fixed repeated description/SVG/node/edge reconstruction on unchanged records: stable base data and unchanged object identity are reused, while all128canonical nodes remain present. No threshold was relaxed. Final full dedicated run **8/8PASS(1.1m)**, including all4performance guards, source parity, keyboard/mobile and recorder instrumentation. Failed raw data remains in `.cache/t16-production-evaluation-preoptimization`.
+- Full ordinary suite initially115/116: the added exploration row pushed the default sample timeline below the first viewport. Moved the closed disclosure into the existing toolbar; focused layout+layer suite18/18PASS. Review also corrected isolated-layer rendering, hidden-link wording and hop-depth wording, with a new regression. Final frozen-source full browser regression: **117/117 PASS (1.0m)**, zero retries.
+- Build retains existing nonblocking ReactFlow directive and main-chunk warnings. Production optional chunk10.32kB/gzip3.97kB plusCSS4.53kB/gzip1.38kB; main535.81kB/gzip156.61kB. No recorder is shipped in production; no study is presented as real analysis.
+
+**Bounded recommendation:** ship optional declared-layer exploration alongside default2D/list, with explicit unknowns and readable focus. Verified advantages are functional layer organization/filtering and immediately readable layered mobile labels. Broader comprehension/efficiency advantage is unmeasured. T17 will refine density, navigation and onboarding; no full3D or independent investigation engine is warranted.
+
+---
+
 # T16 — layered investigation evaluation
 
 Historical experiment status: **technically verified; human comparison unmeasured/inconclusive**. The subsequent2026-11-21 user authorization explicitly approves optional2.5D implementation and expandedT17; see EXPERIENCE_UPGRADE.md. It supersedes this experiment’s adoption-only gate, not the recorded outcomes. No human result is invented. This historical report does not certify the expandedT16 delivery.

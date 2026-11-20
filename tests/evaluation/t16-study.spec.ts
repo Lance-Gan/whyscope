@@ -15,9 +15,9 @@ async function prepareStudy(page: Page) {
   await page.getByLabel("Your familiarity with diagnostics", { exact: true }).selectOption("some");
   await page.getByLabel("Input method for both conditions", { exact: true }).selectOption("pointer-and-keyboard");
   await page.getByRole("button", { name: "Explore 2D · untimed", exact: true }).click();
-  await expect(page.getByRole("group", { name: "Evidence graph", exact: true })).toHaveAttribute("data-graph-nodes", "5");
+  await expect(page.getByRole("group", { name: "Evidence graph", exact: true })).toHaveAttribute("data-graph-nodes", "6");
   await page.getByRole("button", { name: "Explore layered · untimed", exact: true }).click();
-  await expect(page.getByRole("group", { name: "Layered evidence graph", exact: true })).toHaveAttribute("data-graph-nodes", "5");
+  await expect(page.getByRole("group", { name: "Layered evidence graph", exact: true })).toHaveAttribute("data-graph-nodes", "6");
   await page.getByRole("checkbox", { name: /I gave both layouts equal untimed/ }).click();
   await expect(page.getByRole("button", { name: "Prepare task · untimed", exact: true })).toBeVisible();
 }
@@ -37,8 +37,8 @@ test("INSTRUMENT ONLY: eight timed submissions preserve fixed material, actual a
     expect((await readStudy(page)).active.condition).toBe(expectedCondition);
     await page.getByRole("button", { name: "Select event: whyscope-demo-worker · log", exact: true }).click();
     if (index % 4 === 3) {
-      await page.getByRole("button", { name: expectedCondition === "graph" ? "Layered evaluation" : "Graph and timeline", exact: true }).click();
-      await page.getByRole("button", { name: expectedCondition === "graph" ? "Graph and timeline" : "Layered evaluation", exact: true }).click();
+      await page.getByRole("button", { name: expectedCondition === "graph" ? "2.5D layers" : "Graph and timeline", exact: true }).click();
+      await page.getByRole("button", { name: expectedCondition === "graph" ? "Graph and timeline" : "2.5D layers", exact: true }).click();
       await page.getByRole("button", { name: "Evidence list", exact: true }).click();
     }
     await page.getByLabel("Your answer and evidence references (English or 中文)", { exact: true }).fill(ANSWER);

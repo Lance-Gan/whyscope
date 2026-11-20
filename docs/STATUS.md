@@ -1,7 +1,7 @@
 # WhyScope — rolling state
 
 Updated: 2026-11-21 (Asia/Shanghai)
-Current batch: expanded T16/T17 — checkpoint1 research/audit verified, commit/push being recorded
+Current batch: expanded T16/T17 — checkpoint2 T16 VERIFIED; commit/push being recorded
 Branch: feat/investigation-experience
 Accepted base: 854d7125b6450dbd5ba96ae9a21056193cb4e986 (latest main, re-fetched)
 Approved remote: https://github.com/Lance-Gan/whyscope.git — PRIVATE
@@ -10,12 +10,23 @@ Boundary: newly authorized autonomous T16→expandedT17 ONLY; optional2.5D deliv
 ## Active upgrade checkpoint
 
 - Read the complete new user attachment. Updated T16 and created previously absent T17 card; documented the6checkpoints in EXPERIENCE_UPGRADE.md and the bounded AGENTS/product/quality-gate amendments. Earlier stop-after-T16 and experiment-only adoption gate are superseded by explicit user authorization.
-- Re-fetched main854d712 and rechecked T15 ancestry and PR8MERGED. Created feat/investigation-experience without discarding prior files. Earlier experiment branch and its measured artifacts remain available; all changes are still uncommitted at this point.
+- Re-fetched main854d712 and rechecked T15 ancestry and PR8MERGED. Created feat/investigation-experience without discarding prior files. Earlier experiment branch and its measured artifacts remain available; checkpoint1 is committed/pushed as 958847bf4373627379f3863472f3e53b90f3c81b with exact remote SHA verified.
 - Research of all7official enterprise UI operation/design documents completed; Investigation desk selected over Atlas-first. External public DevTools navigation was blocked by configured policy; official image/PDF tools supplied no viewable pixels, so no external hands-on/pixel study is claimed. Current WhyScope1440/390 rendering actually inspected and3before screenshots retained; auth/persistence audited. Existing core has no architecture-role field, so4layers cannot be inferred from service names. Add only explicit optional declarations and clearly labeled authored fixtures, preserving unknowns and all existing edges.
 - Existing guest store/session has owner isolation and explicit saved cases but no history browser; no Google configuration or auth dependency appears in tracked source. Prepare optional official GIS and document missing owned clientID/live testing; no billing or unrelated provider.
 - No new human timing/answers were received. Preserve the prior experiment as technically verified but human-inconclusive; the new implementation authorization no longer waits for that old adoption decision. Do not claim feedback or live Google verification.
 - Checkpoint1 scope/secret-pattern review and diff whitespace checks pass; dependencies unchanged. Existing verified development experiment and its honest unmeasured-human report are preserved with this baseline. Account/history and layer contracts documented before implementation.
-- Next action: commit/push verified checkpoint1, then implement the optional T16 workspace.
+- Next action: implement and verify the optional T16 workspace; checkpoint1 958847b is synchronized.
+
+## Checkpoint2 T16 acceptance
+
+- Optional production2.5D and strict declared component metadata implemented; same canonical engine/selection/time/source/layer state, bounded trace-error/related exploration, source inspection and 2D/list recovery. Clearly authored8record/5link fixture keeps browser/queue disconnected; actual T13 roles remain Unassigned.
+- `npm run check`: **340/340 core/API tests**, typecheck/lint and web/extension builds PASS. Final UI optimization rechecked with typecheck/lint/build and6focused helper tests. Full browser regression **117/117 PASS (1.0m)**, zero retries, including8production layered cases and all109previous cases.
+- Dedicated frozen-source evaluation **8/8 PASS (1.1m)**, including4performance materials, actual sampling-on/off, source/mode/filter parity, mobile/keyboard/reduced-motion and3explicitly automated recorder-instrument checks. No human measurements were received or inferred.
+- Actual Chrome DevTools1440/390 and final production screenshot review completed. No page overflow; layered default labels13.5px versus2D overview8.383px,0versus2zoom-in actions for ≥12px. Production has0study panels; initial anonymous401 precedes session establishment.
+- Fixed first-viewport timeline displacement by moving exploration disclosure into the existing toolbar; isolated Frontend layers now remain inspectable without fabricated links. Hidden-link labels and hop-depth wording corrected. All source proofs, case/permission state and meaningful simple workflows remain.
+- Synthetic128 initially failed p95 guard133.3ms vsbound117.8ms. Reused unchanged node descriptions/data/SVG/edge objects while retainingall128nodes. Final2D/layered selectionp95=116.0/83.1ms, all4guardsPASS; actual-on52.9/51.0ms. Retained failed runs separately; no threshold relaxation or fabricated participant benefit. Reviewable samples/screenshots and detailed limits in T16_EVALUATION.md.
+- No new dependency/MCP/Skill. Google/live external AI remain unconnected; account/history implementation has not begun. Desktop/mobile density and existing2Doverview refinement remain in approved T17.
+- Next: commit/push verified checkpoint2, then implement checkpoint3 accounts/history. One final PR only after the full authorized T16/T17 batch; no auto-merge.
 
 ## Historical T16 experiment (superseded adoption gate, results retained)
 
@@ -88,4 +99,4 @@ Boundary: newly authorized autonomous T16→expandedT17 ONLY; optional2.5D deliv
 
 ## Next action
 
-Commit/push checkpoint1 and continue optional T16 implementation under the approved batch.
+Commit/push verified T16 checkpoint2, then continue checkpoint3 accounts/history under the approved batch.

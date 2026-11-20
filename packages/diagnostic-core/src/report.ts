@@ -75,6 +75,7 @@ export function buildDiagnosticReport(input: unknown) {
       id: safeId(evidence.id), link: localLink("evidence", evidence.id), kind: evidence.kind, provenance: evidence.epistemicState,
       eventTime: evidence.occurredAt, collectedAt: evidence.collectedAt, sourceIds: safeIds(evidence.sourceIds),
       scope: safeText(evidence.scope), qualityFlags: evidence.qualityFlags, derivedFrom: safeRefs(evidence.derivedFrom), rawContent: "omitted" as const,
+      ...(evidence.component ? { component: { layer: evidence.component.layer, kind: evidence.component.kind, name: safeText(evidence.component.name) } } : {}),
     })),
     sources: value.dataSources.map(source => ({
       id: safeId(source.id), link: localLink("source", source.id), label: safeText(source.label), kind: source.kind, origin: source.origin,

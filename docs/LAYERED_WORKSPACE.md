@@ -1,6 +1,6 @@
 # Layered investigation workspace — implementation contract
 
-Status: **planned, before implementation**, 2026-11-21. The user's T16/T17
+Status: **implemented and verified**, 2026-11-21. The user's T16/T17
 authorization approves an optional production 2.5D view alongside 2D. This
 document defines that view; it does not claim implemented features, human
 performance gains or completed verification. The earlier development experiment
@@ -83,7 +83,7 @@ the selection.
 
 ## Shared state and exploration
 
-`EvidenceWorkspace` owns the selected canonical key, time and source filters,
+`App` retains per-case presentation state above `EvidenceWorkspace`, including the selected canonical key, time and source filters,
 layer filter, and exploration focus. Both renderers consume that state. Switching
 2D/2.5D, Guided/Advanced or list views preserves the case, permissions, selected
 source, filter and diagnostic progress. No independent graph model or second
@@ -131,7 +131,7 @@ investigation action depends on depth or animation.
 
 ## Ownership and verification
 
-Planned renderer ownership: production `LayeredCanvas.tsx` and its stylesheet,
+Renderer ownership: production `LayeredCanvas.tsx` and its stylesheet,
 pure presentation helpers and focused unit tests. Workspace integration,
 shared state, 2D highlighting and inspector metadata remain with the workspace
 owner. The core owner implements the optional schema, redaction/validation,
@@ -157,4 +157,4 @@ Implementation acceptance requires actual results for:
   implementation authorization does not manufacture evidence of benefit.
 
 Record executed commands, screenshots, outcomes and unresolved limits in the
-task evaluation and status documents. This contract is not a passed test gate.
+task evaluation and status documents. Executed results and remaining gates are recorded in T16_EVALUATION.md; this contract alone is not test evidence.

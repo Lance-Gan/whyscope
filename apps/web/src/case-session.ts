@@ -8,6 +8,7 @@ import {
   createCaseFromRepairCapture,
   appendRepairCapture,
   createDemoCase,
+  createArchitectureDemoCase,
   getCasePlanObservationId,
   parseDiagnosticCase,
   redactDiagnosticText,
@@ -46,6 +47,7 @@ export interface CaseSession {
   getState(): SessionState;
   initialize(options?: { caseId?: string }): Promise<SessionState>;
   createDemo(id: DemoId): SessionState;
+  createArchitectureDemo(): SessionState;
   intake(text: unknown, options?: { environment?: string; sourceLabel?: string }): SessionState;
   intakeBrowser(capture: unknown): SessionState;
   intakeTelemetry(capture: unknown): SessionState;
@@ -292,6 +294,10 @@ export function createCaseSession(options: CaseSessionOptions = {}): CaseSession
     createDemo(id) {
       assertEditable();
       return replaceLocal(createDemoCase(id, { caseId: `case-${newId()}`, ownerId: ownerId ?? localOwner, retention: "session", recordedAt: now() }));
+    },
+    createArchitectureDemo() {
+      assertEditable();
+      return replaceLocal(createArchitectureDemoCase({ caseId: `case-${newId()}`, ownerId: ownerId ?? localOwner, retention: "session", recordedAt: now() }));
     },
     intake(text, inputOptions = {}) {
       assertEditable();
