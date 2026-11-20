@@ -5,6 +5,10 @@ import {
 } from "@whyscope/diagnostic-core";
 
 const EvidenceCanvas = lazy(() => import("./EvidenceCanvas.tsx"));
+// Evaluation-only imports are removed by the production build, even with the flag set.
+const t16Enabled = import.meta.env.DEV && import.meta.env.VITE_WHY_SCOPE_T16 === "1";
+const LayeredCanvas = t16Enabled ? lazy(() => import("./experiments/t16/LayeredCanvas.tsx")) : null;
+const StudyPanel = t16Enabled ? lazy(() => import("./experiments/t16/StudyPanel.tsx").then(module => ({ default: module.StudyPanel }))) : null;
 type View = ReturnType<typeof buildEvidenceView>;
 type Selection = NonNullable<ReturnType<typeof getEvidenceSelection>>;
 const relationLabels = {
@@ -81,8 +85,9 @@ function Workspace({ value, compact, onReady, onStartCheck }: { value: Diagnosti
   useEffect(() => { onReady?.(); }, [onReady]);
   const id = useId();
   const readerHeading = useRef<HTMLHeadingElement>(null);
+  const studyEpoch = /* @__PURE__ */ useRef(0);
   const view = useMemo(() => buildEvidenceView(value), [value]);
-  const [display, setDisplay] = useState<"graph" | "list">("graph");
+  const [display, setDisplay] = useState<"graph" | "list" | "layered">("graph");
   const [selectionKey, setSelectionKey] = useState<string | null>(() => view.nodes[0]?.key ?? null);
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
@@ -94,6 +99,11 @@ function Workspace({ value, compact, onReady, onStartCheck }: { value: Diagnosti
   const select = useCallback((key: string) => setSelectionKey(key), []);
   const activeKey = selected?.key ?? null;
   const list = <RecordList view={filtered} selection={activeKey} select={select} />;
+  const prepareStudy = (next: "graph" | "layered") => {
+    studyEpoch.current += 1;
+    setFrom(""); setTo(""); setIncludeUnknown(true); setFilter({ includeUnknown: true }); setFilterError("");
+    setSelectionKey(view.nodes[0]?.key ?? null); setDisplay(next);
+  };
 
   function applyFilter(event: FormEvent) {
     event.preventDefault();
@@ -110,9 +120,11 @@ function Workspace({ value, compact, onReady, onStartCheck }: { value: Diagnosti
     <header className="evidence-toolbar"><div><h3>Investigation canvas</h3><p className="field-hint">Select a record to trace it to its source.</p></div>
       <div className="evidence-view-switch" role="group" aria-label="Evidence display">
         <button type="button" aria-pressed={display === "graph"} onClick={() => setDisplay("graph")}>Graph and timeline</button>
+        {t16Enabled && <button type="button" aria-pressed={display === "layered"} onClick={() => setDisplay("layered")}>Layered evaluation</button>}
         <button type="button" aria-pressed={display === "list"} onClick={() => setDisplay("list")}>Evidence list</button>
       </div>
     </header>
+    {StudyPanel && <Suspense fallback={null}><StudyPanel value={value} selectedKey={activeKey} display={display} filter={filter} onPrepare={prepareStudy} /></Suspense>}
     <div className="evidence-tools"><details className="time-controls"><summary>Filter by event time</summary><form className="evidence-time-filter" onSubmit={applyFilter} aria-label="Filter by event time">
       <label htmlFor={`${id}-from`}>From (UTC)<input id={`${id}-from`} type="datetime-local" step="0.001" value={from} onChange={event => setFrom(event.target.value)} /></label>
       <label htmlFor={`${id}-to`}>To (UTC)<input id={`${id}-to`} type="datetime-local" step="0.001" value={to} onChange={event => setTo(event.target.value)} /></label>
@@ -127,7 +139,7 @@ function Workspace({ value, compact, onReady, onStartCheck }: { value: Diagnosti
     {view.excludedRelationIds.length > 0 && <p className="field-hint">{view.excludedRelationIds.length} {view.excludedRelationIds.length === 1 ? "relationship lacks" : "relationships lack"} supporting evidence and {view.excludedRelationIds.length === 1 ? "is" : "are"} not drawn.</p>}
     <div className="evidence-layout"><div className="evidence-overview">
       {display === "list" ? list : filtered.graphSupported ? <>
-        <CanvasBoundary fallback={list}><Suspense fallback={<><p role="status">Loading the evidence graph. The record list is available now.</p>{list}</>}><EvidenceCanvas view={filtered} selectedKey={activeKey} onSelect={select} /></Suspense></CanvasBoundary>
+        <CanvasBoundary key={t16Enabled ? `${display}:${studyEpoch.current}` : undefined} fallback={list}><Suspense fallback={<><p role="status">Loading the evidence graph. The record list is available now.</p>{list}</>}>{display === "layered" && LayeredCanvas ? <LayeredCanvas view={filtered} selectedKey={activeKey} onSelect={select} /> : <EvidenceCanvas view={filtered} selectedKey={activeKey} onSelect={select} />}</Suspense></CanvasBoundary>
         <div className="graph-legend" aria-label="Relationship legend">{[...new Set(filtered.edges.map(edge => edge.kind))].map(kind => <span key={kind} className={`legend-${kind}`}>{relationLabels[kind]}</span>)}<span>Associations, not proven causes</span></div>
       </> : <><p className="graph-empty">{view.graphSupported ? "No sourced relationships remain in this filter. Inspect the matching records below." : "This capture has no sourced relationships to draw. Inspect its evidence without inventing a graph."}</p>{list}</>}
     {selected && <div className="selected-source-shortcut"><p role="status" className="field-hint">Selected: {selected.label}</p><button type="button" onClick={() => { readerHeading.current?.focus({ preventScroll: true }); readerHeading.current?.scrollIntoView({ block: "start" }); }}>Open selected source</button></div>}

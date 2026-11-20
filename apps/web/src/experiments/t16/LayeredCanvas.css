@@ -1,0 +1,14 @@
+.t16-layer-note { margin: 0; padding: 10px 18px; color: var(--muted); font-size: 11px; line-height: 1.5; border-bottom: 1px solid var(--line); }
+.t16-layered-graph .react-flow__viewport-portal { z-index: -1; pointer-events: none; }
+.t16-service-planes, .t16-service-plane { position: absolute; pointer-events: none; }
+.t16-plane-face { fill: var(--paper); fill-opacity: .74; stroke: var(--stroke); stroke-width: 1; }
+.t16-plane-depth { fill: var(--selection); stroke: var(--stroke); stroke-width: 1; }
+.t16-plane-title { position: absolute; top: 23px; left: 28px; right: 15px; color: var(--ink); font-size: 12px; font-weight: 650; line-height: 1.25; overflow-wrap: anywhere; }
+.t16-service-plane[data-service-assignment="unknown"] .t16-plane-face,
+.t16-service-plane[data-service-assignment="mixed"] .t16-plane-face { stroke-dasharray: 5 4; }
+.t16-layered-graph .react-flow__node:focus-visible,
+.t16-layered-graph .react-flow__edge:focus-visible { outline: 3px solid var(--action); outline-offset: 4px; }
+.t16-layered-graph .react-flow__node { cursor: pointer; }
+@media (prefers-reduced-motion: reduce) {
+  .t16-layered-graph *, .t16-layered-graph *::before, .t16-layered-graph *::after { animation: none !important; transition: none !important; }
+}

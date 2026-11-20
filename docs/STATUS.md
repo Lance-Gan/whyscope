@@ -1,15 +1,35 @@
 # WhyScope — rolling state
 
-Updated: 2026-11-16 (Asia/Shanghai)
-Current task: Phase C / T15 — COMPLETE, verified and pushed; PR #8 OPEN for review
-Branch: feat/professional-diagnostics
-Historical WIP backup: wip/professional-diagnostics-t12 at018acec
-Accepted base: 66b83818e1cece1f5b95d214dfadd6c2b8a6c24f (main)
+Updated: 2026-11-21 (Asia/Shanghai)
+Current batch: expanded T16/T17 — checkpoint1 research/audit verified, commit/push being recorded
+Branch: feat/investigation-experience
+Accepted base: 854d7125b6450dbd5ba96ae9a21056193cb4e986 (latest main, re-fetched)
 Approved remote: https://github.com/Lance-Gan/whyscope.git — PRIVATE
-Prior B2 PR: https://github.com/Lance-Gan/whyscope/pull/7 — MERGED by user; merge CI43622338656 SUCCESS
-Boundary: authorized T12 → T15; STOP after T15; no T16/T17, live AI, auto-merge or production changes
+Boundary: newly authorized autonomous T16→expandedT17 ONLY; optional2.5D delivery approved; no paid services, external AI, auto-merge or deployment
 
-## Current Phase C progress
+## Active upgrade checkpoint
+
+- Read the complete new user attachment. Updated T16 and created previously absent T17 card; documented the6checkpoints in EXPERIENCE_UPGRADE.md and the bounded AGENTS/product/quality-gate amendments. Earlier stop-after-T16 and experiment-only adoption gate are superseded by explicit user authorization.
+- Re-fetched main854d712 and rechecked T15 ancestry and PR8MERGED. Created feat/investigation-experience without discarding prior files. Earlier experiment branch and its measured artifacts remain available; all changes are still uncommitted at this point.
+- Research of all7official enterprise UI operation/design documents completed; Investigation desk selected over Atlas-first. External public DevTools navigation was blocked by configured policy; official image/PDF tools supplied no viewable pixels, so no external hands-on/pixel study is claimed. Current WhyScope1440/390 rendering actually inspected and3before screenshots retained; auth/persistence audited. Existing core has no architecture-role field, so4layers cannot be inferred from service names. Add only explicit optional declarations and clearly labeled authored fixtures, preserving unknowns and all existing edges.
+- Existing guest store/session has owner isolation and explicit saved cases but no history browser; no Google configuration or auth dependency appears in tracked source. Prepare optional official GIS and document missing owned clientID/live testing; no billing or unrelated provider.
+- No new human timing/answers were received. Preserve the prior experiment as technically verified but human-inconclusive; the new implementation authorization no longer waits for that old adoption decision. Do not claim feedback or live Google verification.
+- Checkpoint1 scope/secret-pattern review and diff whitespace checks pass; dependencies unchanged. Existing verified development experiment and its honest unmeasured-human report are preserved with this baseline. Account/history and layer contracts documented before implementation.
+- Next action: commit/push verified checkpoint1, then implement the optional T16 workspace.
+
+## Historical T16 experiment (superseded adoption gate, results retained)
+
+- Verified Phase C PR #8 MERGED at2026-11-18T03:39:31Z; final T15 commit23eb9a18e1ab821f87ea48d3fd4a956e81658237 is an ancestor of latestmain854d712. Merge CI44231960411 SUCCESS; its product tree matches the completed Phase C head. Feature branch created from this accepted main.
+- Defined hypotheses, identical tasks, scoring/timing/exclusion rules and decision thresholds in T16_EVALUATION_PROTOCOL.md before prototype implementation. P01 agreed to participate; no actual human task result yet.
+- Development-only opt-in prototype in progress. Captured service grouping is presentation only: no inferred architecture tier, causal path, blast radius or missing telemetry. Canonical evidence/relationships, selection, timeline, inspector and 2D/list fallback remain shared.
+- Baseline production build actually run and saved privately in .cache/t16-production-before: PASS, 169 modules; main529.60kB/gzip154.44kB, EvidenceCanvas187.99kB/gzip61.01kB, EvidenceWorkspace13.46kB/gzip3.86kB. Existing chunk-size/ReactFlow notices remain nonblocking. No dependencies added.
+- `npm run test:unit`326/326 PASS after normal permission elevation for loopback listeners (initial sandbox EPERM recorded separately); typecheck/lint/web+extension build PASS. Four new pure layout tests cover exact endpoints, metadata-only grouping, unknown/mixed/no-edge controls and synthetic128 IDs.
+- Chrome DevTools actual1440 and emulated390 review completed. Desktop final labels12.439px; mobile full overview remains small (2D8.383px/layered5.843px), zoom reaches readable12px in2versus4 automated clicks. No mobile benefit claim. Keyboard/pan/reduced-motion/source/list checks pass. A temporary approval-service403 resolved on same-action retry; screenshot file writes were denied by MCP workspace configuration, while inline review worked.
+- Dedicated `npx playwright test --config playwright.t16.config.ts` **8/8 PASS (53.1s)**, zero retries, including three explicitly automated recorder-instrument checks (not human results). Fixed test-only fragment-navigation readiness after the synthetic fixture restore. Full ordinary `npm run test:e2e` **109/109 PASS (54.3s)**, zero retries. All3 local performance guards pass with3warm-ups/20measured trials per condition; actual5node selectionp95 is50.3ms2D/50.7mslayered. See T16_EVALUATION.md for honest failed/exploratory run notes.
+- P01 has been invited to the stable local experiment at http://127.0.0.1:4191/ with actual controlled telemetry. Task answers/times/clarity and sampling-off human control are still pending. Do not alter product source during timed trials. Existing preview4183 and its data are untouched.
+- Remaining: actual human comparison and sampling-off answer, measured decision, verified commit/push and review PR. This is not a completed milestone.
+
+## Historical Phase C record (completed; PR #8 subsequently merged)
 
 - Verified PR #7 merged at2026-11-14T17:39:59Z; final B2 commit1d1f245 is an ancestor of latestmain66b8381. Accepted-main CI passed. Clean feature branch created from this base.
 - Brief Chrome DevTools usability preflight found no critical functional issue; noncritical T17 candidates recorded in PHASE_C_USABILITY.md. No redesign begun.
@@ -68,4 +88,4 @@ Boundary: authorized T12 → T15; STOP after T15; no T16/T17, live AI, auto-merg
 
 ## Next action
 
-Review PR #8 and merge manually if accepted. Work is stopped after T15; T16/T17 require separate authorization.
+Commit/push checkpoint1 and continue optional T16 implementation under the approved batch.

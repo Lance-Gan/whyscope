@@ -1,5 +1,19 @@
 # WhyScope interface direction
 
+## Authorized T16/T17 direction — Investigation desk (2026-11-21)
+
+The new user-approved batch prioritizes visual quality and genuine investigation interaction. The previous practice tutorial and positive formative feedback remain valid historical work; they do not establish success for the new experience. Research and alternatives are documented in [ENTERPRISE_UI_RESEARCH.md](ENTERPRISE_UI_RESEARCH.md).
+
+**Selected structure:** explain WhyScope briefly beside an operable, explicitly simulated case preview. Home/History/Help provide quiet global navigation; Google account access is optional and secondary. The case header compresses context and next action above a central canvas, shared timeline and contextual source inspector. Retain the sequential Guided path for simple errors and direct Advanced access. The alternative atlas-first homepage was rejected because it repeats the earlier novice overload; use its focused spatial treatment only inside an investigation.
+
+**Visual direction:** refine the original geometric Trace W identity, with a deliberate heading scale and a warm-white workspace rather than repeated cards. Starting tokens for implementation: page `#F7F6F3`, canvas `#FBFAF8`, panel `#FFFEFC`, text `#242932`, secondary `#626B74`, accent `#416A8A`, subtle separators `#E7E4DE`, and stronger control stroke `#89949E`. Preserve clear error `#A34540`, warning `#80621E`, hypothesis/simulated `#725B86`, and verified `#2F6C5B` semantics; color never carries truth by itself. Contrast and actual rendered text must be verified before final acceptance.
+
+Use local system typography, approximately34px primary headings,20px section headings,14px body/controls and12px legible metadata. Monospace is for real identifiers, times and source text. A4px spacing base, restrained6–8px control corners, deliberate alignment and limited elevation keep the interface cohesive. Mobile controls aim for44px targets. Viewport-scaled graph labels require actual measurement, not just CSS font-size checks.
+
+**Functional design constraints:** optional2.5D uses supplied component declarations and shared state; missing roles stay Unassigned/Mixed. Readable layer focus replaces the tiny mobile fit-all view. History distinguishes explicitly saved local cases from unsaved tab work. The spotlight uses an actual45% overlay/cutout over existing controls, not a background recolor or substitute screenshot. Action steps advance only after real interactions; progress is distinct from diagnostic verification. Prefer existing React/browser primitives over a new tour package after the documented library comparison.
+
+Current before screenshots: [desktop home](visual-review/experience-before-home-desktop.png), [mobile home](visual-review/experience-before-home-mobile.png), [workspace](visual-review/experience-before-workspace-desktop.png). Observed weaknesses: passive homepage preview, canvas starting around y497 after an oversized orientation banner, no browsable history, and unreadable narrow graph overview. These are targets for the authorized implementation, not claims of completed fixes. Final tokens, screenshots and interaction outcomes will be recorded after checkpoint5/6.
+
 ## Homepage and practice tutorial — second T11 feedback (2026-11-15)
 
 The same user still could not tell what the product was or what to do from the
