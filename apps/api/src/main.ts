@@ -7,7 +7,8 @@ const port = Number(process.env["WHYSCOPE_API_PORT"] ?? "3080");
 if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error("WHYSCOPE_API_PORT must be an integer from 0 to 65535.");
 const store = await FileCaseStore.open(directory);
 try {
-  const api = await startApiServer({ store, port });
+  const googleClientId = process.env["WHYSCOPE_GOOGLE_CLIENT_ID"];
+  const api = await startApiServer({ store, port, ...(googleClientId ? { auth: { googleClientId } } : {}) });
   console.log(`WhyScope local API: ${api.origin} (private local files; no sharing or deployment)`);
   let stopping: Promise<void> | undefined;
   const shutdown = () => {

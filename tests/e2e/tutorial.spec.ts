@@ -147,8 +147,9 @@ test("a fresh workspace opened after practice contains no tutorial answers or ou
   await expect(page.getByRole("heading", { name: "API HTTP 500", exact: true })).toBeVisible();
   const value = (await snapshot(page))!.case;
   expect(value.epistemicState).toBe("simulated");
-  expect(value.evidence).toHaveLength(3);
-  expect(value.evidence[0]!.content).toBe(captureText);
+  expect(value.evidence).toHaveLength(8);
+  expect(value.evidence[0]!.content).toContain("AUTHORED SIMULATED architecture example");
+  expect(value.relations).toHaveLength(5);
   expect(value.stepResults).toEqual([]);
   expect(value.verifications).toEqual([]);
 });
@@ -178,8 +179,9 @@ test("a 390px keyboard user can inspect, answer and leave the tutorial without o
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   const start = page.getByRole("button", { name: "Start the tutorial", exact: true });
-  await expect(start).toBeInViewport();
+  await expect(start).toBeVisible();
   await tabTo(page, start);
+  await expect(start).toBeInViewport();
   await page.keyboard.press("Enter");
   await expect(page.locator("#tutorial-heading")).toBeFocused();
   await noOverflow(page);

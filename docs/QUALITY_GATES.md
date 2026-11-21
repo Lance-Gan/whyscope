@@ -23,6 +23,7 @@
 - Extension (T12) optional rights, negative host permissions and redaction verified on disposable Chrome profile.
 - OTel correlation (T13) uses valid shared trace identifiers; disallow time-only promotion to causality.
 - Fix verification (T15) ties test result/build/environment to original issue and maintains unknowns.
-- P2 2.5D (T16) build **only** after same-task controlled comparison to 2D; if no gain, archive experiment.
+- T16/T17 upgrade (explicit user authorization2026-11-21): deliver optional 2.5D with same-task comparison to default2D, canonical/provenance parity, readable responsive interaction and honest limitations. The approved implementation supersedes the older adopt/reject-only gate; missing human results remain unmeasured, never fabricated. See `TASKS/T16.md` and `docs/EXPERIENCE_UPGRADE.md`.
+- Expanded T17: guest/history/account ownership and migration security, interactive spotlight persistence/replay and keyboard controls, coherent desktop/mobile visual states, full regression and actual rendering review. Unconfigured live Google is documented as deferred, not passed by local mocks; independent work continues.
 
 Numbers, speed and confidence targets are **proposed evaluation criteria**, not claims of achieved performance.

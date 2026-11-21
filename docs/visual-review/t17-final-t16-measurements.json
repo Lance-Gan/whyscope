@@ -1,0 +1,1558 @@
+{
+  "method": "Final frozen product e08dc101ee61c9fcf0292cac4ac955edbb920638; 3 warmups and 20 measured paired trials per condition. DOM + two animation frames proxy, not human timing or field INP. All successful samples retained; no raw capture bodies.",
+  "accessibilityFieldNote": "initialOverview is the legacy recorder field for default framing; both default renderers now use readable framing. Explicit fit-all overview may use smaller labels.",
+  "accessibility": {
+    "viewport": 390,
+    "reducedMotion": true,
+    "initialOverview": {
+      "baseline2DMinPx": 13.499998474121094,
+      "layeredMinPx": 13.49999921075229,
+      "allInitialLabelsAtLeast12Px": true
+    },
+    "reachableReadingZoom": {
+      "baseline2D": {
+        "automatedZoomInActionCount": 0,
+        "minRenderedLabelPx": 13.499998474121094
+      },
+      "layered": {
+        "automatedZoomInActionCount": 0,
+        "minRenderedLabelPx": 13.49999921075229
+      }
+    },
+    "inspectorTextPx": 13,
+    "rawSourceTextPx": 12,
+    "screenReaderUserStudy": "not performed",
+    "participantTrials": 0,
+    "measurement": "Automated user-control action counts; not human task time or ease. Initial overview limitation remains explicit."
+  },
+  "reports": [
+    {
+      "material": "actual-sampling-on",
+      "comparisonVersion": "Production optional T16; all canonical records in graph-supported cases. Separate from the historical development-only layout.",
+      "caseSnapshotSha256": "b9d80c53572e1e9ffe18dd36e93b90ab22e0bb55019875fdc1cf2722d02bcbff",
+      "canonicalRecords": 6,
+      "renderedGraphNodes": 6,
+      "renderedGraphEdges": 4,
+      "fallbackOnly": false,
+      "provenance": "Actual controlled local telemetry; same immutable snapshot in both layouts.",
+      "environment": {
+        "browser": "159.0.8154.6",
+        "node": "v26.8.1",
+        "os": "darwin 25.6.0",
+        "cpu": "Apple M4",
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        },
+        "rendering": "Headless Chromium, deviceScaleFactor 1, default motion, no throttling, one evaluation worker"
+      },
+      "measurement": "Browser performance.now: programmatic display-button click to matching graph/fallback DOM and two animation frames; timeline-button click to matching inspector, timeline and selected graph node plus two frames. Initial render means warm layout mount from list, not page load. Same state and timing boundary in both conditions. Not human task time, field INP, or actual screen-paint instrumentation.",
+      "order": "3 warm-up paired blocks then 20 measured paired blocks; alternating 2D/layered block order; all successful samples retained, timeout fails test",
+      "participantTrials": 0,
+      "conditions": [
+        {
+          "layout": "Graph and timeline",
+          "initialRender": {
+            "n": 20,
+            "medianMs": 54.60000014305115,
+            "p95Ms": 67.30000019073486
+          },
+          "selection": {
+            "n": 20,
+            "medianMs": 49.60000014305115,
+            "p95Ms": 51.59999990463257
+          }
+        },
+        {
+          "layout": "2.5D layers",
+          "initialRender": {
+            "n": 20,
+            "medianMs": 53.44999980926514,
+            "p95Ms": 58.80000019073486
+          },
+          "selection": {
+            "n": 20,
+            "medianMs": 49.39999985694885,
+            "p95Ms": 51.59999990463257
+          }
+        }
+      ],
+      "samples": [
+        {
+          "layout": "Graph and timeline",
+          "trial": 1,
+          "warmup": true,
+          "renderMs": 51.80000019073486,
+          "selectionMs": 49.40000009536743
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 1,
+          "warmup": true,
+          "renderMs": 366.7000002861023,
+          "selectionMs": 49.90000009536743
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 2,
+          "warmup": true,
+          "renderMs": 50.09999990463257,
+          "selectionMs": 50.5
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 2,
+          "warmup": true,
+          "renderMs": 50.30000019073486,
+          "selectionMs": 48.700000286102295
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 3,
+          "warmup": true,
+          "renderMs": 52.799999713897705,
+          "selectionMs": 48.200000286102295
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 3,
+          "warmup": true,
+          "renderMs": 55.59999990463257,
+          "selectionMs": 51.09999990463257
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 1,
+          "warmup": false,
+          "renderMs": 57.5,
+          "selectionMs": 49.299999713897705
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 1,
+          "warmup": false,
+          "renderMs": 53.90000009536743,
+          "selectionMs": 49.40000009536743
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 2,
+          "warmup": false,
+          "renderMs": 51.799999713897705,
+          "selectionMs": 48.80000019073486
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 2,
+          "warmup": false,
+          "renderMs": 52.299999713897705,
+          "selectionMs": 48.200000286102295
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 3,
+          "warmup": false,
+          "renderMs": 51.59999990463257,
+          "selectionMs": 49.80000019073486
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 3,
+          "warmup": false,
+          "renderMs": 56.60000038146973,
+          "selectionMs": 50.19999980926514
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 4,
+          "warmup": false,
+          "renderMs": 55.40000009536743,
+          "selectionMs": 51.40000009536743
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 4,
+          "warmup": false,
+          "renderMs": 52.60000038146973,
+          "selectionMs": 49.89999961853027
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 5,
+          "warmup": false,
+          "renderMs": 55,
+          "selectionMs": 49.09999990463257
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 5,
+          "warmup": false,
+          "renderMs": 52.19999980926514,
+          "selectionMs": 48.80000019073486
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 6,
+          "warmup": false,
+          "renderMs": 57.09999990463257,
+          "selectionMs": 50
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 6,
+          "warmup": false,
+          "renderMs": 56.30000019073486,
+          "selectionMs": 49
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 7,
+          "warmup": false,
+          "renderMs": 52.90000009536743,
+          "selectionMs": 48.90000009536743
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 7,
+          "warmup": false,
+          "renderMs": 51.700000286102295,
+          "selectionMs": 50.299999713897705
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 8,
+          "warmup": false,
+          "renderMs": 52.59999990463257,
+          "selectionMs": 48.5
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 8,
+          "warmup": false,
+          "renderMs": 53.89999961853027,
+          "selectionMs": 49.5
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 9,
+          "warmup": false,
+          "renderMs": 58.299999713897705,
+          "selectionMs": 51.700000286102295
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 9,
+          "warmup": false,
+          "renderMs": 57.59999990463257,
+          "selectionMs": 48.200000286102295
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 10,
+          "warmup": false,
+          "renderMs": 53.09999990463257,
+          "selectionMs": 49.299999713897705
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 10,
+          "warmup": false,
+          "renderMs": 53.39999961853027,
+          "selectionMs": 50.5
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 11,
+          "warmup": false,
+          "renderMs": 53.5,
+          "selectionMs": 48
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 11,
+          "warmup": false,
+          "renderMs": 55.5,
+          "selectionMs": 49.90000009536743
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 12,
+          "warmup": false,
+          "renderMs": 56.80000019073486,
+          "selectionMs": 51.59999990463257
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 12,
+          "warmup": false,
+          "renderMs": 65.40000009536743,
+          "selectionMs": 49.80000019073486
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 13,
+          "warmup": false,
+          "renderMs": 52.59999990463257,
+          "selectionMs": 48.30000019073486
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 13,
+          "warmup": false,
+          "renderMs": 67.80000019073486,
+          "selectionMs": 48.59999990463257
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 14,
+          "warmup": false,
+          "renderMs": 54.5,
+          "selectionMs": 49.299999713897705
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 14,
+          "warmup": false,
+          "renderMs": 56.40000009536743,
+          "selectionMs": 48.40000009536743
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 15,
+          "warmup": false,
+          "renderMs": 53,
+          "selectionMs": 49.19999980926514
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 15,
+          "warmup": false,
+          "renderMs": 53.299999713897705,
+          "selectionMs": 50.200000286102295
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 16,
+          "warmup": false,
+          "renderMs": 53,
+          "selectionMs": 49.299999713897705
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 16,
+          "warmup": false,
+          "renderMs": 52.799999713897705,
+          "selectionMs": 49.90000009536743
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 17,
+          "warmup": false,
+          "renderMs": 58.80000019073486,
+          "selectionMs": 49.90000009536743
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 17,
+          "warmup": false,
+          "renderMs": 57.299999713897705,
+          "selectionMs": 48.700000286102295
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 18,
+          "warmup": false,
+          "renderMs": 67.30000019073486,
+          "selectionMs": 50.30000019073486
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 18,
+          "warmup": false,
+          "renderMs": 53.09999990463257,
+          "selectionMs": 48.200000286102295
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 19,
+          "warmup": false,
+          "renderMs": 50.90000009536743,
+          "selectionMs": 49.89999961853027
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 19,
+          "warmup": false,
+          "renderMs": 53,
+          "selectionMs": 49.80000019073486
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 20,
+          "warmup": false,
+          "renderMs": 54.700000286102295,
+          "selectionMs": 53.799999713897705
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 20,
+          "warmup": false,
+          "renderMs": 54.19999980926514,
+          "selectionMs": 51.59999990463257
+        }
+      ],
+      "performanceGuard": {
+        "limitMs": 101.59999990463257,
+        "layeredSelectionP95Ms": 51.59999990463257,
+        "passed": true,
+        "interpretation": "Local engineering guard only; no human-benefit claim."
+      }
+    },
+    {
+      "material": "actual-sampling-off",
+      "comparisonVersion": "Production optional T16; all canonical records in graph-supported cases. Separate from the historical development-only layout.",
+      "caseSnapshotSha256": "39b41ede07fee55f403d879507ee6d4e7a3eb9bccb0c3470ca802d93902902a9",
+      "canonicalRecords": 3,
+      "renderedGraphNodes": 0,
+      "renderedGraphEdges": 0,
+      "fallbackOnly": true,
+      "provenance": "Actual controlled local telemetry; same immutable snapshot in both layouts.",
+      "environment": {
+        "browser": "159.0.8154.6",
+        "node": "v26.8.1",
+        "os": "darwin 25.6.0",
+        "cpu": "Apple M4",
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        },
+        "rendering": "Headless Chromium, deviceScaleFactor 1, default motion, no throttling, one evaluation worker"
+      },
+      "measurement": "Browser performance.now: programmatic display-button click to matching graph/fallback DOM and two animation frames; timeline-button click to matching inspector, timeline and selected graph node plus two frames. Initial render means warm layout mount from list, not page load. Same state and timing boundary in both conditions. Not human task time, field INP, or actual screen-paint instrumentation.",
+      "order": "3 warm-up paired blocks then 20 measured paired blocks; alternating 2D/layered block order; all successful samples retained, timeout fails test",
+      "participantTrials": 0,
+      "conditions": [
+        {
+          "layout": "Graph and timeline",
+          "initialRender": {
+            "n": 20,
+            "medianMs": 37.64999985694885,
+            "p95Ms": 45.09999990463257
+          },
+          "selection": {
+            "n": 20,
+            "medianMs": 49.950000047683716,
+            "p95Ms": 51
+          }
+        },
+        {
+          "layout": "2.5D layers",
+          "initialRender": {
+            "n": 20,
+            "medianMs": 37.90000009536743,
+            "p95Ms": 49.299999713897705
+          },
+          "selection": {
+            "n": 20,
+            "medianMs": 49.950000047683716,
+            "p95Ms": 50.09999990463257
+          }
+        }
+      ],
+      "samples": [
+        {
+          "layout": "Graph and timeline",
+          "trial": 1,
+          "warmup": true,
+          "renderMs": 36.5,
+          "selectionMs": 49.90000009536743
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 1,
+          "warmup": true,
+          "renderMs": 35.5,
+          "selectionMs": 50.59999990463257
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 2,
+          "warmup": true,
+          "renderMs": 35,
+          "selectionMs": 50.80000019073486
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 2,
+          "warmup": true,
+          "renderMs": 33.40000009536743,
+          "selectionMs": 51.299999713897705
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 3,
+          "warmup": true,
+          "renderMs": 37.90000009536743,
+          "selectionMs": 48
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 3,
+          "warmup": true,
+          "renderMs": 37.59999990463257,
+          "selectionMs": 48.30000019073486
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 1,
+          "warmup": false,
+          "renderMs": 38.200000286102295,
+          "selectionMs": 50.09999990463257
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 1,
+          "warmup": false,
+          "renderMs": 36,
+          "selectionMs": 50.5
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 2,
+          "warmup": false,
+          "renderMs": 35.89999961853027,
+          "selectionMs": 50.80000019073486
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 2,
+          "warmup": false,
+          "renderMs": 35.40000009536743,
+          "selectionMs": 50.09999990463257
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 3,
+          "warmup": false,
+          "renderMs": 38.19999980926514,
+          "selectionMs": 50
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 3,
+          "warmup": false,
+          "renderMs": 39.80000019073486,
+          "selectionMs": 50
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 4,
+          "warmup": false,
+          "renderMs": 36.69999980926514,
+          "selectionMs": 50
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 4,
+          "warmup": false,
+          "renderMs": 37.19999980926514,
+          "selectionMs": 48.200000286102295
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 5,
+          "warmup": false,
+          "renderMs": 36.5,
+          "selectionMs": 48.90000009536743
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 5,
+          "warmup": false,
+          "renderMs": 36.89999961853027,
+          "selectionMs": 50.700000286102295
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 6,
+          "warmup": false,
+          "renderMs": 37.299999713897705,
+          "selectionMs": 51.90000009536743
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 6,
+          "warmup": false,
+          "renderMs": 50.90000009536743,
+          "selectionMs": 49.80000019073486
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 7,
+          "warmup": false,
+          "renderMs": 37.5,
+          "selectionMs": 50.09999990463257
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 7,
+          "warmup": false,
+          "renderMs": 38.69999980926514,
+          "selectionMs": 50
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 8,
+          "warmup": false,
+          "renderMs": 37.40000009536743,
+          "selectionMs": 49.69999980926514
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 8,
+          "warmup": false,
+          "renderMs": 38,
+          "selectionMs": 50
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 9,
+          "warmup": false,
+          "renderMs": 37.59999990463257,
+          "selectionMs": 50
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 9,
+          "warmup": false,
+          "renderMs": 36.40000009536743,
+          "selectionMs": 48.59999990463257
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 10,
+          "warmup": false,
+          "renderMs": 37.40000009536743,
+          "selectionMs": 49.80000019073486
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 10,
+          "warmup": false,
+          "renderMs": 37.80000019073486,
+          "selectionMs": 50
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 11,
+          "warmup": false,
+          "renderMs": 37.59999990463257,
+          "selectionMs": 50.09999990463257
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 11,
+          "warmup": false,
+          "renderMs": 37.59999990463257,
+          "selectionMs": 49.90000009536743
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 12,
+          "warmup": false,
+          "renderMs": 37.700000286102295,
+          "selectionMs": 49.89999961853027
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 12,
+          "warmup": false,
+          "renderMs": 37.700000286102295,
+          "selectionMs": 50
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 13,
+          "warmup": false,
+          "renderMs": 49.299999713897705,
+          "selectionMs": 48.40000009536743
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 13,
+          "warmup": false,
+          "renderMs": 37.69999980926514,
+          "selectionMs": 48.80000019073486
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 14,
+          "warmup": false,
+          "renderMs": 37.200000286102295,
+          "selectionMs": 49.799999713897705
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 14,
+          "warmup": false,
+          "renderMs": 39.700000286102295,
+          "selectionMs": 49.90000009536743
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 15,
+          "warmup": false,
+          "renderMs": 39.09999990463257,
+          "selectionMs": 49.59999990463257
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 15,
+          "warmup": false,
+          "renderMs": 38.19999980926514,
+          "selectionMs": 50
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 16,
+          "warmup": false,
+          "renderMs": 40,
+          "selectionMs": 49.89999961853027
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 16,
+          "warmup": false,
+          "renderMs": 38.200000286102295,
+          "selectionMs": 49.299999713897705
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 17,
+          "warmup": false,
+          "renderMs": 41.59999990463257,
+          "selectionMs": 49.30000019073486
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 17,
+          "warmup": false,
+          "renderMs": 38.299999713897705,
+          "selectionMs": 48.90000009536743
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 18,
+          "warmup": false,
+          "renderMs": 45.09999990463257,
+          "selectionMs": 50.5
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 18,
+          "warmup": false,
+          "renderMs": 37.5,
+          "selectionMs": 49.19999980926514
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 19,
+          "warmup": false,
+          "renderMs": 38.30000019073486,
+          "selectionMs": 49.30000019073486
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 19,
+          "warmup": false,
+          "renderMs": 48.69999980926514,
+          "selectionMs": 49.80000019073486
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 20,
+          "warmup": false,
+          "renderMs": 38.19999980926514,
+          "selectionMs": 51
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 20,
+          "warmup": false,
+          "renderMs": 37,
+          "selectionMs": 50.69999980926514
+        }
+      ],
+      "performanceGuard": {
+        "limitMs": 101,
+        "layeredSelectionP95Ms": 50.09999990463257,
+        "passed": true,
+        "interpretation": "Unknown-data fallback control; not a visualization-performance gain."
+      }
+    },
+    {
+      "material": "authored-four-layer",
+      "comparisonVersion": "Production optional T16; all canonical records in graph-supported cases. Separate from the historical development-only layout.",
+      "caseSnapshotSha256": "b41f9a4d6efe942e51799056a58166445f845afd76ef4c7a594d247f65f775ea",
+      "canonicalRecords": 8,
+      "renderedGraphNodes": 8,
+      "renderedGraphEdges": 5,
+      "fallbackOnly": false,
+      "provenance": "Authored simulated fixture; not an actual service topology or human sample.",
+      "environment": {
+        "browser": "159.0.8154.6",
+        "node": "v26.8.1",
+        "os": "darwin 25.6.0",
+        "cpu": "Apple M4",
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        },
+        "rendering": "Headless Chromium, deviceScaleFactor 1, default motion, no throttling, one evaluation worker"
+      },
+      "measurement": "Browser performance.now: programmatic display-button click to matching graph/fallback DOM and two animation frames; timeline-button click to matching inspector, timeline and selected graph node plus two frames. Initial render means warm layout mount from list, not page load. Same state and timing boundary in both conditions. Not human task time, field INP, or actual screen-paint instrumentation.",
+      "order": "3 warm-up paired blocks then 20 measured paired blocks; alternating 2D/layered block order; all successful samples retained, timeout fails test",
+      "participantTrials": 0,
+      "conditions": [
+        {
+          "layout": "Graph and timeline",
+          "initialRender": {
+            "n": 20,
+            "medianMs": 55.60000014305115,
+            "p95Ms": 66.09999990463257
+          },
+          "selection": {
+            "n": 20,
+            "medianMs": 50,
+            "p95Ms": 51.90000009536743
+          }
+        },
+        {
+          "layout": "2.5D layers",
+          "initialRender": {
+            "n": 20,
+            "medianMs": 53.90000009536743,
+            "p95Ms": 58.19999980926514
+          },
+          "selection": {
+            "n": 20,
+            "medianMs": 49.799999952316284,
+            "p95Ms": 51.19999980926514
+          }
+        }
+      ],
+      "samples": [
+        {
+          "layout": "Graph and timeline",
+          "trial": 1,
+          "warmup": true,
+          "renderMs": 53.10000038146973,
+          "selectionMs": 49.90000009536743
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 1,
+          "warmup": true,
+          "renderMs": 368.7000002861023,
+          "selectionMs": 49.89999961853027
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 2,
+          "warmup": true,
+          "renderMs": 51.40000009536743,
+          "selectionMs": 50.80000019073486
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 2,
+          "warmup": true,
+          "renderMs": 52.40000009536743,
+          "selectionMs": 48.19999980926514
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 3,
+          "warmup": true,
+          "renderMs": 53.5,
+          "selectionMs": 49.90000009536743
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 3,
+          "warmup": true,
+          "renderMs": 56.19999980926514,
+          "selectionMs": 51.200000286102295
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 1,
+          "warmup": false,
+          "renderMs": 57.90000009536743,
+          "selectionMs": 51.19999980926514
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 1,
+          "warmup": false,
+          "renderMs": 66.09999990463257,
+          "selectionMs": 49.90000009536743
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 2,
+          "warmup": false,
+          "renderMs": 52.59999990463257,
+          "selectionMs": 48.30000019073486
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 2,
+          "warmup": false,
+          "renderMs": 52.90000009536743,
+          "selectionMs": 49.90000009536743
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 3,
+          "warmup": false,
+          "renderMs": 52.799999713897705,
+          "selectionMs": 49.90000009536743
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 3,
+          "warmup": false,
+          "renderMs": 58.09999990463257,
+          "selectionMs": 50
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 4,
+          "warmup": false,
+          "renderMs": 57.200000286102295,
+          "selectionMs": 49.799999713897705
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 4,
+          "warmup": false,
+          "renderMs": 52.69999980926514,
+          "selectionMs": 48
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 5,
+          "warmup": false,
+          "renderMs": 54.40000009536743,
+          "selectionMs": 49.200000286102295
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 5,
+          "warmup": false,
+          "renderMs": 52.59999990463257,
+          "selectionMs": 48.19999980926514
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 6,
+          "warmup": false,
+          "renderMs": 56.09999990463257,
+          "selectionMs": 50.90000009536743
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 6,
+          "warmup": false,
+          "renderMs": 56.19999980926514,
+          "selectionMs": 48.60000038146973
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 7,
+          "warmup": false,
+          "renderMs": 67.09999990463257,
+          "selectionMs": 48.90000009536743
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 7,
+          "warmup": false,
+          "renderMs": 51.80000019073486,
+          "selectionMs": 50.799999713897705
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 8,
+          "warmup": false,
+          "renderMs": 60.5,
+          "selectionMs": 50
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 8,
+          "warmup": false,
+          "renderMs": 51.30000019073486,
+          "selectionMs": 51
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 9,
+          "warmup": false,
+          "renderMs": 56.200000286102295,
+          "selectionMs": 49.5
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 9,
+          "warmup": false,
+          "renderMs": 51.89999961853027,
+          "selectionMs": 49.90000009536743
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 10,
+          "warmup": false,
+          "renderMs": 65.59999990463257,
+          "selectionMs": 50
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 10,
+          "warmup": false,
+          "renderMs": 54,
+          "selectionMs": 49.799999713897705
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 11,
+          "warmup": false,
+          "renderMs": 54.09999990463257,
+          "selectionMs": 51.5
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 11,
+          "warmup": false,
+          "renderMs": 55.60000038146973,
+          "selectionMs": 50.09999990463257
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 12,
+          "warmup": false,
+          "renderMs": 53.700000286102295,
+          "selectionMs": 48.299999713897705
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 12,
+          "warmup": false,
+          "renderMs": 53,
+          "selectionMs": 49
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 13,
+          "warmup": false,
+          "renderMs": 50.19999980926514,
+          "selectionMs": 50.40000009536743
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 13,
+          "warmup": false,
+          "renderMs": 66.09999990463257,
+          "selectionMs": 48.90000009536743
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 14,
+          "warmup": false,
+          "renderMs": 56.09999990463257,
+          "selectionMs": 51.09999990463257
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 14,
+          "warmup": false,
+          "renderMs": 57.69999980926514,
+          "selectionMs": 50
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 15,
+          "warmup": false,
+          "renderMs": 53,
+          "selectionMs": 49.80000019073486
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 15,
+          "warmup": false,
+          "renderMs": 52.700000286102295,
+          "selectionMs": 49.40000009536743
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 16,
+          "warmup": false,
+          "renderMs": 52.19999980926514,
+          "selectionMs": 50.09999990463257
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 16,
+          "warmup": false,
+          "renderMs": 58.19999980926514,
+          "selectionMs": 50
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 17,
+          "warmup": false,
+          "renderMs": 57.90000009536743,
+          "selectionMs": 48.90000009536743
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 17,
+          "warmup": false,
+          "renderMs": 52.5,
+          "selectionMs": 48.40000009536743
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 18,
+          "warmup": false,
+          "renderMs": 54.69999980926514,
+          "selectionMs": 52.59999990463257
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 18,
+          "warmup": false,
+          "renderMs": 51.90000009536743,
+          "selectionMs": 49.700000286102295
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 19,
+          "warmup": false,
+          "renderMs": 51.19999980926514,
+          "selectionMs": 49.90000009536743
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 19,
+          "warmup": false,
+          "renderMs": 55.59999990463257,
+          "selectionMs": 51.90000009536743
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 20,
+          "warmup": false,
+          "renderMs": 55.799999713897705,
+          "selectionMs": 50.90000009536743
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 20,
+          "warmup": false,
+          "renderMs": 53.80000019073486,
+          "selectionMs": 49.19999980926514
+        }
+      ],
+      "performanceGuard": {
+        "limitMs": 101.90000009536743,
+        "layeredSelectionP95Ms": 51.19999980926514,
+        "passed": true,
+        "interpretation": "Local engineering guard only; no human-benefit claim."
+      }
+    },
+    {
+      "material": "synthetic-128",
+      "comparisonVersion": "Production optional T16; all canonical records in graph-supported cases. Separate from the historical development-only layout.",
+      "caseSnapshotSha256": "d6cf9eb6a650e5a782bdc436aa4730c399038da90af50add687845e49edc9d96",
+      "canonicalRecords": 128,
+      "renderedGraphNodes": 128,
+      "renderedGraphEdges": 127,
+      "fallbackOnly": false,
+      "provenance": "Authored simulated fixture; not an actual service topology or human sample.",
+      "environment": {
+        "browser": "159.0.8154.6",
+        "node": "v26.8.1",
+        "os": "darwin 25.6.0",
+        "cpu": "Apple M4",
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        },
+        "rendering": "Headless Chromium, deviceScaleFactor 1, default motion, no throttling, one evaluation worker"
+      },
+      "measurement": "Browser performance.now: programmatic display-button click to matching graph/fallback DOM and two animation frames; timeline-button click to matching inspector, timeline and selected graph node plus two frames. Initial render means warm layout mount from list, not page load. Same state and timing boundary in both conditions. Not human task time, field INP, or actual screen-paint instrumentation.",
+      "order": "3 warm-up paired blocks then 20 measured paired blocks; alternating 2D/layered block order; all successful samples retained, timeout fails test",
+      "participantTrials": 0,
+      "conditions": [
+        {
+          "layout": "Graph and timeline",
+          "initialRender": {
+            "n": 20,
+            "medianMs": 77.70000004768372,
+            "p95Ms": 140.2000002861023
+          },
+          "selection": {
+            "n": 20,
+            "medianMs": 50.90000009536743,
+            "p95Ms": 95.7000002861023
+          }
+        },
+        {
+          "layout": "2.5D layers",
+          "initialRender": {
+            "n": 20,
+            "medianMs": 78.5,
+            "p95Ms": 136.90000009536743
+          },
+          "selection": {
+            "n": 20,
+            "medianMs": 49.74999976158142,
+            "p95Ms": 81.5
+          }
+        }
+      ],
+      "samples": [
+        {
+          "layout": "Graph and timeline",
+          "trial": 1,
+          "warmup": true,
+          "renderMs": 162.09999990463257,
+          "selectionMs": 66.80000019073486
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 1,
+          "warmup": true,
+          "renderMs": 393.7000002861023,
+          "selectionMs": 49.90000009536743
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 2,
+          "warmup": true,
+          "renderMs": 77.39999961853027,
+          "selectionMs": 81
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 2,
+          "warmup": true,
+          "renderMs": 90.5,
+          "selectionMs": 65.60000038146973
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 3,
+          "warmup": true,
+          "renderMs": 76.69999980926514,
+          "selectionMs": 65.5
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 3,
+          "warmup": true,
+          "renderMs": 76.09999990463257,
+          "selectionMs": 49.59999990463257
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 1,
+          "warmup": false,
+          "renderMs": 136,
+          "selectionMs": 50.5
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 1,
+          "warmup": false,
+          "renderMs": 77.90000009536743,
+          "selectionMs": 50.299999713897705
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 2,
+          "warmup": false,
+          "renderMs": 77.5,
+          "selectionMs": 67.19999980926514
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 2,
+          "warmup": false,
+          "renderMs": 81.19999980926514,
+          "selectionMs": 83
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 3,
+          "warmup": false,
+          "renderMs": 86.5,
+          "selectionMs": 66.5
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 3,
+          "warmup": false,
+          "renderMs": 80.2999997138977,
+          "selectionMs": 66.40000009536743
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 4,
+          "warmup": false,
+          "renderMs": 81.2000002861023,
+          "selectionMs": 49.299999713897705
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 4,
+          "warmup": false,
+          "renderMs": 135.80000019073486,
+          "selectionMs": 49.69999980926514
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 5,
+          "warmup": false,
+          "renderMs": 75.90000009536743,
+          "selectionMs": 49.799999713897705
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 5,
+          "warmup": false,
+          "renderMs": 76,
+          "selectionMs": 54
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 6,
+          "warmup": false,
+          "renderMs": 77.09999990463257,
+          "selectionMs": 100.40000009536743
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 6,
+          "warmup": false,
+          "renderMs": 79.80000019073486,
+          "selectionMs": 49.69999980926514
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 7,
+          "warmup": false,
+          "renderMs": 78.90000009536743,
+          "selectionMs": 49.80000019073486
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 7,
+          "warmup": false,
+          "renderMs": 76.40000009536743,
+          "selectionMs": 50.799999713897705
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 8,
+          "warmup": false,
+          "renderMs": 140.2000002861023,
+          "selectionMs": 48.5
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 8,
+          "warmup": false,
+          "renderMs": 74.5,
+          "selectionMs": 51.5
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 9,
+          "warmup": false,
+          "renderMs": 77.7000002861023,
+          "selectionMs": 48.40000009536743
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 9,
+          "warmup": false,
+          "renderMs": 86.2000002861023,
+          "selectionMs": 50.90000009536743
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 10,
+          "warmup": false,
+          "renderMs": 137.2999997138977,
+          "selectionMs": 64.80000019073486
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 10,
+          "warmup": false,
+          "renderMs": 75.5,
+          "selectionMs": 49.69999980926514
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 11,
+          "warmup": false,
+          "renderMs": 75.7000002861023,
+          "selectionMs": 51.5
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 11,
+          "warmup": false,
+          "renderMs": 140.2999997138977,
+          "selectionMs": 95.7000002861023
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 12,
+          "warmup": false,
+          "renderMs": 72.90000009536743,
+          "selectionMs": 49.09999990463257
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 12,
+          "warmup": false,
+          "renderMs": 77.59999990463257,
+          "selectionMs": 48.30000019073486
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 13,
+          "warmup": false,
+          "renderMs": 77.5,
+          "selectionMs": 49.5
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 13,
+          "warmup": false,
+          "renderMs": 137.19999980926514,
+          "selectionMs": 49.90000009536743
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 14,
+          "warmup": false,
+          "renderMs": 76.5,
+          "selectionMs": 47.80000019073486
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 14,
+          "warmup": false,
+          "renderMs": 78.90000009536743,
+          "selectionMs": 55
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 15,
+          "warmup": false,
+          "renderMs": 77.40000009536743,
+          "selectionMs": 81.5
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 15,
+          "warmup": false,
+          "renderMs": 104,
+          "selectionMs": 49.69999980926514
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 16,
+          "warmup": false,
+          "renderMs": 76.60000038146973,
+          "selectionMs": 49.89999961853027
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 16,
+          "warmup": false,
+          "renderMs": 78,
+          "selectionMs": 48.80000019073486
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 17,
+          "warmup": false,
+          "renderMs": 136.90000009536743,
+          "selectionMs": 48.40000009536743
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 17,
+          "warmup": false,
+          "renderMs": 75.2000002861023,
+          "selectionMs": 55.59999990463257
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 18,
+          "warmup": false,
+          "renderMs": 76.09999990463257,
+          "selectionMs": 66.30000019073486
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 18,
+          "warmup": false,
+          "renderMs": 78.09999990463257,
+          "selectionMs": 49
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 19,
+          "warmup": false,
+          "renderMs": 102.7000002861023,
+          "selectionMs": 49.59999990463257
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 19,
+          "warmup": false,
+          "renderMs": 78,
+          "selectionMs": 66.2999997138977
+        },
+        {
+          "layout": "Graph and timeline",
+          "trial": 20,
+          "warmup": false,
+          "renderMs": 73.80000019073486,
+          "selectionMs": 50.90000009536743
+        },
+        {
+          "layout": "2.5D layers",
+          "trial": 20,
+          "warmup": false,
+          "renderMs": 144.19999980926514,
+          "selectionMs": 50.5
+        }
+      ],
+      "performanceGuard": {
+        "limitMs": 145.7000002861023,
+        "layeredSelectionP95Ms": 81.5,
+        "passed": true,
+        "interpretation": "Local engineering guard only; no human-benefit claim."
+      }
+    }
+  ]
+}

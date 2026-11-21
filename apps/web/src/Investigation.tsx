@@ -156,7 +156,7 @@ export function Investigation({ value, onChange, disabled, evidence, variant = "
 
   function checks() {
     const step = plan?.nextStep;
-    return <div className="investigation-checks">
+    return <div className="investigation-checks" data-tour="next-check">
       {!plan && <section className="guided-check no-plan" aria-label="No supported diagnostic check">
         <h3>{invalidPlan ? "This check history needs review" : "More evidence before a check"}</h3>
         <p>{invalidPlan ? "The saved checks could not be replayed safely. Inspect the retained evidence; no new outcome has been inferred." : "This capture does not establish a supported diagnostic pathway. Read the complete visible error and its context; do not guess the missing details."}</p>
@@ -228,16 +228,21 @@ export function Investigation({ value, onChange, disabled, evidence, variant = "
   return <section className={`investigation ${value.displayMode} ${variant === "path" ? "path-investigation" : ""}`} aria-label="Investigation workspace">
     {variant !== "path" && <header className="investigation-toolbar"><div><h3>{value.displayMode === "guided" ? "Guided Diagnosis" : "Advanced Investigation"}</h3><p className="field-hint">One case. Evidence and progress stay with you.</p></div>
       <div className="investigation-mode-switch" role="group" aria-label="Investigation mode">
-        <button type="button" aria-pressed={value.displayMode === "guided"} disabled={disabled} onClick={() => changeMode("guided")}>Guided Diagnosis</button>
-        <button type="button" aria-pressed={value.displayMode === "advanced"} disabled={disabled} onClick={() => changeMode("advanced")}>Advanced Investigation</button>
+        <button type="button" data-tour="mode-guided" aria-pressed={value.displayMode === "guided"} disabled={disabled} onClick={() => changeMode("guided")}>Guided Diagnosis</button>
+        <button type="button" data-tour="mode-advanced" aria-pressed={value.displayMode === "advanced"} disabled={disabled} onClick={() => changeMode("advanced")}>Advanced Investigation</button>
       </div>
     </header>}
     <div className="investigation-summary"><span>{plan?.activeResults.length ?? 0} active {plan?.activeResults.length === 1 ? "answer" : "answers"}</span><span>Root cause: unknown</span><span>{value.epistemicState === "simulated" ? "Simulated evidence" : "User-supplied evidence"}</span></div>
     {failure?.caseId === value.id && <p role="alert" className="error-message">{failure.message}</p>}
     {sourceUnavailable && <p role="status" className="source-unavailable">A capture source is revoked or no eligible manual-report source is available. Retained evidence and history remain readable; new answers are disabled.</p>}
-    {variant !== "path" && value.displayMode === "advanced" && <div className="investigation-tabs" role="tablist" aria-label="Investigation panels">{panels.map((name, index) => <button type="button" role="tab" key={name} id={`${id}-tab-${name}`} aria-controls={`${id}-panel-${name}`} aria-selected={panel === name} tabIndex={panel === name ? 0 : -1} ref={button => { tabButtons.current[index] = button; }} onClick={() => selectPanel(name)} onKeyDown={event => navigateTabs(event, index)}>{name}</button>)}</div>}
+    {variant !== "path" && value.displayMode === "advanced" && <div className="investigation-tabs" role="tablist" aria-label="Investigation panels">{panels.map((name, index) => <button type="button" role="tab" key={name} data-tour={name === "Evidence" ? "panel-evidence" : undefined} id={`${id}-tab-${name}`} aria-controls={`${id}-panel-${name}`} aria-selected={panel === name} tabIndex={panel === name ? 0 : -1} ref={button => { tabButtons.current[index] = button; }} onClick={() => selectPanel(name)} onKeyDown={event => navigateTabs(event, index)}>{name}</button>)}</div>}
     {variant === "path" || value.displayMode === "guided" ? <><div className="investigation-body"><div>{decisionPath()}{checks()}</div>{evidence}</div></>
-      : <div className="investigation-panel" role="tabpanel" id={`${id}-panel-${panel}`} aria-labelledby={`${id}-tab-${panel}`} tabIndex={0}>{panel === "Checks" ? checks() : panel === "Evidence" ? evidence : panel === "Hypotheses" ? hypotheses() : history()}</div>}
+      : <>
+        {/* Keep the measured canvas while visiting other Advanced tabs. Guided
+            and path views still unmount it, and fresh case props remain live. */}
+        <div key="Evidence" className="investigation-panel" role="tabpanel" id={`${id}-panel-Evidence`} aria-labelledby={`${id}-tab-Evidence`} hidden={panel !== "Evidence"} inert={panel !== "Evidence"} tabIndex={panel === "Evidence" ? 0 : -1}>{evidence}</div>
+        {panel !== "Evidence" && <div key={panel} className="investigation-panel" role="tabpanel" id={`${id}-panel-${panel}`} aria-labelledby={`${id}-tab-${panel}`} tabIndex={0}>{panel === "Checks" ? checks() : panel === "Hypotheses" ? hypotheses() : history()}</div>}
+      </>}
     <details className="permissions-panel"><summary>Sources &amp; permissions</summary><p className="field-hint">These permissions are read-only here. Switching views does not grant access or change retention.</p>
       {value.dataSources.length === 0 && <p>No data source is attached.</p>}
       {value.dataSources.map(source => <section key={source.id} aria-label={`Permissions for ${source.label}`}><h4>{source.label}</h4><dl className="technical-facts"><dt>Provenance</dt><dd>{source.epistemicState}</dd><dt>Consent</dt><dd>{source.consent}</dd><dt>Capabilities</dt><dd>{source.capabilities.join(", ") || "None"}</dd><dt>Retention</dt><dd>{source.retention}</dd><dt>Scope</dt><dd>{source.scope}</dd><dt>Revoked</dt><dd>{source.revokedAt ?? "No"}</dd></dl></section>)}

@@ -1,5 +1,96 @@
 # WhyScope interface direction
 
+## Authorized T16/T17 direction — Investigation desk (2026-11-21)
+
+The new user-approved batch prioritizes visual quality and genuine investigation interaction. The previous practice tutorial and positive formative feedback remain valid historical work; they do not establish success for the new experience. Research and alternatives are documented in [ENTERPRISE_UI_RESEARCH.md](ENTERPRISE_UI_RESEARCH.md).
+
+**Selected structure:** explain WhyScope briefly beside an operable, explicitly simulated case preview. Home/History/Help provide quiet global navigation; Google account access is optional and secondary. The case header compresses context and next action above a central canvas, shared timeline and contextual source inspector. Retain the sequential Guided path for simple errors and direct Advanced access. The alternative atlas-first homepage was rejected because it repeats the earlier novice overload; use its focused spatial treatment only inside an investigation.
+
+**Visual direction:** refine the original geometric Trace W identity, with a deliberate heading scale and a warm-white workspace rather than repeated cards. Starting tokens for implementation: page `#F7F6F3`, canvas `#FBFAF8`, panel `#FFFEFC`, text `#242932`, secondary `#626B74`, accent `#416A8A`, subtle separators `#E7E4DE`, and stronger control stroke `#89949E`. Preserve clear error `#A34540`, warning `#80621E`, hypothesis/simulated `#725B86`, and verified `#2F6C5B` semantics; color never carries truth by itself. Contrast and actual rendered text must be verified before final acceptance.
+
+Use local system typography, approximately34px primary headings,20px section headings,14px body/controls and12px legible metadata. Monospace is for real identifiers, times and source text. A4px spacing base, restrained6–8px control corners, deliberate alignment and limited elevation keep the interface cohesive. Mobile controls aim for44px targets. Viewport-scaled graph labels require actual measurement, not just CSS font-size checks.
+
+**Functional design constraints:** optional2.5D uses supplied component declarations and shared state; missing roles stay Unassigned/Mixed. Readable layer focus replaces the tiny mobile fit-all view. History distinguishes explicitly saved local cases from unsaved tab work. The spotlight uses an actual45% overlay/cutout over existing controls, not a background recolor or substitute screenshot. Action steps advance only after real interactions; progress is distinct from diagnostic verification. Prefer existing React/browser primitives over a new tour package after the documented library comparison.
+
+Current before screenshots: [desktop home](visual-review/experience-before-home-desktop.png), [mobile home](visual-review/experience-before-home-mobile.png), [workspace](visual-review/experience-before-workspace-desktop.png). Observed weaknesses: passive homepage preview, canvas starting around y497 after an oversized orientation banner, no browsable history, and unreadable narrow graph overview. These are targets for the authorized implementation, not claims of completed fixes. Final tokens, screenshots and interaction outcomes will be recorded after checkpoint5/6.
+
+## Checkpoint5 implementation — one investigation desk
+
+The selected direction remains **Investigation desk**: purpose and a real sample
+interaction precede the full workspace. Atlas-first would expose the rich graph
+sooner, but repeats the reported first-use overload. Inside an investigation,
+the canvas, source inspector and chronology form one continuous surface. No
+capability, provenance, uncertainty text or permission has been removed to make
+the composition quieter.
+
+The visual audit used the actual checked-in before screenshots above and the
+T16 production desktop/mobile images. It identified three concrete weaknesses:
+repeated header rows displaced the canvas; 10–11px metadata was difficult to
+read; and mobile time filtering squeezed the three display controls into narrow,
+multiline blocks. The implementation groups quiet Advanced state metadata beside
+the tabs on wide screens, tightens their vertical spacing, and gives the mobile
+display switch its own full-width row. Time/layer disclosures follow separately.
+Smaller screens keep a stacked reading order and explicit selected-source access.
+The 330px desktop inspector keeps a stronger 20px selected-record heading and
+13px description, with 12px source text, timestamps and metadata.
+
+| Token | Implemented value | Purpose |
+| --- | --- | --- |
+| Page | `#F7F6F3` | Quiet navigation foundation |
+| Canvas | `#FBFAF8` | Warm work surface |
+| Paper | `#FFFEFC` | Inspector and controls |
+| Ink / secondary | `#242932` / `#626B74` | Primary reading / legible metadata |
+| Action / selection | `#416A8A` / `#EDF3F8` | Interaction and selected evidence |
+| Decorative rule / control stroke | `#E7E4DE` / `#89949E` | Grouping / stronger control boundary |
+| Error / warning | `#A34540` / `#80621E` | Explicit semantic states |
+| Hypothesis and simulated / verified | `#725B86` / `#2F6C5B` | Labeled evidence states, never color-only truth |
+
+The 2.5D renderer now uses the same simulated purple and exploration blue as the
+2D workspace. Pale plane tints remain grouping aids, not health judgments. Its
+offset shadow is reduced to 3px and its infrastructure shapes use a quiet neutral
+instead of brown. Primary case headings are 34px on desktop and 26px on mobile;
+workspace headings are 17–20px, body/control text 13–14px and quiet metadata at
+least 12px before graph transforms. Graph record labels remain **15px**; readable
+framing is handled by the canvas rather than shrinking typography. Overview may
+trade legibility for extent and must retain an explicit readable recovery action.
+Mobile action targets retain the 44px minimum; focused controls remain outlined.
+
+The original **Trace W** is refined rather than replaced: the continuous angular
+trace and separate evidence square remain recognizable, with balanced terminal
+geometry, a 3.5px mark stroke and a slightly stronger custom vector wordmark.
+The same path appears in the standalone mark, monochrome mark and favicon; the
+favicon keeps an explicit dark-background variant. The endpoint gap is part of
+the identity, not a claim of an observed diagnostic link. No stock icon, font
+download, image generation or new dependency is introduced.
+
+Computed sRGB token contrast against the warm page is 13.51:1 for ink, 5.02:1 for
+secondary text, 5.32:1 for action text, and at least 5.28:1 for the semantic text
+colors. These calculations cover opaque token pairs, not every possible overlay.
+Final actual desktop/tablet/mobile screenshots were reviewed at 1440/768/390px;
+all document widths match the viewport. Mobile examples are progressively
+revealed through a keyboard-operable control. The Advanced canvas now begins
+677.7px from the page top instead of 929px; no diagnostic data was removed.
+
+The homepage's four selectable layer representatives come from the existing
+canonical eight-record/five-link authored fixture. They show the exact source,
+provenance and authored time without creating a case or writing history. The
+primary sample opens the same full fixture; unreviewed input blocks replacement
+and existing work requires explicit confirmation. Practice and workspace tours
+remain separate optional learning paths.
+
+Both default 2D and layered readable framing retain legible labels. Final 2D
+transformed titles measure approximately 13.5px at all three widths; compact
+names use explicit component/signal declarations while full canonical labels
+remain in accessible names, titles and the inspector. Hidden-tab resize recovery,
+manual pan/drag, selection/source continuity, keyboard and reduced motion are
+covered by real browser checks. Full regression:408 core/API and154 browser
+checks passed. See STATUS for failures repaired before acceptance and limits.
+
+Final simulated-only screenshots are `visual-review/t17-final-{home,workspace-2d,
+workspace-layered,guided,account}-{1440,768,390}.png`; measured bounds are in
+[layout measurements](visual-review/t17-final-layout-measurements.json).
+These are engineering/visual checks, not measured human comprehension outcomes.
+
 ## Homepage and practice tutorial — second T11 feedback (2026-11-15)
 
 The same user still could not tell what the product was or what to do from the

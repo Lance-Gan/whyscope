@@ -1,7 +1,8 @@
-import { Server } from "node:http";
+import { Server, type RequestListener } from "node:http";
 import { relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { normalizePath, type Plugin, type PreviewServer, type ViteDevServer } from "vite";
+import type { AuthRuntimeOptions } from "../api/src/auth.ts";
 import { createApiHandler } from "../api/src/server.ts";
 import { FileCaseStore } from "../api/src/store.ts";
 
@@ -10,9 +11,12 @@ const defaultDirectory = fileURLToPath(new URL("../../.whyscope-data/", import.m
 const vitePrivateFiles = [".env", ".env.*", "*.{crt,pem,key,p12,pfx,cer,der}", ".npmrc", ".yarnrc.yml", "**/.git/**"];
 
 /** Mount the native API before Vite handles assets; never proxy or rewrite headers. */
-export function localApiPlugin(): Plugin {
-  const directory = resolve(process.env["WHYSCOPE_DATA_DIR"] ?? defaultDirectory);
+export function localApiPlugin(options: { auth?: AuthRuntimeOptions; dataDirectory?: string } = {}): Plugin {
+  const directory = resolve(options.dataDirectory ?? process.env["WHYSCOPE_DATA_DIR"] ?? defaultDirectory);
+  const clientId = process.env["WHYSCOPE_GOOGLE_CLIENT_ID"];
+  const auth = options.auth ?? (clientId ? { googleClientId: clientId } : {});
   let opened: Promise<FileCaseStore> | undefined;
+  let handler: Promise<RequestListener> | undefined;
   let closing: Promise<void> | undefined;
   let shutdown: (() => void) | undefined;
   const close = (): Promise<void> => {
@@ -55,7 +59,8 @@ export function localApiPlugin(): Plugin {
         return;
       }
       opened ??= FileCaseStore.open(directory);
-      void opened.then((store) => createApiHandler(store, getOrigin)(request, response)).catch(() => {
+      handler ??= opened.then(store => createApiHandler(store, getOrigin, auth));
+      void handler.then(serve => serve(request, response)).catch(() => {
         if (response.headersSent || response.destroyed) { response.destroy(); return; }
         response.writeHead(503, {
           "Content-Type": "application/json", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff",

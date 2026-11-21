@@ -17,7 +17,10 @@ An English-first interactive evidence-based Web diagnostics and investigation to
 6. Investigate via safe checks, 2D nodes/relations, timeline, source detail, hypotheses; verify and export report.
 
 ## Visual
-Modern, concise, fast 2D tool with modest shadows, raised cards, accessible semantic colors, restrained motion. Simple issues need no graph. 2.5D layered cross-service exploration stays P2, only if usability testing shows gains over 2D; no full 3D.
+Modern, concise, fast 2D tool with modest shadows, raised cards, accessible semantic colors, restrained motion. Simple issues need no graph. Under the explicit2026-11-21 T16/T17 upgrade, optional 2.5D layered exploration is approved alongside default2D, with honest comparative validation; no full3D or invented topology. See `EXPERIENCE_UPGRADE.md` for the bounded expansion.
+
+## Authorized local history and identity expansion
+The2026-11-21 upgrade adds persistent explicitly retained guest history and optional Google-only account sessions/history on the local server. All diagnostic functionality remains available to guests. Account boundaries, explicit guest migration, ownership, deletion/export and privacy require verification; no cloud synchronization, paid auth service or deployment is implied. The original guest-first diagnostic purpose and evidence invariants remain unchanged.
 
 ## Product differentiator to validate
 More than AI error translation: evidence provenance + deterministic step branching + explainable relationships + verification record, all continuously usable across modes. Treat differentiation as hypothesis requiring real user tests.

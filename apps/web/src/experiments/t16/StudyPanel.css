@@ -1,0 +1,15 @@
+.t16-study-panel { margin-block: .9rem; padding: .65rem .8rem; border: 1px solid var(--line); border-radius: 4px; background: var(--canvas); font-size: .8rem; line-height: 1.5; }
+.t16-study-panel > summary { cursor: pointer; font-weight: 650; color: var(--ink); }
+.t16-study-panel p { margin-block: .65rem; }
+.t16-study-panel fieldset { min-width: 0; margin: .9rem 0; padding: .7rem; border: 1px solid var(--line); }
+.t16-study-panel legend, .t16-study-panel h4 { font-size: .85rem; font-weight: 650; }
+.t16-study-panel label { display: block; margin-top: .65rem; }
+.t16-study-panel select, .t16-study-panel textarea { display: block; width: 100%; max-width: 100%; min-width: 0; margin-top: .3rem; padding: .5rem; border: 1px solid var(--line); border-radius: 3px; background: var(--paper); color: inherit; font: inherit; }
+.t16-study-panel textarea { resize: vertical; overflow-wrap: anywhere; }
+.t16-study-panel .consent { display: flex; gap: .5rem; align-items: flex-start; }
+.t16-study-panel input[type="checkbox"] { flex: 0 0 auto; margin-top: .2rem; }
+.t16-study-actions { display: flex; flex-wrap: wrap; gap: .45rem; margin-block: .65rem; }
+.t16-study-actions button { max-width: 100%; white-space: normal; }
+.t16-study-clock { font-variant-numeric: tabular-nums; }
+.t16-study-panel :focus-visible { outline: 2px solid var(--action); outline-offset: 3px; }
+@media (max-width: 600px) { .t16-study-panel { padding: .6rem; } .t16-study-actions { align-items: stretch; } .t16-study-actions button { flex: 1 1 10rem; } }

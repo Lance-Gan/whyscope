@@ -1,15 +1,90 @@
 # WhyScope — rolling state
 
-Updated: 2026-11-16 (Asia/Shanghai)
-Current task: Phase C / T15 — COMPLETE, verified and pushed; PR #8 OPEN for review
-Branch: feat/professional-diagnostics
-Historical WIP backup: wip/professional-diagnostics-t12 at018acec
-Accepted base: 66b83818e1cece1f5b95d214dfadd6c2b8a6c24f (main)
+Updated: 2026-11-21 (Asia/Shanghai)
+Current batch: expanded T16/T17 — six checkpoints locally VERIFIED; product CI PASS; final review PR#9
+Branch: feat/investigation-experience
+Accepted base: 854d7125b6450dbd5ba96ae9a21056193cb4e986 (latest main, re-fetched)
 Approved remote: https://github.com/Lance-Gan/whyscope.git — PRIVATE
-Prior B2 PR: https://github.com/Lance-Gan/whyscope/pull/7 — MERGED by user; merge CI43622338656 SUCCESS
-Boundary: authorized T12 → T15; STOP after T15; no T16/T17, live AI, auto-merge or production changes
+Boundary: newly authorized autonomous T16→expandedT17 ONLY; optional2.5D delivery approved; no paid services, external AI, auto-merge or deployment
 
-## Current Phase C progress
+## Active upgrade checkpoint
+
+- Read the complete new user attachment. Updated T16 and created previously absent T17 card; documented the6checkpoints in EXPERIENCE_UPGRADE.md and the bounded AGENTS/product/quality-gate amendments. Earlier stop-after-T16 and experiment-only adoption gate are superseded by explicit user authorization.
+- Re-fetched main854d712 and rechecked T15 ancestry and PR8MERGED. Created feat/investigation-experience without discarding prior files. Earlier experiment branch and its measured artifacts remain available; checkpoint1 is committed/pushed as 958847bf4373627379f3863472f3e53b90f3c81b with exact remote SHA verified.
+- Research of all7official enterprise UI operation/design documents completed; Investigation desk selected over Atlas-first. External public DevTools navigation was blocked by configured policy; official image/PDF tools supplied no viewable pixels, so no external hands-on/pixel study is claimed. Current WhyScope1440/390 rendering actually inspected and3before screenshots retained; auth/persistence audited. Existing core has no architecture-role field, so4layers cannot be inferred from service names. Add only explicit optional declarations and clearly labeled authored fixtures, preserving unknowns and all existing edges.
+- Existing guest store/session has owner isolation and explicit saved cases but no history browser; no Google configuration or auth dependency appears in tracked source. Prepare optional official GIS and document missing owned clientID/live testing; no billing or unrelated provider.
+- No new human timing/answers were received. Preserve the prior experiment as technically verified but human-inconclusive; the new implementation authorization no longer waits for that old adoption decision. Do not claim feedback or live Google verification.
+- Checkpoint1 scope/secret-pattern review and diff whitespace checks pass; dependencies unchanged. Existing verified development experiment and its honest unmeasured-human report are preserved with this baseline. Account/history and layer contracts documented before implementation.
+- Next action: implement and verify the optional T16 workspace; checkpoint1 958847b is synchronized.
+
+## Checkpoint2 T16 acceptance
+
+- Optional production2.5D and strict declared component metadata implemented; same canonical engine/selection/time/source/layer state, bounded trace-error/related exploration, source inspection and 2D/list recovery. Clearly authored8record/5link fixture keeps browser/queue disconnected; actual T13 roles remain Unassigned.
+- `npm run check`: **340/340 core/API tests**, typecheck/lint and web/extension builds PASS. Final UI optimization rechecked with typecheck/lint/build and6focused helper tests. Full browser regression **117/117 PASS (1.0m)**, zero retries, including8production layered cases and all109previous cases.
+- Dedicated frozen-source evaluation **8/8 PASS (1.1m)**, including4performance materials, actual sampling-on/off, source/mode/filter parity, mobile/keyboard/reduced-motion and3explicitly automated recorder-instrument checks. No human measurements were received or inferred.
+- Actual Chrome DevTools1440/390 and final production screenshot review completed. No page overflow; layered default labels13.5px versus2D overview8.383px,0versus2zoom-in actions for ≥12px. Production has0study panels; initial anonymous401 precedes session establishment.
+- Fixed first-viewport timeline displacement by moving exploration disclosure into the existing toolbar; isolated Frontend layers now remain inspectable without fabricated links. Hidden-link labels and hop-depth wording corrected. All source proofs, case/permission state and meaningful simple workflows remain.
+- Synthetic128 initially failed p95 guard133.3ms vsbound117.8ms. Reused unchanged node descriptions/data/SVG/edge objects while retainingall128nodes. Final2D/layered selectionp95=116.0/83.1ms, all4guardsPASS; actual-on52.9/51.0ms. Retained failed runs separately; no threshold relaxation or fabricated participant benefit. Reviewable samples/screenshots and detailed limits in T16_EVALUATION.md.
+- No new dependency/MCP/Skill. Google/live external AI remain unconnected; account/history implementation has not begun. Desktop/mobile density and existing2Doverview refinement remain in approved T17.
+- Checkpoint2 `02556f385badfaeeb8d4b2e0955d654b8e8fccae` committed/pushed with exact remote SHA verified. Accounts/history follows in checkpoint3 below. One final PR only after the full authorized T16/T17 batch; no auto-merge.
+
+## Checkpoint3 accounts/history — verified and pushed
+
+- Added private guest history search/filter/pagination/open/export/delete, optional Google-only account/session boundaries and explicit guest-copy UI. Preserved legacy response/store formats and added request expected-owner preconditions. Vite now retains one auth runtime per mounted store.
+- One justified server-only dependency: official google-auth-library11.3.4; install and production audit0known vulnerabilities. No Google configuration, credentials, live request or paid service. Official-library verification tests use locally generated signed tokens only.
+- `npm run check` PASS: typecheck/lint,397/397 core/API tests, web+extension builds. Focused client compatibility33/33 includes delayed old409 bodies, revoked protected401 and stale401 after account changes. Official-library signed-token tests are local only.
+- Saved/pending/account caches wait for owner revalidation; cross-tab identity changes clear old content. Late responses cannot restore or clear another owner’s draft; confirmed protected401 invalidates the old identity.
+- Actual Chrome DevTools1440/390 inspection found/fixed mobile header cascade overflow. Browser keyboard tests found/fixed modal Tab escape and lost return focus. Revised10/10 history browser tests PASS(16.9s), zero retries, with console audit; final full `npm run test:e2e`129/129PASS(1.2m), zero retries, including12 new history/account cases. Actual expired-cookie export/delete401 preserve saved records, prevent downloads, clear stale content and recover after explicit reauthentication.
+- Final screenshots: visual-review/t17-history-desktop-1440.png, t17-history-mobile-390.png and t17-account-mobile-390.png; authored simulated data only. Diff/credential/path review clean; repo owner/origin/PRIVATE reconfirmed. Live Google remains DEFERRED for owned client/origin configuration and actual sign-in tests. No paid/external AI/production operation.
+- Checkpoint3 committed/pushed as `2b79f3bdf42b08b1b7abad6fc93d42c08f435d18`; exact remote SHA verified. Checkpoint4 spotlight onboarding is now in progress; no final PR until the full batch gate.
+
+## Checkpoint4 spotlight — local verification complete
+
+- Remote CI audit now completed: checkpoint2 run44806460868 FAILED on128-node warm tab mount2323.5ms versus2s guard (116other checks passed); checkpoint3 run44812043342 FAILED on4account entry waits (125passed). Local gates and remote push were verified earlier; remote CI must be repaired and verified before further checkpoint acceptance. Full failure logs retained in ignored cache.
+
+- Optional real-control tour is connected to existing Advanced/Evidence/timeline/source/2D/2.5D/Guided controls. No answer, permission, retention or save is performed by the guide. Existing case/drafts are reused; a fresh explicit entry identifies its authored simulated sample. Handoff/unreviewed fresh input and pending saves block entry.
+- Preference retains only strict version/completed-or-skipped status. Help/Home replay, Back/Next/Skip/Exit, unclipped target, reduced motion and optional-module failure isolation are implemented; actual validation continues.
+- Initial11-case browser run8PASS/3FAIL(32.8s). Two harness assumptions corrected (native datetime-local normalization; existing no-graph display controls retain list fallback). Actual mobile timeline card overlap identified: ready-state content increased height after first measurement; fixing before acceptance. No checkpoint4 completion claimed.
+- Current focused tour11/11PASS(21.6s); core408/408/typecheck/lint/buildPASS. Actual fresh Chrome DevTools390source review gives0overlap and390px document width. Earlier HMR-preserved tour state was superseded by a fresh context review. Full140browser run139PASS/1FAIL revealed a real logout address-cleanup race: old#case survives overlapping refreshes, then reload correctly returns404; content isolation holds. Deterministic regression and durable identity invalidation handling are in progress.
+- Both identity regressions reproduced before the fix: overlapping refreshes and direct expired-session history open left the old case fragment. A durable local invalidation counter and before-paint UI reconciliation now clear identity-bound drafts/history/URL; real owner isolation and retained saved records remain intact. All14 account/history browser cases pass; no console404 exemption added.
+- Advanced Evidence stays mounted only across sibling tabs, hidden/inert and excluded from keyboard navigation. Source state, selection, pan/drag and filters survive; Guided still unmounts the canvas.128-node warm restore measured140.4ms in the focused run; the original2s bound and visible-graph readiness remain. Account entry tests wait for actual initialized home/case instead of a premature visibility branch.
+- Final `npm run check`:408/408 core/API, typecheck/lint, web+extension builds PASS. Focused37/37 browser PASS(35.9s); full `npm run test:e2e`144/144 PASS(1.4m), zero retries. Four dev-only study instrumentation checks PASS(12.4s), including interruption when retained Evidence becomes hidden. Initial new study test failed because it stayed in triage; corrected to explicitly enter Advanced. No human result inferred.
+- Fresh Chrome DevTools390 source/card review and desktop/mobile screenshots pass; three simulated-only tour artifacts retained. Secret-pattern/path review and whitespace checks clean. No new dependency. Remote owner/private visibility reverified.
+- Checkpoint4 committed/pushed as `0bf573f90493ec22705b76fbc7c8796c3e8b4da2`; exact remote SHA verified. CI44869497838 SUCCESS (5m42s), including full browser acceptance; earlier checkpoint2/3 CI failures repaired without threshold relaxation. Checkpoint5 visual refinement now in progress. Final PR remains pending the full batch.
+
+## Checkpoint5 visual refinement — verified locally and pushed
+
+- Implemented a read-only interactive homepage preview from the canonical authored8record/5link fixture; four representative declared-layer records open their exact source. No case/session/history write or ReactFlow load on home. Actual Chrome DevTools1440/390 selection verified; case cache stays null, mobile source text fully visible after explicit activation.
+- Default sample now uses that richer existing fixture. Returning users resume their case; starting another sample requires explicit save/discard/keep. Unreviewed input blocks replacement. Guided practice and direct legacy mode links retain their existing semantics.
+- Warm tokens/Trace W assets/type hierarchy unified; readable2D entry and recovery keep all nodes; positive-size resize observation preserves same-size tab state and reframes after hidden breakpoint changes.
+- Initial `npm run check`:408/408 core/API, typecheck/lint/buildPASS. Focused browser57/62PASS(53.9s): four harness assumptions (native millisecond normalization, fixture helper replacing restored cases or scrolling) and one real900px timeline clipping issue. Corrected helper only selects HTTP for a fresh entry; timestamps retain actual instant; viewport-aware graph height preserves the strict first-event visibility assertion. Follow-up22/22PASS(21.8s).
+- Actual screenshot review exposed768px horizontal overflow and390px Advanced canvas starting929px below the page top. Fixed tablet header wrapping and mobile progressive example navigation; redundant headings stay available to assistive technology. Added768/390 layout regressions. Final widths match1440/768/390 exactly; mobile graph begins677.7px from page top, all2D labels13.5px in readable framing. Explicit overview still trades text size for complete extent.
+- Final `npm run check`:408/408 core/API, typecheck/lint and web+extension builds PASS. First full browser run153/154 passed: one newly added assertion incorrectly used an evidence ID as an observation-node ID; actual page snapshot showed the correct title. Resolved through the canonical projection, then15/15 canvas tests and full **154/154 browser PASS (1.6m), zero retries**. No product threshold weakened.
+- Actual Chrome DevTools desktop/mobile interaction and final Playwright1440/768/390 screenshots reviewed, including home, both graph views, Guided and account states. Mobile source selection retains focus and scrolls the requested source into view. Earlier DevTools tab retained development WebSocket disconnect errors; no clean production-console claim is made from that stale tab. Final production review follows in checkpoint6.
+- Read-only independent code review found no blocking regression. Diff whitespace and scope checks pass; only authored/simulated screenshots are retained in visual-review/t17-final-*. No dependency added. Checkpoint5 committed/pushed as `e08dc101ee61c9fcf0292cac4ac955edbb920638`; exact remote SHA verified. Exact-head CI44872019871 SUCCESS(8m35s), including full browser acceptance. Final acceptance and single PR#9 below.
+
+## Checkpoint6 final acceptance — verified, review PR created
+
+- Frozen product e08dc10 passes final `npm run check`:408/408 core/API, typecheck/lint and web+extension build. Ordinary browser regression154/154 remains applicable; no product source changed afterward. Dedicated T16 **9/9PASS(1.1m)**, including5actual integration/performance/a11y checks and4explicitly automated recorder checks. Production build repeats18existing browser cases **18/18PASS(10.0s)**, zero retries.
+- Final actual390px comparison: both2D/layered default titles13.5px,0extra zoom actions to reach12px; inspector13px/raw12px. Actual-on selectionp95=51.6/51.6ms, synthetic128=95.7/81.5ms; all4original engineering guards pass. Full samples retained without raw captures. Earlier mobile typography advantage is explicitly historical, not claimed for this final version.
+- Fresh Chrome DevTools production1440/390: source selection works, no initial case write,8nodes/5links after sample, exact viewport width,0external resource requests and no console warnings/errors. Production contains no study instrumentation markers. Final screenshots and comparison are indexed in EXPERIENCE_ACCEPTANCE.md; only simulated authored data is committed.
+- Official production dependency audit:0known vulnerabilities (72production dependencies); independent read-only code/security reviews found no blocker. Entire branch whitespace/path/common-secret-pattern review clean; no runtime profiles, captured secrets or raw diagnostic data. Google verifier remains server-only; no runtime mock bypass, paid service or external AI.
+- Live Google is **DEFERRED** until owned client/origin setup and real sign-in tests; human timing/correctness and screen-reader-user study are **UNMEASURED**. Neither prevents the explicitly authorized local scope delivery. Main remains854d712, originPRIVATE personal Lance-Gan. Build retains nonblocking main-chunk/ReactFlow notices. See EXPERIENCE_ACCEPTANCE.md / T16_EVALUATION.md for exact limits.
+- ONE final PR: https://github.com/Lance-Gan/whyscope/pull/9, targetingmain; not merged. This final checkpoint changes only tests/docs and measurement artifacts; tested product is e08dc10 with successful exact-head CI44872019871. Final checkpoint SHA, remote synchronization and subsequent CI are recorded in Git/PR checks after this document commit. No automatic merge or deployment.
+
+## Historical T16 experiment (superseded adoption gate, results retained)
+
+- Verified Phase C PR #8 MERGED at2026-11-18T03:39:31Z; final T15 commit23eb9a18e1ab821f87ea48d3fd4a956e81658237 is an ancestor of latestmain854d712. Merge CI44231960411 SUCCESS; its product tree matches the completed Phase C head. Feature branch created from this accepted main.
+- Defined hypotheses, identical tasks, scoring/timing/exclusion rules and decision thresholds in T16_EVALUATION_PROTOCOL.md before prototype implementation. P01 agreed to participate; no actual human task result yet.
+- Development-only opt-in prototype in progress. Captured service grouping is presentation only: no inferred architecture tier, causal path, blast radius or missing telemetry. Canonical evidence/relationships, selection, timeline, inspector and 2D/list fallback remain shared.
+- Baseline production build actually run and saved privately in .cache/t16-production-before: PASS, 169 modules; main529.60kB/gzip154.44kB, EvidenceCanvas187.99kB/gzip61.01kB, EvidenceWorkspace13.46kB/gzip3.86kB. Existing chunk-size/ReactFlow notices remain nonblocking. No dependencies added.
+- `npm run test:unit`326/326 PASS after normal permission elevation for loopback listeners (initial sandbox EPERM recorded separately); typecheck/lint/web+extension build PASS. Four new pure layout tests cover exact endpoints, metadata-only grouping, unknown/mixed/no-edge controls and synthetic128 IDs.
+- Chrome DevTools actual1440 and emulated390 review completed. Desktop final labels12.439px; mobile full overview remains small (2D8.383px/layered5.843px), zoom reaches readable12px in2versus4 automated clicks. No mobile benefit claim. Keyboard/pan/reduced-motion/source/list checks pass. A temporary approval-service403 resolved on same-action retry; screenshot file writes were denied by MCP workspace configuration, while inline review worked.
+- Dedicated `npx playwright test --config playwright.t16.config.ts` **8/8 PASS (53.1s)**, zero retries, including three explicitly automated recorder-instrument checks (not human results). Fixed test-only fragment-navigation readiness after the synthetic fixture restore. Full ordinary `npm run test:e2e` **109/109 PASS (54.3s)**, zero retries. All3 local performance guards pass with3warm-ups/20measured trials per condition; actual5node selectionp95 is50.3ms2D/50.7mslayered. See T16_EVALUATION.md for honest failed/exploratory run notes.
+- P01 has been invited to the stable local experiment at http://127.0.0.1:4191/ with actual controlled telemetry. Task answers/times/clarity and sampling-off human control are still pending. Do not alter product source during timed trials. Existing preview4183 and its data are untouched.
+- Remaining: actual human comparison and sampling-off answer, measured decision, verified commit/push and review PR. This is not a completed milestone.
+
+## Historical Phase C record (completed; PR #8 subsequently merged)
 
 - Verified PR #7 merged at2026-11-14T17:39:59Z; final B2 commit1d1f245 is an ancestor of latestmain66b8381. Accepted-main CI passed. Clean feature branch created from this base.
 - Brief Chrome DevTools usability preflight found no critical functional issue; noncritical T17 candidates recorded in PHASE_C_USABILITY.md. No redesign begun.
@@ -68,4 +143,4 @@ Boundary: authorized T12 → T15; STOP after T15; no T16/T17, live AI, auto-merg
 
 ## Next action
 
-Review PR #8 and merge manually if accepted. Work is stopped after T15; T16/T17 require separate authorization.
+Review PR#9 and the verified local production preview http://127.0.0.1:4194/. The authorized T16/expandedT17 batch stops after final synchronization. Live Google configuration/real sign-in and human timing comparisons remain deferred/unmeasured; no merge, deployment or further task is authorized.

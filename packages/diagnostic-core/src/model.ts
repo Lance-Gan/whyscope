@@ -161,6 +161,14 @@ export const RepairVerificationSchema = z.strictObject({
   limitations: z.array(shortText).min(1).max(12),
 });
 
+/** Supplied architecture metadata, never an inference or a separate source of truth. */
+export const ComponentDescriptorSchema = z.strictObject({
+  layer: z.enum(["frontend", "api", "services", "infrastructure"]),
+  kind: z.enum(["browser", "endpoint", "service", "database", "queue", "host", "unknown"]),
+  name: z.string().min(1).max(120).refine(value => value.trim().length > 0),
+});
+export type ComponentDescriptor = z.infer<typeof ComponentDescriptorSchema>;
+
 export const EvidenceSchema = z.strictObject({
   ...sourcedIdentity,
   kind: z.enum(["text", "http", "stack", "trace", "check-result"]),
@@ -170,6 +178,7 @@ export const EvidenceSchema = z.strictObject({
   qualityFlags: z.array(z.enum(["user-reported", "partial", "redacted", "synthetic"])).max(4),
   derivedFrom: refs,
   traceId: z.string().min(1).max(128).nullable(),
+  component: ComponentDescriptorSchema.optional(),
   telemetry: TelemetryEvidenceSchema.optional(),
   codeContext: CodeContextEvidenceSchema.optional(),
   repairRun: RepairRunEvidenceSchema.optional(),
@@ -387,6 +396,7 @@ function validateInvariants(value: DiagnosticCase, context: z.RefinementCtx): vo
   if ((model.size > 0 || value.origin === "model") && value.epistemicState === "observed") problem("A case containing model provenance cannot be observed.");
 
   for (const evidence of value.evidence) {
+    if (evidence.component && evidence.sourceIds.length === 0) problem(`Declared component on ${evidence.id} requires a named source.`);
     if (evidence.kind !== "trace" && evidence.traceId !== null) problem(`Only trace evidence may carry a traceId: ${evidence.id}.`);
     if (evidence.kind === "trace" && evidence.traceId === null) problem(`Trace evidence ${evidence.id} requires an explicit traceId.`);
     if (evidence.redacted && !evidence.qualityFlags.includes("redacted")) problem(`Redacted evidence ${evidence.id} requires its quality flag.`);

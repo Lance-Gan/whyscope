@@ -1,0 +1,52 @@
+.layered-canvas-explanation { margin: 0; padding: 11px 18px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.evidence-graph.layered-evidence-graph { height: 540px; min-height: 420px; background: var(--canvas); position: relative; }
+.layered-evidence-graph .react-flow__viewport-portal { z-index: -1; pointer-events: none; }
+.layered-planes, .layered-plane { position: absolute; pointer-events: none; }
+.layered-plane-face { fill: #fbfaf8; fill-opacity: .86; stroke: #cdd5da; stroke-width: 1; }
+.layered-plane-side { fill: #e7ebec; stroke: #c1ccd2; stroke-width: 1; }
+.layered-plane[data-layer="api"] .layered-plane-face { fill: #f3f7fb; }
+.layered-plane[data-layer="services"] .layered-plane-face { fill: #f4f8f3; }
+.layered-plane[data-layer="infrastructure"] .layered-plane-face { fill: #f6f5f1; }
+.layered-plane[data-layer="unassigned"] .layered-plane-face,
+.layered-plane[data-layer="mixed"] .layered-plane-face { stroke-dasharray: 5 4; }
+.layered-plane-heading { position: absolute; top: 25px; left: 24px; right: 16px; display: flex; align-items: baseline; gap: 10px; color: var(--ink); }
+.layered-plane-heading strong { font-size: 15px; font-weight: 650; letter-spacing: -.15px; }
+.layered-plane-heading span { color: var(--muted); font-size: 12px; line-height: 1.3; }
+.layered-evidence-graph .react-flow__node-layeredRecord { padding: 0; border: 0; border-radius: 7px; background: transparent; box-shadow: none; cursor: pointer; }
+.layered-record { height: 178px; padding: 15px 15px 12px; border: 1px solid #c9d2d8; border-radius: 7px; background: var(--paper); box-shadow: 3px 3px 0 #e0e5e6, 0 3px 8px #24293209; overflow: hidden; }
+.layered-record-heading { display: flex; align-items: center; gap: 10px; }
+.layered-record-heading > div { min-width: 0; }
+.layered-record .graph-node-label { font-size: 15px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.layered-record-category { display: block; margin-bottom: 3px; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .65px; }
+.layered-component-shape { width: 34px; height: 34px; flex: 0 0 34px; fill: #eaf0f5; stroke: #557084; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.layered-record[data-layer="services"] .layered-component-shape { fill: #eaf3e9; stroke: #54785b; }
+.layered-record[data-layer="infrastructure"] .layered-component-shape { fill: #eeefeb; stroke: #626d70; }
+.layered-record-caption { margin: 9px 0 0; color: var(--muted); font-size: 12px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.layered-record-status { display: flex; flex-wrap: wrap; gap: 5px 8px; align-items: center; margin-top: 9px; font-size: 12px; }
+.layered-provenance { color: var(--muted); }
+.layered-provenance.provenance-simulated { color: var(--hypothesis); }
+.layered-provenance.provenance-hypothesis { color: var(--hypothesis); }
+.layered-error { color: var(--error); }
+.layered-unlinked { display: block; margin-top: 5px; color: var(--muted); font-size: 12px; }
+.layered-evidence-graph .react-flow__handle { opacity: 0; pointer-events: none; }
+.layered-evidence-graph .react-flow__node.selected { box-shadow: none; }
+.layered-evidence-graph .react-flow__node.selected .layered-record { border-color: var(--action); background: var(--selection); box-shadow: 0 0 0 1px var(--action), 3px 3px 0 #c7d6e3; }
+.layered-evidence-graph .react-flow__node.evidence-highlighted .layered-record { border-color: var(--action); box-shadow: 0 0 0 2px #416a8a44, 3px 3px 0 #c7d6e3; }
+.layered-evidence-graph .react-flow__edge.evidence-highlighted .react-flow__edge-path { stroke-width: 3; }
+.layered-evidence-graph .react-flow__node:focus-visible { outline: 3px solid var(--action); outline-offset: 7px; }
+.layered-evidence-graph .react-flow__edge:focus-visible { outline: 3px solid var(--action); outline-offset: 4px; }
+.layered-map-navigation { position: absolute; z-index: 5; top: 10px; right: 10px; display: flex; gap: 3px; padding: 3px; border-radius: 7px; background: var(--paper); box-shadow: 0 2px 8px #27374614; }
+.layered-map-navigation button { padding: 6px 9px; border: 0; background: transparent; color: var(--action); font-size: 13px; }
+.layered-map-navigation button:hover { background: var(--hover); color: var(--ink); }
+@media (max-width: 760px) {
+  .evidence-graph.layered-evidence-graph { height: 500px; min-height: 420px; }
+  .layered-canvas-explanation { padding: 10px 14px; font-size: 12px; }
+  .layered-map-navigation { top: auto; bottom: 12px; left: 10px; right: auto; }
+  .layered-map-navigation button { min-height: 44px; font-size: 13px; }
+  .layered-plane-heading { align-items: flex-start; flex-direction: column; gap: 3px; top: 22px; }
+  .layered-plane-heading strong { font-size: 15px; }
+  .layered-plane-heading span { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .layered-evidence-graph *, .layered-evidence-graph *::before, .layered-evidence-graph *::after { transition: none !important; animation: none !important; }
+}

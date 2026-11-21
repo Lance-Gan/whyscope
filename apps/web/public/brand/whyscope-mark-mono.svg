@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" color="#293846" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" color="#242932" role="img" aria-labelledby="title desc">
   <title id="title">WhyScope monochrome mark</title>
-  <desc id="desc">An angular W traced toward a separate square endpoint.</desc>
-  <path d="M5 7 10 25 16 14 22 25 25.5 13" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="25" y="5" width="5" height="5" rx="1" fill="currentColor"/>
+  <desc id="desc">A continuous angular W trace ends beside a distinct, unconnected evidence square.</desc>
+  <path d="M4.5 7 10 25 16 14 22 25 25.5 13" stroke="currentColor" stroke-width="3.5" stroke-linecap="square" stroke-linejoin="round"/>
+  <rect x="25" y="4.5" width="5.5" height="5.5" rx="0.75" fill="currentColor"/>
 </svg>

@@ -1,0 +1,29 @@
+.evidence-exploration { margin: 0; padding: 0; }
+.evidence-exploration[open] { flex-basis: 100%; padding: 8px 0; }
+.evidence-exploration > summary { display: flex; gap: 12px; align-items: center; font-weight: 500; font-size: 13px; cursor: pointer; min-height: 32px; padding: 6px 0; color: var(--action); }
+.evidence-exploration > summary::before { content: '+'; color: var(--muted); }
+.evidence-exploration[open] > summary::before { content: '−'; }
+.evidence-exploration > summary > span { color: var(--muted); font-weight: 400; font-size: 12px; }
+.exploration-filters { display: flex; gap: 12px; margin: 14px 0 12px; flex-wrap: wrap; }
+.exploration-filters label { display: grid; gap: 5px; font-size: 12px; color: var(--muted); min-width: 0; max-width: 100%; }
+.exploration-filters select { max-width: 100%; min-height: 36px; padding: 6px 28px 6px 9px; color: var(--ink); background: var(--paper); border: 1px solid var(--stroke); border-radius: 4px; font: inherit; font-size: 13px; }
+.exploration-actions, .layer-visibility { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
+.exploration-actions button, .layer-visibility button { min-height: 34px; padding: 6px 10px; font-size: 13px; }
+.exploration-actions button[aria-pressed=true], .layer-visibility button[aria-expanded=true] { background: var(--selection); color: var(--action); border-color: var(--action); }
+.layer-visibility button span { margin-left: 6px; font-variant-numeric: tabular-nums; }
+.exploration-result { margin: 12px 0; padding: 12px; background: var(--canvas); border-left: 2px solid var(--action); font-size: 13px; }
+.exploration-result p { margin: 6px 0; }
+.exploration-result .consent { margin-top: 12px; }
+.graph-unlinked { display: block; color: var(--muted); font-size: 12px; margin: 4px 0; }
+.evidence-graph .react-flow__node.evidence-highlighted { box-shadow: 0 0 0 2px var(--action); }
+.evidence-graph .react-flow__edge.evidence-highlighted path { stroke-width: 3px; stroke: var(--action); }
+@media (max-width:760px) { .evidence-exploration { flex-basis: 100%; } .evidence-exploration > summary { min-height: 44px; font-size: 13px; } .exploration-filters { display: grid; grid-template-columns: minmax(0,1fr); } .exploration-filters select, .exploration-actions button, .layer-visibility button { min-height: 44px; } }
+
+/* Readable framing is an explicit presentation control; Fit view stays available. */
+.graph-map-navigation { position: absolute; z-index: 5; top: 10px; right: 10px; padding: 3px; border-radius: 6px; background: var(--paper); box-shadow: 0 2px 8px #24293212; }
+.graph-map-navigation button { min-height: 34px; padding: 6px 9px; border: 0; background: transparent; color: var(--action); font-size: 13px; }
+.graph-map-navigation button:hover { background: var(--hover); }
+@media (max-width: 760px) {
+  .graph-map-navigation { top: auto; bottom: 12px; right: auto; left: 10px; }
+  .graph-map-navigation button { min-height: 44px; }
+}

@@ -48,3 +48,9 @@ Build an English-first, evidence-driven Web failure investigation tool. Keep the
 - Each task must independently pass its acceptance, actual integration tests and compatibility checks, update STATUS, commit and verify its push before the next task begins. Create one Phase C PR after T15; never auto-merge.
 - Use disposable browser profiles and controlled local services/repositories. No external AI APIs, paid services or production modifications. Preserve evidence honesty and minimal explicit permissions.
 - Record noncritical visual/usability follow-ups for T17; do not implement T16 or T17. This batch stops after T15.
+
+## Bounded T16/T17 experience upgrade (2026-11-21)
+- The user explicitly authorizes T16 and expanded T17 as one autonomous batch; follow `docs/EXPERIENCE_UPGRADE.md` and the updated task cards. This supersedes earlier single-task stop and adopt/reject-only T16 gates only within this batch.
+- Deliver optional evidence-backed 2.5D alongside default 2D, enterprise UI research/refinement, guest-first local history, optional Google-only account access and interactive spotlight onboarding. Preserve the one diagnostic engine, shared state and provenance; unknown roles/links remain unknown.
+- Verify and commit/push each checkpoint; one final reviewable PR to main. No automatic merge, deployment, paid service/billing or external AI. Missing owned Google configuration permits prepared integration and local tests with live authentication explicitly deferred; continue independent work.
+- Human feedback is never fabricated. Record unavailable comparisons as unmeasured while implementing the now-approved optional view. Stop after expanded T17.
