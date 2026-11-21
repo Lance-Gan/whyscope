@@ -1,6 +1,51 @@
 # T16 — production optional layered workspace verification
 
-Updated2026-11-21. The expanded T16/T17 authorization approves delivering an optional view; it supersedes the original adopt/reject-only gate. Default2D and the same diagnostic engine remain. Human task timing/correctness/clarity are **unmeasured**. The earlier experiment below is retained as historical evidence, not reused as a fresh production result.
+Updated2026-11-21. The expanded T16/T17 authorization approves delivering an optional view; it supersedes the original adopt/reject-only gate. Default2D and the same diagnostic engine remain. Human task timing/correctness/clarity are **unmeasured**. The checkpoint2 and earlier experiment results below are retained as historical evidence, not reused as fresh final-build measurements.
+
+## Final batch evaluation — verified against the refined workspace
+
+Frozen product `e08dc101ee61c9fcf0292cac4ac955edbb920638`,2026-11-21:
+`npx playwright test --config playwright.t16.config.ts` **9/9 PASS (1.1m)**,
+one worker, zero retries. Five checks cover real local sampled/unsampled telemetry,
+exact source/reference and shared-state parity, keyboard/reduced-motion/mobile,
+chunk failure recovery and the four performance materials. Four separate checks
+exercise study-recorder instrumentation only; **no human trial is included**.
+
+Both layouts now start at approximately **13.5px** minimum node-title size on a
+390px viewport; each needs **0** additional zoom actions to reach12px. Inspector
+body text is13px and raw source text12px. Default readable framing is distinct
+from explicit fit-all overview, which can make text smaller. Pan, source/list
+fallback and readable recovery remain necessary for diagrams exceeding the
+viewport. The older checkpoint2 mobile typography advantage no longer applies.
+
+| Material | Graph nodes/links | Mount p95 ms 2D / layered | Selection p95 ms 2D / layered | Guard |
+| --- | --- | --- | --- | --- |
+| Actual local sampling-on | 6/4 | 67.3 /58.8 | 51.6 /51.6 | PASS |
+| Actual sampling-off, same fallback | 0/0 | 45.1 /49.3 | 51.0 /50.1 | PASS; no visualization gain |
+| Authored four-layer fixture | 8/5 | 66.1 /58.2 | 51.9 /51.2 | PASS |
+| Synthetic stress fixture | 128/127 | 140.2 /136.9 | 95.7 /81.5 | PASS |
+
+The original guard remains layered selectionp95≤max(2Dp95×1.2,2Dp95+50ms).
+Three warm-up and20measured paired trials per layout/material use the same
+immutable case and alternating order. DOM matching plus two animation frames is
+a local engineering proxy, not actual screen-paint measurement, field INP or
+human task speed. Full successful samples and environment details are retained
+in [final measurements](visual-review/t17-final-t16-measurements.json), without
+raw captures. Private traces/screenshots remain in `.cache/checkpoint6-t16-artifacts`.
+
+**Final recommendation:** retain bounded optional2.5D for supplied-layer grouping,
+layer filtering/collapse and source-backed path navigation; keep2D default and
+all investigative functions available through2D/list. Equivalent tasks preserve
+all evidence, proofs, disconnected records and uncertainty. There is no measured
+human comprehension/efficiency advantage or uniquely better mobile readability.
+The authorized optional integration is justified by its verified additional
+organization controls and acceptable engineering cost, not a causal or human
+benefit claim. Do not infer missing architecture or expand into full3D.
+
+Overall frozen-source compatibility also passes408core/API tests,154ordinary
+browser checks and18existing checks repeated against the production build.
+See [final acceptance](EXPERIENCE_ACCEPTANCE.md) for security, screenshots and
+explicitly deferred live Google/human measurements.
 
 ## Implemented scope and boundaries
 
@@ -9,24 +54,24 @@ Updated2026-11-21. The expanded T16/T17 authorization approves delivering an opt
 - The cross-layer example is explicitly authored/simulated, with authored times/trace context. Browser HTTP and queue records stay disconnected. It is not real runtime telemetry or evidence of a repaired system. Existing three captured examples are preserved.
 - 2D/2.5D/list share canonical selection, time/source/layer filtering, inspector and timeline. Guided keeps its simpler source reader; returning to Advanced restores presentation state. Collapse affects canvas only and selected hidden layers expand; source/list/timeline remain available.
 - Recorded error paths use explicit trace links and structured error status. Related scope uses bounded explicit/computed associations, excluding time/suggested links by default. Scope/bounds/unknowns are disclosed. Neither geometry nor traversal claims causality, propagation or a complete blast radius.
-- Safe report projections retain declared component metadata after redaction, excluding raw captures. View interactions do not change case evidence, permissions or check history. No dependency/MCP/Skill added.
+- Safe report projections retain declared component metadata after redaction, excluding raw captures. View interactions do not change case evidence, permissions or check history. The checkpoint2 visualization work added no dependency/MCP/Skill; the separately justified checkpoint3 authentication dependency is documented in ACCOUNTS_HISTORY.md.
 
-## Equivalent-task and browser evidence
+## Historical checkpoint2 equivalent-task and browser evidence
 
-Production focused suite initially **7/7 PASS (15.3s)**; the added isolated-layer regression is included in the final **117/117 full browser PASS (1.0m)**. Tasks in both layouts inspect exact records/source bytes, traverse the same link proofs, filter the same event-time/source/layer subset, preserve selection across modes, follow recorded error ancestry (3records/2links), explore related scope (6records/5links), and retain disconnected unknowns. These are automated correctness/interoperation tasks, not participant comprehension or task-time measurements.
+At checkpoint2 (`02556f385badfaeeb8d4b2e0955d654b8e8fccae`), the production focused suite initially passed **7/7 (15.3s)**; the added isolated-layer regression was included in that checkpoint's final **117/117 full browser PASS (1.0m)**. Tasks in both layouts inspected exact records/source bytes, traversed the same link proofs, filtered the same event-time/source/layer subset, preserved selection across modes, followed recorded error ancestry (3records/2links), explored related scope (6records/5links), and retained disconnected unknowns. These were automated correctness/interoperation tasks, not participant comprehension or task-time measurements.
 
-Actual local OTel sampling-on/off integrations pass: sampling-off yields0spans/2logs and no inferred trace graph. Save/reload/report/delete preserve component declarations, original bytes, provenance and relations. A deliberately aborted layered chunk recovers through the evidence list and2D. Keyboard selection, visible focus, reduced motion, true390px and no page overflow pass.
+Actual local OTel sampling-on/off integrations passed: sampling-off yielded0spans/2logs and no inferred trace graph. Save/reload/report/delete preserved component declarations, original bytes, provenance and relations. A deliberately aborted layered chunk recovered through the evidence list and2D. Keyboard selection, visible focus, reduced motion, true390px and no page overflow passed.
 
-Chrome DevTools actual1440×1000 and390×844 review completed; final production screenshots were separately captured and visually reviewed:
+Chrome DevTools actual1440×1000 and390×844 review completed; checkpoint2 production screenshots were separately captured and visually reviewed:
 
 - `visual-review/t16-production-2d-desktop.png`
 - `visual-review/t16-production-layered-desktop.png`
 - `visual-review/t16-production-layer-focus.png`
 - `visual-review/t16-production-layered-mobile.png`
 
-The mobile default layered label is13.5px versus2D overview8.383px. Layered readable framing uses0additionalZoom-in actions;2D needs2 to reach12.07px in the controlled actual-telemetry case. ExplicitOverview trades detail for orientation;pan/layer focus/source list remain necessary for larger diagrams. No claim that all layers are simultaneously readable on a narrow screen. Existing2D overview and dense workspace typography remain T17 refinement work.
+At checkpoint2, the mobile default layered label measured13.5px versus2D overview8.383px. Layered readable framing used0additionalZoom-in actions;2D needed2 to reach12.07px in the controlled actual-telemetry case. These are historical results from before the checkpoint5 readability changes, not a current comparison. ExplicitOverview traded detail for orientation;pan/layer focus/source list remained necessary for larger diagrams. This did not establish that all layers were simultaneously readable on a narrow screen. The2D overview and dense workspace typography were then recorded for T17 refinement.
 
-## Engineering performance
+## Historical checkpoint2 engineering performance
 
 Same immutable case and timing boundary in both conditions;3warm-up and20measured paired trials per condition, alternating order. Headless Chromium on the local machine;performance.now from programmatic action to matching DOM plus2animationframes. These are warm-mount/selection proxies, not field INP, screen-paint instrumentation or human speed.
 
@@ -37,9 +82,9 @@ Same immutable case and timing boundary in both conditions;3warm-up and20measure
 | Authored four-layer fixture | 8/5 | 57.4 /57.6 | 51.7 /51.7 | PASS |
 | Synthetic stress fixture | 128/127 | 141.4 /135.1 | 116.0 /83.1 | PASS |
 
-Guard: layered selectionp95≤max(2Dp95×1.2,2Dp95+50ms). All successful samples retained; no human participant trial included. Reviewable measurements with all successful samples and no raw captures are in `visual-review/t16-production-measurements.json`. Final private benchmark artifacts are in `.cache/t16-production-evaluation-optimized`; earlier failed and exploratory runs are separately retained. Results describe this local run, not a guarantee across devices.
+Guard: layered selectionp95≤max(2Dp95×1.2,2Dp95+50ms). All successful samples retained; no human participant trial included. Reviewable checkpoint2 measurements with all successful samples and no raw captures are in `visual-review/t16-production-measurements.json`. That checkpoint's final private benchmark artifacts are in `.cache/t16-production-evaluation-optimized`; earlier failed and exploratory runs are separately retained. Results describe that local run, not the final batch build or a guarantee across devices.
 
-## Commands, failures and outcome
+## Historical checkpoint2 commands, failures and outcome
 
 - `npm run check`: **PASS**,340/340core/API tests, typecheck/lint and web/extension builds. Final accessible-name/selected-example corrections rechecked with typecheck/lint/build.
 - Focused production suite initially6/7: exact label matching exposed select accessible names that included option text; explicit names fixed and7/7rerun passed.
@@ -48,7 +93,7 @@ Guard: layered selectionp95≤max(2Dp95×1.2,2Dp95+50ms). All successful samples
 - Full ordinary suite initially115/116: the added exploration row pushed the default sample timeline below the first viewport. Moved the closed disclosure into the existing toolbar; focused layout+layer suite18/18PASS. Review also corrected isolated-layer rendering, hidden-link wording and hop-depth wording, with a new regression. Final frozen-source full browser regression: **117/117 PASS (1.0m)**, zero retries.
 - Build retains existing nonblocking ReactFlow directive and main-chunk warnings. Production optional chunk10.32kB/gzip3.97kB plusCSS4.53kB/gzip1.38kB; main535.81kB/gzip156.61kB. No recorder is shipped in production; no study is presented as real analysis.
 
-**Bounded recommendation:** ship optional declared-layer exploration alongside default2D/list, with explicit unknowns and readable focus. Verified advantages are functional layer organization/filtering and immediately readable layered mobile labels. Broader comprehension/efficiency advantage is unmeasured. T17 will refine density, navigation and onboarding; no full3D or independent investigation engine is warranted.
+**Checkpoint2 recommendation:** ship optional declared-layer exploration alongside default2D/list, with explicit unknowns and readable focus. The verified capabilities were functional layer organization/filtering and immediately readable layered mobile labels at that checkpoint. The latter is not evidence of a continuing advantage over the subsequently improved2D view. Broader comprehension/efficiency advantage remained unmeasured. Density, navigation and onboarding were carried into T17; no full3D or independent investigation engine was warranted.
 
 ---
 
@@ -58,9 +103,9 @@ Historical experiment status: **technically verified; human comparison unmeasure
 
 ## Accepted baseline and scope
 
-Phase C PR [#8](https://github.com/Lance-Gan/whyscope/pull/8) was merged on2026-11-18; finalT15 head23eb9a1 is contained in acceptedmain854d7125b6450dbd5ba96ae9a21056193cb4e986. The merge [CI44231960411](https://github.com/Lance-Gan/whyscope/actions/runs/44231960411) passed. Work is isolated on `experiment/layered-investigation`.
+Phase C PR [#8](https://github.com/Lance-Gan/whyscope/pull/8) was merged on2026-11-18; finalT15 head23eb9a1 is contained in acceptedmain854d7125b6450dbd5ba96ae9a21056193cb4e986. The merge [CI44231960411](https://github.com/Lance-Gan/whyscope/actions/runs/44231960411) passed. The earlier experiment was isolated on `experiment/layered-investigation`; the authorized batch uses `feat/investigation-experience`.
 
-The user separately authorized T16 and endorsed evaluating service grouping, supported paths/bounded impact, and navigation. The [protocol](T16_EVALUATION_PROTOCOL.md) was registered before implementation and observations. T17 is not started.
+The user separately authorized T16 and endorsed evaluating service grouping, supported paths/bounded impact, and navigation. The [protocol](T16_EVALUATION_PROTOCOL.md) was registered before implementation and observations. T17 had not started at this earlier experimental stage.
 
 ## Prototype and production boundary
 
@@ -115,12 +160,12 @@ Before/after production builds were run separately, including the experimental f
 
 The participant panel is local instrumentation, not tamper-proof research software. Storage is untrusted and bounded/validated; text is redacted and rendered as React text. Local users can alter browser storage; human provenance and scoring still require explicit review. Redaction remains best effort. No raw captured log bodies belong in the study export or Git diff.
 
-Read-only final scope/privacy review found no new significant blocker. Human measurement remains the acceptance gate; passing technical checks does not close it.
+Read-only final scope/privacy review found no new significant blocker. Under the earlier experiment's authorization, human measurement remained the adoption gate; passing technical checks did not close it. The subsequent explicit implementation authorization superseded that gate without supplying any missing human result.
 
 ## Limits and decision
 
-Decision: **pending human comparison and final engineering checks**. No production activation is recommended at this stage.
+Historical decision: **pending human comparison and final engineering checks**. No production activation was recommended at that stage. This records the earlier decision, not the later approved optional-view delivery decision.
 
-This is a two-service controlled capture, not a real production architecture or blast-radius study. Grouping plus depth is confounded; even a benefit cannot isolate the value of depth from ordinary flat grouping. P01 is one returning user, with2D-first learning/order effects; n=1 can support only a formative signal. Screen-reader-user testing and broad novice/production performance claims are untested. Any bounded future integration needs separate review/authorization.
+This was a two-service controlled capture, not a real production architecture or blast-radius study. Grouping plus depth was confounded; even a benefit could not isolate the value of depth from ordinary flat grouping. P01 was one returning user, with2D-first learning/order effects; n=1 could support only a formative signal. Screen-reader-user testing and broad novice/production performance claims remain untested. At that stage, any bounded future integration needed separate review/authorization; the subsequent batch request supplied implementation authorization, not human research evidence.
 
-Next action: finish the preregistered T16 comparison, score actual participant records and record `reject / inconclusive / promising-formative`; stop before T17.
+Historical next action was to finish the preregistered T16 comparison, score actual participant records and record `reject / inconclusive / promising-formative`, then stop before T17. That stopping rule was superseded by the expanded batch authorization; actual participant outcomes remain unmeasured. Current delivery status and next action are in STATUS.md.

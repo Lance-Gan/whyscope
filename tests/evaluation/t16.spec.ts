@@ -220,9 +220,9 @@ test("390px reduced-motion evidence supports reachable reading zoom, keyboard se
   await graph(page, true).screenshot({ path: testInfo.outputPath("actual-on-mobile-layered.png") });
   await attachJson(testInfo, "overview-label-sizes.json", { viewport: 390, baseline2D: baselineLabels, layered: renderedLabels });
   console.log(`T16 actual mobile label sizes: ${JSON.stringify({ baseline2D: baselineLabels, layered: renderedLabels })}`);
-  // Initial overview sizes remain recorded, including their readability
-  // limitation. This assertion verifies reachable reading zoom, not a claim
-  // that the overview or a participant accessibility study passed.
+  // Record actual initial framing separately from explicit fit-all overview.
+  // Readable framing and reachable zoom are engineering checks, not a
+  // participant accessibility or comprehension result.
   const layeredReading = await readableZoom(graph(page, true));
   const pane = graph(page, true).locator(".react-flow__pane");
   await pane.scrollIntoViewIfNeeded();
@@ -250,9 +250,8 @@ test("390px reduced-motion evidence supports reachable reading zoom, keyboard se
   const inspectorTextPx = await inspector(page).locator(":scope > p").first().evaluate(element => Number.parseFloat(getComputedStyle(element).fontSize));
   const rawSourceTextPx = await inspector(page).locator(".raw-source pre").first().evaluate(element => Number.parseFloat(getComputedStyle(element).fontSize));
   expect(inspectorTextPx).toBeGreaterThanOrEqual(12);
-  // Raw capture typography is the unchanged baseline 11px monospace; preserve
-  // its exact content/accessibility and report its size, without calling it 12px.
-  expect(rawSourceTextPx).toBeGreaterThanOrEqual(11);
+  // The final visual system raises raw capture text to at least 12px.
+  expect(rawSourceTextPx).toBeGreaterThanOrEqual(12);
   expect(await page.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches)).toBe(true);
   const motion = await graph(page, true).evaluate(element => element.getAnimations({ subtree: true }).filter(animation => animation.playState === "running").length);
   expect(motion).toBe(0);

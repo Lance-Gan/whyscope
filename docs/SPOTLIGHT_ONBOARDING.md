@@ -70,7 +70,7 @@ offer recovery instead of hiding necessary actions. Reduced motion disables
 animation and transitions. Tour copy is authored application text, not imported
 capture content or executable HTML.
 
-## Verification record
+## Checkpoint4 verification record
 
 The focused browser suite is `tests/e2e/spotlight.spec.ts`. It covers action-gated
 progress, Back without undo, completion/skipping/replay, dirty answers and drafts,
@@ -104,9 +104,9 @@ Reviewed simulated-only artifacts are
 `visual-review/t17-spotlight-mobile-390.png` and
 `visual-review/t17-spotlight-source-mobile-390.png`. The coordinated full browser
 run then passed **139/140**; the failed logout/history check exposed a stale
-case URL after overlapping identity refreshes. That regression and the earlier
-remote CI failures are being repaired separately. The focused tour results do
-not establish checkpoint completion: the full regression and remote CI gates
-remain pending in STATUS.
+case URL after overlapping identity refreshes. At that intermediate stage, the
+regression and earlier remote CI failures still required repair; the focused
+tour results alone did not establish checkpoint completion. Both repairs and
+the later full gate are recorded below.
 
-Final checkpoint4 local gate: `npm run check` **408/408 core/API**, typecheck/lint/build PASS; focused account/canvas/tour **37/37 PASS (35.9s)**; complete browser suite **144/144 PASS (1.4m)**, zero retries. The two identity cleanup regressions now pass, including an expired-session direct history open. Four separate development-only study instrument tests pass; their results are not human evidence. Remote CI is verified separately in STATUS.
+Final checkpoint4 local gate: `npm run check` **408/408 core/API**, typecheck/lint/build PASS; focused account/canvas/tour **37/37 PASS (35.9s)**; complete browser suite **144/144 PASS (1.4m)**, zero retries. The two identity cleanup regressions passed, including an expired-session direct history open. Four separate development-only study instrument tests passed; their results are not human evidence. Checkpoint4 commit `0bf573f90493ec22705b76fbc7c8796c3e8b4da2` was pushed with its remote SHA verified, and [CI44869497838](https://github.com/Lance-Gan/whyscope/actions/runs/44869497838) succeeded in5m42s, including browser acceptance. These are checkpoint4 results; subsequent visual refinements and final batch verification are tracked separately in STATUS.md.

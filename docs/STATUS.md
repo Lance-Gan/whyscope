@@ -1,7 +1,7 @@
 # WhyScope — rolling state
 
 Updated: 2026-11-21 (Asia/Shanghai)
-Current batch: expanded T16/T17 — checkpoint5 locally VERIFIED; checkpoint6 final acceptance next
+Current batch: expanded T16/T17 — six checkpoints locally VERIFIED; product CI PASS; final review PR#9
 Branch: feat/investigation-experience
 Accepted base: 854d7125b6450dbd5ba96ae9a21056193cb4e986 (latest main, re-fetched)
 Approved remote: https://github.com/Lance-Gan/whyscope.git — PRIVATE
@@ -52,7 +52,7 @@ Boundary: newly authorized autonomous T16→expandedT17 ONLY; optional2.5D deliv
 - Fresh Chrome DevTools390 source/card review and desktop/mobile screenshots pass; three simulated-only tour artifacts retained. Secret-pattern/path review and whitespace checks clean. No new dependency. Remote owner/private visibility reverified.
 - Checkpoint4 committed/pushed as `0bf573f90493ec22705b76fbc7c8796c3e8b4da2`; exact remote SHA verified. CI44869497838 SUCCESS (5m42s), including full browser acceptance; earlier checkpoint2/3 CI failures repaired without threshold relaxation. Checkpoint5 visual refinement now in progress. Final PR remains pending the full batch.
 
-## Checkpoint5 visual refinement — local verification complete
+## Checkpoint5 visual refinement — verified locally and pushed
 
 - Implemented a read-only interactive homepage preview from the canonical authored8record/5link fixture; four representative declared-layer records open their exact source. No case/session/history write or ReactFlow load on home. Actual Chrome DevTools1440/390 selection verified; case cache stays null, mobile source text fully visible after explicit activation.
 - Default sample now uses that richer existing fixture. Returning users resume their case; starting another sample requires explicit save/discard/keep. Unreviewed input blocks replacement. Guided practice and direct legacy mode links retain their existing semantics.
@@ -61,7 +61,16 @@ Boundary: newly authorized autonomous T16→expandedT17 ONLY; optional2.5D deliv
 - Actual screenshot review exposed768px horizontal overflow and390px Advanced canvas starting929px below the page top. Fixed tablet header wrapping and mobile progressive example navigation; redundant headings stay available to assistive technology. Added768/390 layout regressions. Final widths match1440/768/390 exactly; mobile graph begins677.7px from page top, all2D labels13.5px in readable framing. Explicit overview still trades text size for complete extent.
 - Final `npm run check`:408/408 core/API, typecheck/lint and web+extension builds PASS. First full browser run153/154 passed: one newly added assertion incorrectly used an evidence ID as an observation-node ID; actual page snapshot showed the correct title. Resolved through the canonical projection, then15/15 canvas tests and full **154/154 browser PASS (1.6m), zero retries**. No product threshold weakened.
 - Actual Chrome DevTools desktop/mobile interaction and final Playwright1440/768/390 screenshots reviewed, including home, both graph views, Guided and account states. Mobile source selection retains focus and scrolls the requested source into view. Earlier DevTools tab retained development WebSocket disconnect errors; no clean production-console claim is made from that stale tab. Final production review follows in checkpoint6.
-- Read-only independent code review found no blocking regression. Diff whitespace and scope checks pass; only authored/simulated screenshots are retained in visual-review/t17-final-*. No dependency added. Checkpoint5 commit/push/CI next, then final dedicated evaluation/security/production acceptance and one PR.
+- Read-only independent code review found no blocking regression. Diff whitespace and scope checks pass; only authored/simulated screenshots are retained in visual-review/t17-final-*. No dependency added. Checkpoint5 committed/pushed as `e08dc101ee61c9fcf0292cac4ac955edbb920638`; exact remote SHA verified. Exact-head CI44872019871 SUCCESS(8m35s), including full browser acceptance. Final acceptance and single PR#9 below.
+
+## Checkpoint6 final acceptance — verified, review PR created
+
+- Frozen product e08dc10 passes final `npm run check`:408/408 core/API, typecheck/lint and web+extension build. Ordinary browser regression154/154 remains applicable; no product source changed afterward. Dedicated T16 **9/9PASS(1.1m)**, including5actual integration/performance/a11y checks and4explicitly automated recorder checks. Production build repeats18existing browser cases **18/18PASS(10.0s)**, zero retries.
+- Final actual390px comparison: both2D/layered default titles13.5px,0extra zoom actions to reach12px; inspector13px/raw12px. Actual-on selectionp95=51.6/51.6ms, synthetic128=95.7/81.5ms; all4original engineering guards pass. Full samples retained without raw captures. Earlier mobile typography advantage is explicitly historical, not claimed for this final version.
+- Fresh Chrome DevTools production1440/390: source selection works, no initial case write,8nodes/5links after sample, exact viewport width,0external resource requests and no console warnings/errors. Production contains no study instrumentation markers. Final screenshots and comparison are indexed in EXPERIENCE_ACCEPTANCE.md; only simulated authored data is committed.
+- Official production dependency audit:0known vulnerabilities (72production dependencies); independent read-only code/security reviews found no blocker. Entire branch whitespace/path/common-secret-pattern review clean; no runtime profiles, captured secrets or raw diagnostic data. Google verifier remains server-only; no runtime mock bypass, paid service or external AI.
+- Live Google is **DEFERRED** until owned client/origin setup and real sign-in tests; human timing/correctness and screen-reader-user study are **UNMEASURED**. Neither prevents the explicitly authorized local scope delivery. Main remains854d712, originPRIVATE personal Lance-Gan. Build retains nonblocking main-chunk/ReactFlow notices. See EXPERIENCE_ACCEPTANCE.md / T16_EVALUATION.md for exact limits.
+- ONE final PR: https://github.com/Lance-Gan/whyscope/pull/9, targetingmain; not merged. This final checkpoint changes only tests/docs and measurement artifacts; tested product is e08dc10 with successful exact-head CI44872019871. Final checkpoint SHA, remote synchronization and subsequent CI are recorded in Git/PR checks after this document commit. No automatic merge or deployment.
 
 ## Historical T16 experiment (superseded adoption gate, results retained)
 
@@ -134,4 +143,4 @@ Boundary: newly authorized autonomous T16→expandedT17 ONLY; optional2.5D deliv
 
 ## Next action
 
-Commit/push verified checkpoint5 and verify CI. Continue checkpoint6 final acceptance and ONE review PR. Live Google configuration/real sign-in and human timing comparisons remain deferred/unmeasured; no merge or deployment.
+Review PR#9 and the verified local production preview http://127.0.0.1:4194/. The authorized T16/expandedT17 batch stops after final synchronization. Live Google configuration/real sign-in and human timing comparisons remain deferred/unmeasured; no merge, deployment or further task is authorized.
