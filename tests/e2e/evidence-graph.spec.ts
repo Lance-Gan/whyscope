@@ -1,7 +1,7 @@
 import { openWorkspace } from "./workspace-helpers.ts";
 import { confirmReviewedImport } from "./import-helpers.ts";
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { createDemoCase, parseDiagnosticCase, type DiagnosticCase } from "../../packages/diagnostic-core/src/index.ts";
+import { buildEvidenceView, createArchitectureDemoCase, createDemoCase, parseDiagnosticCase, type DiagnosticCase } from "../../packages/diagnostic-core/src/index.ts";
 import { createEvidenceGraphFixture } from "../fixtures/evidence-graph.ts";
 
 async function currentCase(page: Page): Promise<DiagnosticCase> {
@@ -24,6 +24,31 @@ async function loadFixture(page: Page, count: number) {
   await page.getByRole("tab", { name: "Evidence", exact: true }).click();
   await expect(page.getByRole("region", { name: "Evidence workspace", exact: true })).toBeVisible();
   return value;
+}
+
+async function loadArchitecture(page: Page) {
+  const value = createArchitectureDemoCase({ caseId: "case-readable-architecture", ownerId: "authored-canvas-check", retention: "session" });
+  value.displayMode = "advanced";
+  await page.addInitScript(fixture => {
+    sessionStorage.setItem("whyscope.case-session.v1", JSON.stringify({ version: 1, case: fixture, persistence: "tab", revision: null, dirty: true, pendingSave: null }));
+  }, value);
+  await page.goto("/#view=advanced");
+  await expect(page.getByRole("group", { name: "Evidence graph", exact: true })).toBeVisible();
+  return value;
+}
+async function minimumRenderedLabel(graph: Locator) {
+  return graph.locator(".react-flow__node").evaluateAll(nodes => Math.min(...nodes.map(node => {
+    const label = node.querySelector(".graph-node-label")!;
+    const scale = node.getBoundingClientRect().width / (node as HTMLElement).offsetWidth;
+    return Number.parseFloat(getComputedStyle(label).fontSize) * scale;
+  })));
+}
+async function nodeInsideCanvas(node: Locator) {
+  return node.evaluate(element => {
+    const nodeBounds = element.getBoundingClientRect(), canvas = element.closest(".evidence-graph")!.getBoundingClientRect();
+    return nodeBounds.left >= canvas.left && nodeBounds.top >= canvas.top
+      && nodeBounds.right <= canvas.right && nodeBounds.bottom <= canvas.bottom;
+  });
 }
 
 function graphNode(page: Page, observationId: string): Locator {
@@ -381,6 +406,62 @@ test("the mobile evidence list offers keyboard selection and source access synch
   }
   expect(await currentCase(page)).toEqual(fixture);
 });
+
+test("rich 2D evidence starts readable and retains an explicit full overview with reading recovery", async ({ page }) => {
+  const original = await loadArchitecture(page);
+  const graph = page.getByRole("group", { name: "Evidence graph", exact: true });
+  for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844 }]) {
+    await page.setViewportSize(viewport);
+    await expect(graph.locator(".react-flow__node")).toHaveCount(8);
+    await expect(graph.locator(".react-flow__edge")).toHaveCount(5);
+    const apiSpan = original.evidence.find(record => record.component?.name === "Requests API" && record.telemetry?.signal === "span")!;
+    const apiKey = buildEvidenceView(original).nodes.find(node => node.evidenceIds.includes(apiSpan.id))!.key;
+    const apiNode = graph.locator(`.react-flow__node[data-id="${apiKey}"]`);
+    await expect(apiNode.locator(".graph-node-label")).toHaveText("Requests API · span");
+    await expect(apiNode).toHaveAttribute("aria-label", /Requests API · Requests API · authored error example/);
+    await expect.poll(() => minimumRenderedLabel(graph)).toBeGreaterThanOrEqual(12);
+    await graph.getByRole("button", { name: "Fit view", exact: true }).click();
+    await expect.poll(() => graph.locator(".react-flow__node").evaluateAll(nodes => nodes.every(node => {
+      const bounds = node.getBoundingClientRect(), canvas = node.closest(".evidence-graph")!.getBoundingClientRect();
+      return bounds.left >= canvas.left && bounds.top >= canvas.top && bounds.right <= canvas.right && bounds.bottom <= canvas.bottom;
+    }))).toBe(true);
+    // Overview deliberately trades type size for the complete spatial extent.
+    await expect.poll(() => minimumRenderedLabel(graph)).toBeLessThan(12);
+    await graph.getByRole("button", { name: "Readable view", exact: true }).click();
+    await expect.poll(() => minimumRenderedLabel(graph)).toBeGreaterThanOrEqual(12);
+    expect(await currentCase(page)).toEqual(original);
+  }
+});
+
+for (const display of ["Graph and timeline", "2.5D layers"] as const) {
+  test(`${display} reframes a retained hidden canvas after a breakpoint change without losing source state`, async ({ page }) => {
+    const original = await loadArchitecture(page);
+    await page.getByRole("button", { name: display, exact: true }).click();
+    const graph = page.getByRole("group", { name: display === "2.5D layers" ? "Layered evidence graph" : "Evidence graph", exact: true });
+    const queue = original.evidence.find(record => record.component?.kind === "queue")!;
+    await page.getByRole("button", { name: "Select event: text evidence", exact: true }).click();
+    const node = graph.locator(`.react-flow__node[data-id="evidence:${queue.id}"]`);
+    await openSourceEvidence(page, queue.id);
+    const selectedNode = (await node.elementHandle())!;
+    for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 1000 }]) {
+      await page.getByRole("tab", { name: "Checks", exact: true }).click();
+      await expect(graph).toBeHidden();
+      await page.setViewportSize(viewport);
+      await page.getByRole("tab", { name: "Evidence", exact: true }).click();
+      await expectMeasurableGraph(graph);
+      expect(await selectedNode.evaluate(element => element.isConnected)).toBe(true);
+      await expect.poll(() => nodeInsideCanvas(node)).toBe(true);
+      await expect.poll(() => minimumRenderedLabel(graph)).toBeGreaterThanOrEqual(12);
+      await expect(graph.locator(".react-flow__node")).toHaveCount(8);
+      await expect(graph.locator(".react-flow__edge")).toHaveCount(5);
+      const inspector = page.getByRole("region", { name: "Evidence detail", exact: true });
+      await expect(inspector).toHaveAttribute("data-selection-key", `evidence:${queue.id}`);
+      await expect(inspector.getByLabel(`Raw evidence ${queue.id}`, { exact: true })).toHaveText(queue.content);
+      await expect(inspector.getByLabel(`Raw evidence ${queue.id}`, { exact: true })).toBeVisible();
+      expect(await currentCase(page)).toEqual(original);
+    }
+  });
+}
 
 test("128 authored nodes render and warm selection and filtering finish within two seconds", async ({ page }, testInfo) => {
   const coldStart = performance.now();

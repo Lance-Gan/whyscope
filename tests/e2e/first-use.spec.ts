@@ -26,8 +26,8 @@ for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844
     await page.goto("/");
     await expect(page.getByRole("heading", { name: "Understand the error. Know what to check next.", exact: true })).toBeInViewport();
     const sample = page.getByRole("button", { name: "Try a sample investigation", exact: true });
-    await expect(page.getByRole("button", { name: "Start the tutorial", exact: true })).toBeInViewport();
-    await expect(sample).toBeVisible();
+    await expect(page.getByRole("button", { name: "Start the tutorial", exact: true })).toBeVisible();
+    await expect(sample).toBeInViewport();
     await expect(page.getByRole("button", { name: "Use my own error", exact: true })).toBeInViewport();
     await expect(page.getByText("Simulated sample", { exact: true })).toBeVisible();
     await expect(page.locator("#active-case, .react-flow__node")).toHaveCount(0);
@@ -38,11 +38,12 @@ for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844
     await sample.click();
     await expect(page.getByRole("heading", { name: "API HTTP 500", exact: true })).toBeVisible();
     await expect(page.getByText("Start with the captured error", { exact: true })).toBeVisible();
-    await expect(page.locator(".react-flow__node")).toHaveCount(3);
+    await expect(page.locator(".react-flow__node")).toHaveCount(8);
     const value = (await snapshot(page))!.case;
     expect(value.epistemicState).toBe("simulated");
-    expect(value.evidence).toHaveLength(3);
-    expect(value.relations.map(relation => relation.kind)).toEqual(["computed", "computed"]);
+    expect(value.evidence).toHaveLength(8);
+    expect(value.dataSources.some(source => source.label === "AUTHORED SIMULATED architecture fixture")).toBe(true);
+    expect(value.relations.map(relation => relation.kind)).toEqual(Array(5).fill("explicit-trace"));
     expect(value.relations.every(relation => relation.sourceIds.length > 0 && relation.evidenceIds.length > 0)).toBe(true);
     expect(value.stepResults).toEqual([]);
     expect(value.verifications).toEqual([]);

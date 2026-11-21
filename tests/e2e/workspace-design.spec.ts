@@ -42,7 +42,7 @@ test("a simple error offers its actual diagnostic path without a synthetic graph
   await expectNoOverflow(page);
 });
 
-test("the default HTTP demonstration connects its actual graph, timeline and source inspector immediately", async ({ page }) => {
+test("the controlled HTTP demonstration connects its actual graph, timeline and source inspector immediately", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   const uploads: string[] = [];
   page.on("request", request => {
@@ -59,10 +59,8 @@ test("the default HTTP demonstration connects its actual graph, timeline and sou
   await expect(page.locator(".evidence-graph")).toBeInViewport();
   await expect(timeline).toBeInViewport();
   await expect(inspector).toBeInViewport();
-  // The first-use guide takes one compact row; dismissing it restores the full event viewport.
-  const beforeGuideDismiss = await currentCase(page);
-  await page.getByRole("button", { name: "Hide guide", exact: true }).click();
-  expect(await currentCase(page)).toEqual(beforeGuideDismiss);
+  // Choosing a specific controlled fixture does not replay first-use guidance.
+  await expect(page.getByRole("button", { name: "Hide guide", exact: true })).toHaveCount(0);
   await expect(timeline.getByRole("button", { name: /^Select event:/ }).first()).toBeInViewport({ ratio: 1 });
   await expect(page.getByRole("heading", { name: "Capture summary", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Continue in Guided", exact: true })).toBeVisible();
@@ -135,6 +133,36 @@ test("mobile intake expands with the keyboard without losing a draft or changing
   await expect(page.getByLabel("Raw evidence 1", { exact: true })).toHaveText(draft);
   await expectNoOverflow(page);
 });
+
+for (const width of [768, 390]) {
+  test(`the ${width}px Advanced entry keeps its canvas in reach without navigation overflow`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/");
+    await page.getByRole("button", { name: "Try a sample investigation", exact: true }).click();
+    await page.getByRole("button", { name: "Open Advanced", exact: true }).click();
+    const graph = page.getByRole("group", { name: "Evidence graph", exact: true });
+    await expect(graph).toHaveAttribute("data-graph-nodes", "8");
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expectNoOverflow(page);
+    const bounds = (await graph.boundingBox())!;
+    expect(bounds.y).toBeLessThanOrEqual(704);
+    const before = await currentCase(page);
+    if (width === 390) {
+      const examples = page.getByRole("button", { name: "Choose an example", exact: true });
+      await expect(examples).toHaveAttribute("aria-expanded", "false");
+      await expect(page.getByRole("navigation", { name: "Choose a simulated example", exact: true })).toBeHidden();
+      await examples.focus(); await page.keyboard.press("Enter");
+      await expect(page.getByRole("button", { name: "Cross-layer sample", exact: true })).toBeVisible();
+      await page.keyboard.press("Enter");
+      await expect(examples).toHaveAttribute("aria-expanded", "false");
+      expect(await currentCase(page)).toEqual(before);
+    }
+    await page.getByRole("button", { name: "2.5D layers", exact: true }).click();
+    await expect(page.getByRole("group", { name: "Layered evidence graph", exact: true })).toBeVisible();
+    await expectNoOverflow(page);
+    expect(await currentCase(page)).toEqual(before);
+  });
+}
 
 async function expectReadableText(locator: Locator) {
   await expect(locator).toBeVisible();

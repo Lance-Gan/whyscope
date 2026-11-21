@@ -77,6 +77,18 @@ function ViewportNavigation({ planes, selectedKey, view, container }: { planes: 
   const flow = useReactFlow();
   const initialized = useNodesInitialized();
   const lastLayout = useRef("");
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  useEffect(() => {
+    const element = container.current;
+    if (!element) return;
+    const measure = () => {
+      const width = element.clientWidth, height = element.clientHeight;
+      if (width && height) setSize(previous => previous.width === width && previous.height === height ? previous : { width, height });
+    };
+    measure();
+    const observer = new ResizeObserver(measure); observer.observe(element);
+    return () => observer.disconnect();
+  }, [container]);
   const latestSelected = useRef(selectedKey);
   latestSelected.current = selectedKey;
   const bounds = useMemo(() => {
@@ -95,12 +107,19 @@ function ViewportNavigation({ planes, selectedKey, view, container }: { planes: 
     const edge = view.edges.find(item => item.key === latestSelected.current);
     const node = view.nodes.find(item => item.key === (edge?.from ?? latestSelected.current));
     const plane = node ? planes.find(item => item.key === describeEvidenceNode(view, node).layer) : planes[0];
-    if (plane) void flow.setViewport({ x: 22 - plane.x * 0.9, y: 28 - plane.y * 0.9, zoom: 0.9 }, { duration: 0 });
+    const focusedNode = node ? flow.getNode(node.key) : undefined;
+    if (focusedNode) void flow.setViewport({ x: 28 - focusedNode.position.x * 0.9, y: 72 - focusedNode.position.y * 0.9, zoom: 0.9 }, { duration: 0 });
+    else if (plane) void flow.setViewport({ x: 22 - plane.x * 0.9, y: 28 - plane.y * 0.9, zoom: 0.9 }, { duration: 0 });
   }, [bounds, container, flow, planes, view]);
   useEffect(() => {
-    if (!initialized || lastLayout.current === layoutSignature || !container.current?.clientWidth || !container.current.clientHeight) return;
-    lastLayout.current = layoutSignature; frame();
-  }, [initialized, layoutSignature, frame, container]);
+    if (!initialized || !size.width || !size.height) return;
+    const signature = `${layoutSignature}:${size.width}:${size.height}`;
+    const pending = requestAnimationFrame(() => {
+      if (lastLayout.current === signature || !container.current?.clientWidth || !container.current.clientHeight) return;
+      lastLayout.current = signature; frame();
+    });
+    return () => cancelAnimationFrame(pending);
+  }, [initialized, layoutSignature, frame, container, size]);
   useEffect(() => {
     if (!initialized || !selectedKey || !container.current) return;
     const edge = view.edges.find(item => item.key === selectedKey);

@@ -114,6 +114,7 @@ export function App() {
   }, []);
   const [investigationKey, setInvestigationKey] = useState(0);
   const [inputOpen, setInputOpen] = useState(false);
+  const [examplesOpen, setExamplesOpen] = useState(false);
   const viewTouched = useRef(false);
   const [state, setState] = useState<SessionState>(() => {
     if (!startOpen && !session.getState().case && !session.getState().identityPending) session.createDemo("http");
@@ -263,10 +264,16 @@ export function App() {
     history.replaceState(null, "", location.pathname);
   }
   function startSample() {
-    if (editingBlocked) return;
-    setTutorialOpen(false);
-    replace(session.createDemo("http")); setDraft(""); setInputOpen(false); setOrientation("source");
-    requestAnimationFrame(() => heading.current?.focus());
+    if (sampleStartBlocked) return;
+    const action = async () => {
+      setTutorialOpen(false);
+      replace(session.createArchitectureDemo()); setDraft(""); setInputOpen(false); setOrientation("source");
+      requestAnimationFrame(() => heading.current?.focus());
+    };
+    // A new sample is an explicit replacement, including any unsent check notes
+    // in an otherwise saved case. Returning visitors can resume instead.
+    if (session.getState().case) { setTransition({ action }); setTransitionConsent(false); }
+    else void performTransition(action);
   }
   function startAdvanced() {
     if (editingBlocked) return;
@@ -391,6 +398,8 @@ export function App() {
   const connectorInputs = <><TelemetryPanel disabled={editingBlocked || !state.initialized} resetKey={investigationKey} onAccept={acceptTelemetry} /><CodeContextPanel disabled={editingBlocked || !state.initialized} resetKey={investigationKey} onAccept={acceptCodeContext} /><RepairVerificationPanel disabled={editingBlocked || !state.initialized} resetKey={investigationKey} onAccept={acceptRepair} /></>;
   const entryHeadingId = extensionHandoff ? "extension-import-heading" : tutorialOpen ? "tutorial-heading" : "start-heading";
   const hasGraph = useMemo(() => value ? buildEvidenceView(value).graphSupported : false, [value]);
+  const unreviewedDraft = draft.trim() !== "" && (!value || draft !== primaryCapture(value));
+  const sampleStartBlocked = editingBlocked || unreviewedDraft;
   const tourStartBlocked = editingBlocked || Boolean(extensionHandoff) || (!value && (startInput || draft.trim() !== ""));
   const tourSteps = useMemo(() => workspaceTourSteps(hasGraph), [hasGraph]);
   const tourUnavailable = Boolean(startOpen || tutorialOpen || historyOpen || accountOpen || transition || identityChecking || state.identityPending || state.pendingSaveId || busy || extensionHandoff || value?.id !== tourCaseId);
@@ -403,11 +412,11 @@ export function App() {
     {identityChecking && <section className="help-panel" aria-label="Account verification"><h2>Verifying local account access</h2><p>{authError || "Your account investigation is hidden while its local session is checked."}</p><button type="button" onClick={() => void refreshIdentity()}>Retry account check</button><button type="button" onClick={() => { identitySequence.current++; clearIdentityUi(session.invalidateIdentity()); setIdentityChecking(false); }}>Clear cached account view</button></section>}
     {historyOpen && !identityChecking && <HistoryPanel key={`history:${auth?.principal?.ownerId ?? "unavailable"}`} principal={auth?.principal ?? null} disabled={editingBlocked} currentId={value?.id} currentDirty={state.dirty} refreshKey={historyRefresh} onOpen={openHistoryCase} onClose={() => setHistoryOpen(false)} onIdentityInvalid={() => void refreshIdentity()} onDeleted={id => { if (session.getState().case?.id === id) clearIdentityUi(session.clear()); }} />}
     {accountOpen && !identityChecking && <AccountPanel key={`account:${auth?.principal?.ownerId ?? "unavailable"}`} status={auth} disabled={editingBlocked} onClose={() => setAccountOpen(false)} onTransition={requestTransition} onIdentityChanged={identityChanged} onIdentityInvalid={() => void refreshIdentity()} />}
-    {transition && <LocalDialog title="Keep your current work?" onClose={() => { if (!busy) setTransition(null); }}><p>The current tab has unsaved changes. Choose what to keep before continuing; existing saved copies stay in their original history.</p><label className="consent"><input type="checkbox" checked={transitionConsent} onChange={event => setTransitionConsent(event.target.checked)} disabled={busy} />Keep a private copy on this device until I delete it.</label><div className="dialog-actions"><button type="button" disabled={busy} onClick={() => setTransition(null)}>Keep working</button><button type="button" disabled={busy} onClick={() => void performTransition(transition.action, "discard")}>Discard tab changes and continue</button><button type="button" disabled={busy || !transitionConsent} onClick={() => void performTransition(transition.action, "save")}>Save current case and continue</button></div></LocalDialog>}
+    {transition && <LocalDialog title="Keep your current work?" onClose={() => { if (!busy) setTransition(null); }}><p>Choose what to keep before leaving this case. Existing saved copies stay in their original history. Unsubmitted check notes are not part of a saved case.</p><label className="consent"><input type="checkbox" checked={transitionConsent} onChange={event => setTransitionConsent(event.target.checked)} disabled={busy} />Keep a private copy on this device until I delete it.</label><div className="dialog-actions"><button type="button" disabled={busy} onClick={() => setTransition(null)}>Keep working</button><button type="button" disabled={busy} onClick={() => void performTransition(transition.action, "discard")}>Discard tab changes and continue</button><button type="button" disabled={busy || !transitionConsent} onClick={() => void performTransition(transition.action, "save")}>Save current case and continue</button></div></LocalDialog>}
     {helpOpen && <section className="help-panel" aria-label="How this works"><h2>Start with what you can inspect.</h2><p>WhyScope reads your supplied capture and keeps its source visible. A suggested check is a question for you, not an automatic action on your system. Confirming a captured symptom does not prove its cause or a repair.</p><p>Guided and Advanced share the same evidence and permissions. Examples stay Simulated throughout.</p><p>{value ? "The workspace tour uses this case and keeps your current work." : "The workspace tour uses an authored simulated investigation; no upload or sign-in."}</p><button type="button" onClick={startWorkspaceTour} disabled={tourStartBlocked}>{tourLabel}</button>{(extensionHandoff || (!value && (startInput || draft.trim() !== ""))) && <p>Review or leave the current input before starting a workspace tour.</p>}<button type="button" onClick={() => setHelpOpen(false)}>Close explanation</button></section>}
     {!historyOpen && !identityChecking && extensionHandoff && <ExtensionImport request={extensionHandoff} disabled={editingBlocked} onAccept={acceptBrowserCapture} onCancel={openStart} />}
-    {!historyOpen && !identityChecking && tutorialOpen && <Tutorial onExit={openStart} onInput={startOwnError} onExplore={!value ? startSample : undefined} onResume={value ? resumeCase : undefined} />}
-    {!historyOpen && !identityChecking && startOpen && !tutorialOpen && !extensionHandoff && <StartScreen onTour={startWorkspaceTour} tourLabel={tourLabel} tourDisabled={tourStartBlocked} tourNote={!value && draft.trim() ? "Your draft is kept. Open or clear the input before starting this tour." : undefined} disabled={editingBlocked} onDemo={startSample} onTutorial={() => { if (!editingBlocked) { setHelpOpen(false); setTutorialOpen(true); } }} onInput={startOwnError} onAdvanced={startAdvanced} onBack={openStart} onResume={value ? resumeCase : undefined}
+    {!historyOpen && !identityChecking && tutorialOpen && <Tutorial onExit={openStart} onInput={startOwnError} onExplore={!value && !sampleStartBlocked ? startSample : undefined} onResume={value ? resumeCase : undefined} />}
+    {!historyOpen && !identityChecking && startOpen && !tutorialOpen && !extensionHandoff && <StartScreen sampleDisabled={sampleStartBlocked} sampleNote={unreviewedDraft ? "Your error draft is kept. Use my own error to review or clear it before starting a sample." : undefined} onTour={startWorkspaceTour} tourLabel={tourLabel} tourDisabled={tourStartBlocked} tourNote={!value && draft.trim() ? "Your draft is kept. Open or clear the input before starting this tour." : undefined} disabled={editingBlocked} onDemo={startSample} onTutorial={() => { if (!editingBlocked) { setHelpOpen(false); setTutorialOpen(true); } }} onInput={startOwnError} onAdvanced={startAdvanced} onBack={openStart} onResume={value ? resumeCase : undefined}
       input={startInput ? <><ImportPanel draft={draft} onDraft={text => { draftEdited.current = true; setDraft(text); }} onAccept={acceptImport} disabled={editingBlocked} resetKey={investigationKey} />{connectorInputs}</> : undefined} />}
     <main data-tour-active={tourCaseId && !tourUnavailable ? "true" : undefined} hidden={startOpen || historyOpen || identityChecking} inert={startOpen || historyOpen || identityChecking} className={`workbench ${investigating ? "is-investigating" : ""}`}>
       <aside className="intake-rail" aria-label="Start an investigation">
@@ -419,7 +428,8 @@ export function App() {
         <div id="intake-content" className="intake-content" hidden={!inputOpen}>
         {!startOpen && <><ImportPanel draft={draft} onDraft={text => { draftEdited.current = true; setDraft(text); }} onAccept={acceptImport} disabled={editingBlocked} resetKey={investigationKey} />{connectorInputs}</>}
         </div></div>
-        <nav id="demo-picker" className="example-picker" aria-label="Choose a simulated example"><h2>Example investigations</h2>
+        <button type="button" className="mobile-example-toggle" aria-label="Choose an example" aria-controls="demo-picker" aria-expanded={examplesOpen} onClick={() => setExamplesOpen(open => !open)}>Examples</button>
+        <nav id="demo-picker" className="example-picker" data-mobile-open={examplesOpen} aria-label="Choose a simulated example"><h2>Example investigations</h2>
           {demoCatalog.map(example => <button type="button" key={example.id} aria-label={example.title} aria-pressed={!architectureSample && value?.epistemicState === "simulated" && caseTitle(value) === example.title} onClick={() => { replace(session.createDemo(example.id)); setDraft(""); if (matchMedia("(max-width: 760px)").matches) heading.current?.scrollIntoView({ block: "start" }); }} disabled={editingBlocked}>
             <span className={`example-dot ${example.id}`} aria-hidden="true" /><span>{example.title}</span><small>{example.id === "connection" ? "One captured error" : example.id === "javascript" ? "Error + stack" : "Response + two events"}</small>
           </button>)}

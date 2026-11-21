@@ -188,6 +188,8 @@ test("tour entry and Escape preserve dirty answers, permissions, selection, filt
   await page.locator(".time-controls > summary").click();
   await page.getByLabel("From (UTC)", { exact: true }).fill(time);
   await page.getByLabel("To (UTC)", { exact: true }).fill(time);
+  const appliedTime = await page.getByLabel("From (UTC)", { exact: true }).inputValue();
+  expect(new Date(`${appliedTime}Z`).toISOString()).toBe(event.occurredAt);
   await page.getByRole("checkbox", { name: "Include unknown event times", exact: true }).uncheck();
   await page.getByRole("button", { name: "Apply time filter", exact: true }).click();
   await page.getByRole("region", { name: "Incident timeline", exact: true }).getByRole("button", { name: /^Select event:/ }).click();
@@ -203,8 +205,8 @@ test("tour entry and Escape preserve dirty answers, permissions, selection, filt
   expect(await preference(page)).toEqual({ version: 1, status: "skipped" });
   expect(await snapshot(page)).toEqual(baseline);
   await expect(inspector).toHaveAttribute("data-selection-key", selected!);
-  await expect(page.getByLabel("From (UTC)", { exact: true })).toHaveValue(time);
-  await expect(page.getByLabel("To (UTC)", { exact: true })).toHaveValue(time);
+  await expect(page.getByLabel("From (UTC)", { exact: true })).toHaveValue(appliedTime);
+  await expect(page.getByLabel("To (UTC)", { exact: true })).toHaveValue(appliedTime);
   await expect(page.getByRole("checkbox", { name: "Include unknown event times", exact: true })).not.toBeChecked();
   await expect(page.getByRole("textbox", { name: "Your error or log", exact: true })).toHaveValue(draft);
   await page.getByRole("tab", { name: "Checks", exact: true }).click();
