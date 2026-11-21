@@ -73,3 +73,6 @@
 @media (prefers-reduced-motion: reduce) {
   .start-screen button { transition: none; }
 }
+
+.start-tour-entry { margin-top: 8px; }
+.start-tour-entry .field-hint { max-width: 380px; margin: 4px 0; }

@@ -7,13 +7,17 @@ interface Props {
   onInput: () => void;
   onAdvanced: () => void;
   onResume?: () => void;
+  onTour: () => void;
+  tourLabel: string;
+  tourDisabled: boolean;
+  tourNote?: string;
   input?: ReactNode;
   onBack: () => void;
   disabled: boolean;
 }
 
 /** A focused entry into the existing case workflow; no separate case state. */
-export function StartScreen({ onTutorial, onDemo, onInput, onAdvanced, onResume, input, onBack, disabled }: Props) {
+export function StartScreen({ onTutorial, onDemo, onInput, onAdvanced, onResume, onTour, tourLabel, tourDisabled, tourNote, input, onBack, disabled }: Props) {
   const enteringError = input !== undefined && input !== null && input !== false;
   return <main className={`start-screen${enteringError ? " start-screen-input" : ""}`} aria-labelledby="start-heading">
     <div className="start-content">
@@ -38,6 +42,7 @@ export function StartScreen({ onTutorial, onDemo, onInput, onAdvanced, onResume,
             </div>
             <p className="start-reassurance">New here? Learn by trying a safe example.<br />No upload or sign-in needed.</p>
             <button type="button" className="start-text-button start-skip" onClick={onDemo} disabled={disabled}>Try a sample investigation</button>
+            <div className="start-tour-entry"><button type="button" className="start-text-button" onClick={onTour} disabled={tourDisabled} aria-describedby="workspace-tour-note">{tourLabel}</button><p id="workspace-tour-note" className="field-hint">{tourNote ?? (onResume ? "Explore the controls in your current case. Your work stays with you." : "Uses an authored simulated investigation; no upload or sign-in.")}</p></div>
           </div>
           <section className="start-learning" aria-labelledby="start-learning-heading">
             <div className="start-learning-heading">

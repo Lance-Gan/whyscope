@@ -1,0 +1,27 @@
+.spotlight-tour { position: fixed; inset: 0; z-index: 900; pointer-events: none; }
+.spotlight-tour .spotlight-dimmer { position: fixed; inset: 0; overflow: visible; pointer-events: none; animation: spotlight-reveal 140ms ease-out; }
+.spotlight-tour .spotlight-outline { fill: none; stroke: #8badd6; stroke-width: 2; pointer-events: none; }
+.spotlight-tour .spotlight-popover { position: fixed; box-sizing: border-box; width: min(360px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; padding: 18px; pointer-events: auto; color: #292824; background: #fffefc; border: 1px solid #d9d5ce; border-radius: 10px; box-shadow: 0 8px 28px #161d2b30; overscroll-behavior: contain; animation: spotlight-reveal 140ms ease-out; }
+.spotlight-tour .spotlight-eyebrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; color: #5e625f; font-size: 12px; line-height: 1.5; }
+.spotlight-tour .spotlight-utilities { display: flex; align-items: center; gap: 9px; }
+.spotlight-tour .spotlight-popover h2 { margin: 0 0 8px; color: #292824; font-size: 20px; font-weight: 650; line-height: 1.25; letter-spacing: -.025em; }
+.spotlight-tour .spotlight-popover p { margin: 0 0 12px; font-size: 14px; line-height: 1.5; }
+.spotlight-tour .spotlight-popover .spotlight-status { padding: 10px 0 0; margin-bottom: 6px; color: #4d5968; font-size: 13px; }
+.spotlight-tour .spotlight-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.spotlight-tour .spotlight-popover button { min-height: 36px; padding: 7px 11px; border: 1px solid #d7d3cc; border-radius: 5px; background: #fffefc; color: #292824; font: inherit; font-size: 13px; font-weight: 550; line-height: 1.25; cursor: pointer; box-shadow: none; }
+.spotlight-tour .spotlight-popover button:hover:not(:disabled) { background: #efeee9; border-color: #b9b6ad; }
+.spotlight-tour .spotlight-popover button:disabled { opacity: .5; cursor: not-allowed; }
+.spotlight-tour .spotlight-popover button:focus-visible { outline: 3px solid #526f98; outline-offset: 3px; }
+.spotlight-tour .spotlight-popover h2:focus-visible { outline: 1px dotted #929da9; outline-offset: 4px; }
+.spotlight-tour .spotlight-popover .spotlight-exit, .spotlight-tour .spotlight-popover .spotlight-focus { background: transparent; border-color: transparent; color: #365779; }
+.spotlight-tour .spotlight-popover .spotlight-exit { margin: -6px -7px -6px 0; padding: 6px 7px; }
+.spotlight-tour .spotlight-popover .spotlight-focus { padding: 5px 0; font-size: 12px; text-decoration: underline; text-underline-offset: 3px; }
+@keyframes spotlight-reveal { from { opacity: 0; } to { opacity: 1; } }
+@media (max-width: 600px) {
+  .spotlight-tour .spotlight-popover { padding: 15px; }
+  .spotlight-tour .spotlight-popover button { min-height: 44px; }
+  .spotlight-tour .spotlight-popover h2 { font-size: 19px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spotlight-tour *, .spotlight-tour *::before, .spotlight-tour *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

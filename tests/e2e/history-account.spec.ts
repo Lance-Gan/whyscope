@@ -72,8 +72,12 @@ async function cached(page: Page): Promise<CachedCase | null> {
 async function enterWorkspace(page: Page, origin?: string): Promise<void> {
   await page.goto(origin ?? "/");
   const sample = page.getByRole("button", { name: "Try a sample investigation", exact: true });
+  const activeCase = page.locator("#active-case");
+  await expect.poll(async () => await sample.isVisible() || await activeCase.isVisible(), {
+    message: "Wait for authenticated entry to resolve to either the start screen or an active case",
+  }).toBe(true);
   if (await sample.isVisible()) await sample.click();
-  await expect(page.locator("#active-case")).toBeVisible();
+  await expect(activeCase).toBeVisible();
 }
 async function saveCurrent(page: Page): Promise<DiagnosticCase> {
   const consent = page.getByRole("checkbox", { name: retentionLabel, exact: true });
@@ -489,6 +493,42 @@ test.describe("account isolation through a constructor-injected verifier", () =>
     });
   }
 
+  test("opening saved history after the account session expires clears the old URL, history and draft", async ({ page, context }) => {
+    await enterWorkspace(page, origin);
+    const account = await signIn(context, "authored-account-a");
+    await page.reload();
+    await enterWorkspace(page, origin);
+    const marker = "AUTHORED ACCOUNT A EXPIRED HISTORY OPEN MARKER";
+    await authoredPrivateCase(page, marker);
+    const saved = await saveCurrent(page);
+    const row = historyRow(await history(page), saved.id);
+    await expect(row).toBeVisible();
+    expect(page.url()).toContain(saved.id);
+    await context.clearCookies();
+    expect((await status(context)).principal).toBeNull();
+    const expired = page.waitForResponse(response => response.url() === `${origin}/api/session`
+      && response.request().method() === "GET" && response.status() === 401);
+    await row.getByRole("button", { name: "Open investigation", exact: true }).click();
+    expect((await expired).status()).toBe(401);
+    await expect(page).toHaveURL(`${origin}/`);
+    await expect.poll(async () => (await cached(page))?.case.ownerId ?? null).not.toBe(account.principal!.ownerId);
+    await expect(row).toHaveCount(0);
+    await expect(page.locator("body")).not.toContainText(marker);
+    expect(await page.locator("textarea").evaluateAll(elements => elements.map(element => (element as HTMLTextAreaElement).value).join("\n"))).not.toContain(marker);
+    await page.getByRole("button", { name: "Account", exact: true }).click();
+    const identity = page.getByRole("dialog", { name: "Account and local history", exact: true });
+    await expect(identity.getByRole("button", { name: "Sign out of WhyScope", exact: true })).toHaveCount(0);
+    await expect(identity).not.toContainText("Authored account A");
+    await page.keyboard.press("Escape");
+
+    const restored = await signIn(context, "authored-account-a");
+    const retained = await context.request.get(`${origin}/api/cases/${saved.id}`, {
+      headers: { "X-WhyScope-Expected-Owner": restored.principal!.ownerId },
+    });
+    expect(retained.status()).toBe(200);
+    expect((await retained.json() as { case: DiagnosticCase }).case).toEqual(saved);
+  });
+
   test("cross-tab account changes remove the previous account's working cache and history", async ({ page, context }) => {
     await enterWorkspace(page, origin);
     const accountA = await signIn(context, "authored-account-a");
@@ -594,12 +634,83 @@ test.describe("account isolation through a constructor-injected verifier", () =>
       release();
       await second.evaluate(() => window.dispatchEvent(new Event("focus")));
       await expect.poll(async () => (await cached(second))?.case.ownerId ?? null).not.toBe(account.principal!.ownerId);
+      await expect(second).toHaveURL(`${origin}/`);
       const remaining = await history(second);
       await expect(historyRow(remaining, saved.id)).toHaveCount(0);
       await expect(second.locator("body")).not.toContainText(marker);
       await expect.poll(async () => (await cached(page))?.case.ownerId ?? null).not.toBe(account.principal!.ownerId);
+      const staleReads: string[] = [];
+      second.on("request", request => {
+        if (request.method() === "GET" && request.url() === `${origin}/api/cases/${saved.id}`) staleReads.push(request.url());
+      });
       await second.reload();
+      await expect(second.getByRole("button", { name: "Try a sample investigation", exact: true })).toBeVisible();
       await expect(second.locator("body")).not.toContainText(marker);
+      expect(staleReads).toEqual([]);
+    } finally { release(); await second.close(); }
+  });
+
+  test("a newer guest revalidation still clears the account URL after an older identity change is superseded", async ({ page, context }) => {
+    await enterWorkspace(page, origin);
+    const account = await signIn(context, "authored-account-a");
+    await page.reload();
+    await enterWorkspace(page, origin);
+    const marker = "AUTHORED ACCOUNT A OVERLAPPING IDENTITY MARKER";
+    await authoredPrivateCase(page, marker);
+    const saved = await saveCurrent(page);
+    const second = await context.newPage();
+    let release!: () => void;
+    let observed!: () => void;
+    const held = new Promise<void>(resolve => { release = resolve; });
+    const olderGuestRead = new Promise<void>(resolve => { observed = resolve; });
+    let firstGuestProofPassed = false;
+    let holdOlderReads = true;
+    try {
+      await second.goto(page.url());
+      await expect(second.locator("#active-case")).toBeVisible();
+      await expect.poll(async () => (await cached(second))?.case.id).toBe(saved.id);
+      await second.getByRole("button", { name: "Add an error", exact: true }).click();
+      await expect(second.getByRole("textbox", { name: "Your error or log", exact: true })).toHaveValue(new RegExp(marker));
+      await second.route(`${origin}/api/auth`, async route => {
+        const response = await route.fetch();
+        const identity = await response.json() as AuthStatus;
+        if (identity.principal?.kind === "guest") {
+          if (!firstGuestProofPassed) firstGuestProofPassed = true;
+          else if (holdOlderReads) {
+            // authenticate has already observed the new guest and invalidated
+            // its account state; hold App's subsequent identity confirmation.
+            observed();
+            await held;
+          }
+        }
+        await route.fulfill({ response });
+      });
+
+      await page.getByRole("button", { name: "Account", exact: true }).click();
+      await page.getByRole("dialog", { name: "Account and local history", exact: true }).getByRole("button", { name: "Sign out of WhyScope", exact: true }).click();
+      await olderGuestRead;
+      expect((await status(context)).principal?.kind).toBe("guest");
+      await expect(second.getByRole("button", { name: "Investigation history", exact: true })).toBeDisabled();
+      // The newer refresh starts after the session's principal is already
+      // guest, so comparing just this call's before/after owner misses logout.
+      holdOlderReads = false;
+      await second.evaluate(() => window.dispatchEvent(new Event("focus")));
+      await expect(second.getByRole("button", { name: "Investigation history", exact: true })).toBeEnabled();
+      await expect(second).toHaveURL(`${origin}/`);
+      await expect.poll(async () => (await cached(second))?.case.ownerId ?? null).not.toBe(account.principal!.ownerId);
+      await expect(second.locator("body")).not.toContainText(marker);
+      expect(await second.locator("textarea").evaluateAll(elements => elements.map(element => (element as HTMLTextAreaElement).value).join("\n"))).not.toContain(marker);
+      release();
+      await expect(historyRow(await history(second), saved.id)).toHaveCount(0);
+      await expect(second).toHaveURL(`${origin}/`);
+      const staleReads: string[] = [];
+      second.on("request", request => {
+        if (request.method() === "GET" && request.url() === `${origin}/api/cases/${saved.id}`) staleReads.push(request.url());
+      });
+      await second.reload();
+      await expect(second.getByRole("button", { name: "Try a sample investigation", exact: true })).toBeVisible();
+      await expect(second.locator("body")).not.toContainText(marker);
+      expect(staleReads).toEqual([]);
     } finally { release(); await second.close(); }
   });
 });

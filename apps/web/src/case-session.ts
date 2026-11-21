@@ -50,6 +50,8 @@ export interface CaseSessionOptions {
 
 export interface CaseSession {
   getState(): SessionState;
+  /** Local invalidation counter; never persisted or sent to the server. */
+  getIdentityVersion(): number;
   invalidateIdentity(): SessionState;
   openSaved(id: string, options?: { discardChanges?: boolean }): Promise<SessionState>;
   initialize(options?: { caseId?: string }): Promise<SessionState>;
@@ -337,6 +339,7 @@ export function createCaseSession(options: CaseSessionOptions = {}): CaseSession
 
   const session: CaseSession = {
     getState,
+    getIdentityVersion: () => identityEpoch,
     invalidateIdentity,
     async openSaved(id, { discardChanges = false } = {}) {
       assertEditable();

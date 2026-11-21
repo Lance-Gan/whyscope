@@ -89,6 +89,7 @@ function ViewportNavigation({ planes, selectedKey, view, container }: { planes: 
   const frame = useCallback((overview = false) => {
     if (!bounds || !container.current) return;
     const width = container.current.clientWidth, height = container.current.clientHeight;
+    if (width === 0 || height === 0) return;
     const fitted = getViewportForBounds(bounds, width, height, 0.1, 1, 0.04);
     if (overview || fitted.zoom >= 0.85) { void flow.setViewport(fitted, { duration: 0 }); return; }
     const edge = view.edges.find(item => item.key === latestSelected.current);
@@ -97,14 +98,16 @@ function ViewportNavigation({ planes, selectedKey, view, container }: { planes: 
     if (plane) void flow.setViewport({ x: 22 - plane.x * 0.9, y: 28 - plane.y * 0.9, zoom: 0.9 }, { duration: 0 });
   }, [bounds, container, flow, planes, view]);
   useEffect(() => {
-    if (!initialized || lastLayout.current === layoutSignature) return;
+    if (!initialized || lastLayout.current === layoutSignature || !container.current?.clientWidth || !container.current.clientHeight) return;
     lastLayout.current = layoutSignature; frame();
-  }, [initialized, layoutSignature, frame]);
+  }, [initialized, layoutSignature, frame, container]);
   useEffect(() => {
     if (!initialized || !selectedKey || !container.current) return;
     const edge = view.edges.find(item => item.key === selectedKey);
     const selectedNodes = (edge ? [edge.from, edge.to] : [selectedKey]).map(key => flow.getNode(key)).filter(item => item !== undefined);
     const viewport = flow.getViewport(), width = container.current.clientWidth, height = container.current.clientHeight;
+    // Hidden Advanced tabs retain their last readable viewport.
+    if (width === 0 || height === 0) return;
     const first = selectedNodes[0];
     if (!first) return;
     const inside = selectedNodes.every(node => {

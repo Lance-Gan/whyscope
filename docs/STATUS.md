@@ -1,7 +1,7 @@
 # WhyScope — rolling state
 
 Updated: 2026-11-21 (Asia/Shanghai)
-Current batch: expanded T16/T17 — checkpoint3 accounts/history VERIFIED; checkpoint commit/push pending
+Current batch: expanded T16/T17 — checkpoint4 locally VERIFIED; push and remote CI pending
 Branch: feat/investigation-experience
 Accepted base: 854d7125b6450dbd5ba96ae9a21056193cb4e986 (latest main, re-fetched)
 Approved remote: https://github.com/Lance-Gan/whyscope.git — PRIVATE
@@ -26,9 +26,9 @@ Boundary: newly authorized autonomous T16→expandedT17 ONLY; optional2.5D deliv
 - Fixed first-viewport timeline displacement by moving exploration disclosure into the existing toolbar; isolated Frontend layers now remain inspectable without fabricated links. Hidden-link labels and hop-depth wording corrected. All source proofs, case/permission state and meaningful simple workflows remain.
 - Synthetic128 initially failed p95 guard133.3ms vsbound117.8ms. Reused unchanged node descriptions/data/SVG/edge objects while retainingall128nodes. Final2D/layered selectionp95=116.0/83.1ms, all4guardsPASS; actual-on52.9/51.0ms. Retained failed runs separately; no threshold relaxation or fabricated participant benefit. Reviewable samples/screenshots and detailed limits in T16_EVALUATION.md.
 - No new dependency/MCP/Skill. Google/live external AI remain unconnected; account/history implementation has not begun. Desktop/mobile density and existing2Doverview refinement remain in approved T17.
-- Checkpoint2 `02556f385badfaeeb8d4b2e0955d654b8e8fccae` committed/pushed with exact remote SHA verified. Next: implement checkpoint3 accounts/history. One final PR only after the full authorized T16/T17 batch; no auto-merge.
+- Checkpoint2 `02556f385badfaeeb8d4b2e0955d654b8e8fccae` committed/pushed with exact remote SHA verified. Accounts/history follows in checkpoint3 below. One final PR only after the full authorized T16/T17 batch; no auto-merge.
 
-## Checkpoint3 accounts/history — verified locally
+## Checkpoint3 accounts/history — verified and pushed
 
 - Added private guest history search/filter/pagination/open/export/delete, optional Google-only account/session boundaries and explicit guest-copy UI. Preserved legacy response/store formats and added request expected-owner preconditions. Vite now retains one auth runtime per mounted store.
 - One justified server-only dependency: official google-auth-library11.3.4; install and production audit0known vulnerabilities. No Google configuration, credentials, live request or paid service. Official-library verification tests use locally generated signed tokens only.
@@ -36,7 +36,21 @@ Boundary: newly authorized autonomous T16→expandedT17 ONLY; optional2.5D deliv
 - Saved/pending/account caches wait for owner revalidation; cross-tab identity changes clear old content. Late responses cannot restore or clear another owner’s draft; confirmed protected401 invalidates the old identity.
 - Actual Chrome DevTools1440/390 inspection found/fixed mobile header cascade overflow. Browser keyboard tests found/fixed modal Tab escape and lost return focus. Revised10/10 history browser tests PASS(16.9s), zero retries, with console audit; final full `npm run test:e2e`129/129PASS(1.2m), zero retries, including12 new history/account cases. Actual expired-cookie export/delete401 preserve saved records, prevent downloads, clear stale content and recover after explicit reauthentication.
 - Final screenshots: visual-review/t17-history-desktop-1440.png, t17-history-mobile-390.png and t17-account-mobile-390.png; authored simulated data only. Diff/credential/path review clean; repo owner/origin/PRIVATE reconfirmed. Live Google remains DEFERRED for owned client/origin configuration and actual sign-in tests. No paid/external AI/production operation.
-- Next: commit/push this verified checkpoint and confirm remote SHA, then implement checkpoint4 spotlight onboarding; no final PR until the full batch gate.
+- Checkpoint3 committed/pushed as `2b79f3bdf42b08b1b7abad6fc93d42c08f435d18`; exact remote SHA verified. Checkpoint4 spotlight onboarding is now in progress; no final PR until the full batch gate.
+
+## Checkpoint4 spotlight — local verification complete
+
+- Remote CI audit now completed: checkpoint2 run44806460868 FAILED on128-node warm tab mount2323.5ms versus2s guard (116other checks passed); checkpoint3 run44812043342 FAILED on4account entry waits (125passed). Local gates and remote push were verified earlier; remote CI must be repaired and verified before further checkpoint acceptance. Full failure logs retained in ignored cache.
+
+- Optional real-control tour is connected to existing Advanced/Evidence/timeline/source/2D/2.5D/Guided controls. No answer, permission, retention or save is performed by the guide. Existing case/drafts are reused; a fresh explicit entry identifies its authored simulated sample. Handoff/unreviewed fresh input and pending saves block entry.
+- Preference retains only strict version/completed-or-skipped status. Help/Home replay, Back/Next/Skip/Exit, unclipped target, reduced motion and optional-module failure isolation are implemented; actual validation continues.
+- Initial11-case browser run8PASS/3FAIL(32.8s). Two harness assumptions corrected (native datetime-local normalization; existing no-graph display controls retain list fallback). Actual mobile timeline card overlap identified: ready-state content increased height after first measurement; fixing before acceptance. No checkpoint4 completion claimed.
+- Current focused tour11/11PASS(21.6s); core408/408/typecheck/lint/buildPASS. Actual fresh Chrome DevTools390source review gives0overlap and390px document width. Earlier HMR-preserved tour state was superseded by a fresh context review. Full140browser run139PASS/1FAIL revealed a real logout address-cleanup race: old#case survives overlapping refreshes, then reload correctly returns404; content isolation holds. Deterministic regression and durable identity invalidation handling are in progress.
+- Both identity regressions reproduced before the fix: overlapping refreshes and direct expired-session history open left the old case fragment. A durable local invalidation counter and before-paint UI reconciliation now clear identity-bound drafts/history/URL; real owner isolation and retained saved records remain intact. All14 account/history browser cases pass; no console404 exemption added.
+- Advanced Evidence stays mounted only across sibling tabs, hidden/inert and excluded from keyboard navigation. Source state, selection, pan/drag and filters survive; Guided still unmounts the canvas.128-node warm restore measured140.4ms in the focused run; the original2s bound and visible-graph readiness remain. Account entry tests wait for actual initialized home/case instead of a premature visibility branch.
+- Final `npm run check`:408/408 core/API, typecheck/lint, web+extension builds PASS. Focused37/37 browser PASS(35.9s); full `npm run test:e2e`144/144 PASS(1.4m), zero retries. Four dev-only study instrumentation checks PASS(12.4s), including interruption when retained Evidence becomes hidden. Initial new study test failed because it stayed in triage; corrected to explicitly enter Advanced. No human result inferred.
+- Fresh Chrome DevTools390 source/card review and desktop/mobile screenshots pass; three simulated-only tour artifacts retained. Secret-pattern/path review and whitespace checks clean. No new dependency. Remote owner/private visibility reverified.
+- Next: commit/push checkpoint4 and verify CI; then checkpoint5 visual refinement. Final PR remains pending the full batch.
 
 ## Historical T16 experiment (superseded adoption gate, results retained)
 

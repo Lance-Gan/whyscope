@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Component, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   buildDiagnosticReport, buildEvidenceView, buildRepairView, classify, demoCatalog, getCasePlanObservationId, getDiagnosticState, setCaseMode,
   type DiagnosticCase, type ImportPreview, type BrowserCapture, type TelemetryCapture, type CodeContextCapture, type RepairCapture,
@@ -21,8 +21,11 @@ import { LocalDialog } from "./LocalDialog.tsx";
 import { IDENTITY_SIGNAL, readAuth, type AuthStatus } from "./account-client.ts";
 import { announceIdentityChange } from "./account-browser.ts";
 import { Investigation } from "./Investigation.tsx";
+import { readSpotlightPreference, writeSpotlightPreference } from "./spotlight-state.ts";
+import { workspaceTourSteps } from "./workspace-tour.ts";
 
 const EvidenceWorkspace = lazy(() => import("./EvidenceWorkspace.tsx"));
+const SpotlightTour = lazy(() => import("./SpotlightTour.tsx"));
 
 class EvidenceBoundary extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -87,6 +90,7 @@ export function App() {
   const controller = useRef<ReturnType<typeof createCaseSession> | null>(null);
   if (!controller.current) controller.current = createCaseSession({ accountSupport: true });
   const session = controller.current;
+  const handledIdentityVersion = useRef(session.getIdentityVersion());
   const initialLocation = useRef(new URLSearchParams(location.hash.slice(1)));
   const handoffIntent = initialLocation.current.has("extension") || initialLocation.current.has("capture");
   const initialView = initialLocation.current.get("view");
@@ -102,6 +106,12 @@ export function App() {
   const latestView = useRef(investigating);
   function showInvestigation(next: boolean) { latestView.current = next; setInvestigating(next); }
   const [helpOpen, setHelpOpen] = useState(false);
+  const [tourCaseId, setTourCaseId] = useState<string | null>(null);
+  const [tourPreference, setTourPreference] = useState(() => { try { return readSpotlightPreference(localStorage); } catch { return null; } });
+  const closeTour = useCallback((status: "completed" | "skipped") => {
+    try { writeSpotlightPreference(localStorage, status); } catch { /* Tour remains optional when storage is blocked. */ }
+    setTourPreference({ version: 1, status }); setTourCaseId(null);
+  }, []);
   const [investigationKey, setInvestigationKey] = useState(0);
   const [inputOpen, setInputOpen] = useState(false);
   const viewTouched = useRef(false);
@@ -153,6 +163,7 @@ export function App() {
     return () => { window.removeEventListener("focus", focus); document.removeEventListener("visibilitychange", focus); window.removeEventListener("storage", storage); identitySequence.current++; };
   }, []);
   function clearIdentityUi(next: SessionState) {
+    handledIdentityVersion.current = session.getIdentityVersion();
     setState(next); setDraft(""); draftEdited.current = true; setOrientation(null); setEvidenceState({ caseId: null, presentation: initialEvidencePresentation() });
     setInvestigationKey(key => key + 1); setStartOpen(true); setStartInput(false); setHistoryOpen(false); setTutorialOpen(false); setInputOpen(false);
     setExtensionHandoff(null); setTransition(null); setError(""); setConsent(false); setHelpOpen(false); showInvestigation(false);
@@ -172,18 +183,32 @@ export function App() {
         throw new Error("The local identity changed during validation.");
       }
       if (initial && !viewTouched.current && requestedView && next.case && next.case.displayMode !== requestedView && !next.pendingSaveId && !next.busy) next = session.update(setCaseMode(next.case, requestedView));
-      if (before.principal && before.principal.ownerId !== next.principal?.ownerId) clearIdentityUi(next);
+      // Another refresh can already have changed the controller's principal.
+      // Keep that invalidation observable until the latest UI refresh handles it.
+      if (session.getIdentityVersion() !== handledIdentityVersion.current || (before.principal && before.principal.ownerId !== next.principal?.ownerId)) clearIdentityUi(next);
       else setState(next);
       if (initial && before.identityPending && next.case && !next.identityPending) setStartOpen(false);
       setAuth(status); setAuthError(""); setIdentityChecking(next.identityPending);
       if (initial && !draftEdited.current) setDraft(next.case?.epistemicState !== "simulated" ? primaryCapture(next.case) : "");
     } catch {
       if (sequence !== identitySequence.current) return;
-      setState(session.getState()); setAuth(null); setAuthError("The local identity could not be verified. Guest diagnosis remains available; account content stays hidden until verified.");
-      setIdentityChecking(sensitive);
+      const current = session.getState();
+      const invalidated = session.getIdentityVersion() !== handledIdentityVersion.current;
+      if (invalidated) clearIdentityUi(current);
+      else setState(current);
+      setAuth(null); setAuthError("The local identity could not be verified. Guest diagnosis remains available; account content stays hidden until verified.");
+      setIdentityChecking(invalidated ? current.identityPending : sensitive);
     }
   }
   refreshIdentityRef.current = () => refreshIdentity();
+  useLayoutEffect(() => {
+    // Protected actions can invalidate the controller independently of a focus
+    // refresh. Clear every identity-bound UI field before exposing the new state.
+    if (session.getIdentityVersion() === handledIdentityVersion.current) return;
+    clearIdentityUi(session.getState());
+    setAuth(null); setIdentityChecking(true);
+    void refreshIdentityRef.current();
+  }, [session, state]);
   async function identityChanged() {
     identitySequence.current++;
     clearIdentityUi(session.invalidateIdentity()); setAuth(null); setIdentityChecking(false); announceIdentityChange();
@@ -268,6 +293,15 @@ export function App() {
     if (editingBlocked) return;
     setTutorialOpen(false); setStartOpen(false); setStartInput(false);
     requestAnimationFrame(() => heading.current?.focus());
+  }
+  function startWorkspaceTour() {
+    if (tourStartBlocked) return;
+    let current = session.getState();
+    // The entry explicitly identifies the new simulated sample. Existing work
+    // is always reused, including dirty cases and unsubmitted input drafts.
+    if (!current.case) { current = session.createArchitectureDemo(); replace(current); }
+    setStartOpen(false); setTutorialOpen(false); setHistoryOpen(false); setHelpOpen(false);
+    setStartInput(false); setOrientation(null); setTourCaseId(current.case!.id);
   }
   function inspectSource() {
     const source = document.querySelector<HTMLDetailsElement>(".evidence-detail .raw-source");
@@ -357,6 +391,11 @@ export function App() {
   const connectorInputs = <><TelemetryPanel disabled={editingBlocked || !state.initialized} resetKey={investigationKey} onAccept={acceptTelemetry} /><CodeContextPanel disabled={editingBlocked || !state.initialized} resetKey={investigationKey} onAccept={acceptCodeContext} /><RepairVerificationPanel disabled={editingBlocked || !state.initialized} resetKey={investigationKey} onAccept={acceptRepair} /></>;
   const entryHeadingId = extensionHandoff ? "extension-import-heading" : tutorialOpen ? "tutorial-heading" : "start-heading";
   const hasGraph = useMemo(() => value ? buildEvidenceView(value).graphSupported : false, [value]);
+  const tourStartBlocked = editingBlocked || Boolean(extensionHandoff) || (!value && (startInput || draft.trim() !== ""));
+  const tourSteps = useMemo(() => workspaceTourSteps(hasGraph), [hasGraph]);
+  const tourUnavailable = Boolean(startOpen || tutorialOpen || historyOpen || accountOpen || transition || identityChecking || state.identityPending || state.pendingSaveId || busy || extensionHandoff || value?.id !== tourCaseId);
+  const tourLabel = tourPreference ? "Replay workspace tour" : "Start workspace tour";
+  useEffect(() => { if (tourCaseId && tourUnavailable) closeTour("skipped"); }, [tourCaseId, tourUnavailable, closeTour]);
   const evidenceWorkspace = value && <EvidenceBoundary key={value.id} fallback={<><p role="alert" className="error-message">The interactive evidence view could not load. Your source captures remain available below.</p>{investigating && <EvidenceReader value={value} />}</>}><Suspense fallback={<p role="status" className="restore-status">Opening the evidence workspace…</p>}><EvidenceWorkspace presentation={presentation} onPresentationChange={updatePresentation} value={value} compact={!investigating} onReady={evidenceDidMount} onStartCheck={orientation === "check" && !investigating && !editingBlocked ? () => openMode("guided") : undefined} /></Suspense></EvidenceBoundary>;
   return <>
     <a className="skip-link" href={startOpen ? `#${entryHeadingId}` : "#active-case"} onClick={event => { event.preventDefault(); const target = startOpen ? document.getElementById(entryHeadingId) : heading.current; target?.focus(); target?.scrollIntoView(); }}>{extensionHandoff ? "Skip to browser capture review" : tutorialOpen ? "Skip to tutorial" : startOpen ? "Skip to start" : "Skip to active case"}</a>
@@ -365,12 +404,12 @@ export function App() {
     {historyOpen && !identityChecking && <HistoryPanel key={`history:${auth?.principal?.ownerId ?? "unavailable"}`} principal={auth?.principal ?? null} disabled={editingBlocked} currentId={value?.id} currentDirty={state.dirty} refreshKey={historyRefresh} onOpen={openHistoryCase} onClose={() => setHistoryOpen(false)} onIdentityInvalid={() => void refreshIdentity()} onDeleted={id => { if (session.getState().case?.id === id) clearIdentityUi(session.clear()); }} />}
     {accountOpen && !identityChecking && <AccountPanel key={`account:${auth?.principal?.ownerId ?? "unavailable"}`} status={auth} disabled={editingBlocked} onClose={() => setAccountOpen(false)} onTransition={requestTransition} onIdentityChanged={identityChanged} onIdentityInvalid={() => void refreshIdentity()} />}
     {transition && <LocalDialog title="Keep your current work?" onClose={() => { if (!busy) setTransition(null); }}><p>The current tab has unsaved changes. Choose what to keep before continuing; existing saved copies stay in their original history.</p><label className="consent"><input type="checkbox" checked={transitionConsent} onChange={event => setTransitionConsent(event.target.checked)} disabled={busy} />Keep a private copy on this device until I delete it.</label><div className="dialog-actions"><button type="button" disabled={busy} onClick={() => setTransition(null)}>Keep working</button><button type="button" disabled={busy} onClick={() => void performTransition(transition.action, "discard")}>Discard tab changes and continue</button><button type="button" disabled={busy || !transitionConsent} onClick={() => void performTransition(transition.action, "save")}>Save current case and continue</button></div></LocalDialog>}
-    {helpOpen && <section className="help-panel" aria-label="How this works"><h2>Start with what you can inspect.</h2><p>WhyScope reads your supplied capture and keeps its source visible. A suggested check is a question for you, not an automatic action on your system. Confirming a captured symptom does not prove its cause or a repair.</p><p>Guided and Advanced share the same evidence and permissions. Examples stay Simulated throughout.</p><button type="button" onClick={() => setHelpOpen(false)}>Close explanation</button></section>}
+    {helpOpen && <section className="help-panel" aria-label="How this works"><h2>Start with what you can inspect.</h2><p>WhyScope reads your supplied capture and keeps its source visible. A suggested check is a question for you, not an automatic action on your system. Confirming a captured symptom does not prove its cause or a repair.</p><p>Guided and Advanced share the same evidence and permissions. Examples stay Simulated throughout.</p><p>{value ? "The workspace tour uses this case and keeps your current work." : "The workspace tour uses an authored simulated investigation; no upload or sign-in."}</p><button type="button" onClick={startWorkspaceTour} disabled={tourStartBlocked}>{tourLabel}</button>{(extensionHandoff || (!value && (startInput || draft.trim() !== ""))) && <p>Review or leave the current input before starting a workspace tour.</p>}<button type="button" onClick={() => setHelpOpen(false)}>Close explanation</button></section>}
     {!historyOpen && !identityChecking && extensionHandoff && <ExtensionImport request={extensionHandoff} disabled={editingBlocked} onAccept={acceptBrowserCapture} onCancel={openStart} />}
     {!historyOpen && !identityChecking && tutorialOpen && <Tutorial onExit={openStart} onInput={startOwnError} onExplore={!value ? startSample : undefined} onResume={value ? resumeCase : undefined} />}
-    {!historyOpen && !identityChecking && startOpen && !tutorialOpen && !extensionHandoff && <StartScreen disabled={editingBlocked} onDemo={startSample} onTutorial={() => { if (!editingBlocked) { setHelpOpen(false); setTutorialOpen(true); } }} onInput={startOwnError} onAdvanced={startAdvanced} onBack={openStart} onResume={value ? resumeCase : undefined}
+    {!historyOpen && !identityChecking && startOpen && !tutorialOpen && !extensionHandoff && <StartScreen onTour={startWorkspaceTour} tourLabel={tourLabel} tourDisabled={tourStartBlocked} tourNote={!value && draft.trim() ? "Your draft is kept. Open or clear the input before starting this tour." : undefined} disabled={editingBlocked} onDemo={startSample} onTutorial={() => { if (!editingBlocked) { setHelpOpen(false); setTutorialOpen(true); } }} onInput={startOwnError} onAdvanced={startAdvanced} onBack={openStart} onResume={value ? resumeCase : undefined}
       input={startInput ? <><ImportPanel draft={draft} onDraft={text => { draftEdited.current = true; setDraft(text); }} onAccept={acceptImport} disabled={editingBlocked} resetKey={investigationKey} />{connectorInputs}</> : undefined} />}
-    <main hidden={startOpen || historyOpen || identityChecking} inert={startOpen || historyOpen || identityChecking} className={`workbench ${investigating ? "is-investigating" : ""}`}>
+    <main data-tour-active={tourCaseId && !tourUnavailable ? "true" : undefined} hidden={startOpen || historyOpen || identityChecking} inert={startOpen || historyOpen || identityChecking} className={`workbench ${investigating ? "is-investigating" : ""}`}>
       <aside className="intake-rail" aria-label="Start an investigation">
         <h2>Investigation workspace</h2>
         <p className="intro">Follow the evidence.</p>
@@ -398,7 +437,7 @@ export function App() {
           {orientation && !investigating && <section className="entry-guide" aria-label="Getting started with this case"><div><span className="badge">{orientation === "source" ? "Step 1 of 2" : "Step 2 of 2"}</span><h2>{orientation === "source" ? "Start with the captured error" : "Check what the capture tells you"}</h2><p>{orientation === "source" ? "Select a record in the canvas, then open its source. Every claim should lead back to evidence." : "Guided will ask one question at a time. Your answers describe this capture, not a proven root cause."}</p></div><div><button type="button" disabled={editingBlocked || (orientation === "source" && !evidenceReady)} aria-busy={orientation === "source" && !evidenceReady} onClick={orientation === "source" ? inspectSource : () => openMode("guided")}>{orientation === "source" ? "Show source evidence" : "Start the guided check"}</button><button type="button" className="guide-dismiss" onClick={() => setOrientation(null)}>Hide guide</button></div></section>}
           {!investigating && <>
             <Triage value={value} showNext={hasGraph || !getCasePlanObservationId(value)} />
-            <section className="mode-entry" aria-label="Choose your investigation workflow"><div><button type="button" disabled={editingBlocked} onClick={() => openMode("guided")}>Continue in Guided</button><button type="button" disabled={editingBlocked} onClick={() => openMode("advanced")}>Open Advanced</button></div></section>
+            <section className="mode-entry" aria-label="Choose your investigation workflow"><div><button type="button" data-tour="mode-guided" disabled={editingBlocked} onClick={() => openMode("guided")}>Continue in Guided</button><button type="button" data-tour="mode-advanced" disabled={editingBlocked} onClick={() => openMode("advanced")}>Open Advanced</button></div></section>
           </>}
           {(investigating || !hasGraph) && <Investigation key={investigationKey} variant={investigating ? "workspace" : "path"} value={value} onChange={updateInvestigation} disabled={editingBlocked} evidence={investigating && value.displayMode === "advanced" ? evidenceWorkspace : <EvidenceReader value={value} />} />}
           {!investigating && hasGraph && <><div className="triage-evidence-workspace">{evidenceWorkspace}</div><details className="original-capture"><summary>All original captures</summary><EvidenceReader value={value} /></details></>}
@@ -416,6 +455,7 @@ export function App() {
         </article>}
       </div>
     </main>
+    {tourCaseId && !tourUnavailable && <EvidenceBoundary key={`tour-${tourCaseId}`} fallback={<section className="help-panel" aria-label="Workspace tour unavailable"><p role="alert">The optional workspace tour could not load. Your investigation remains available.</p><button type="button" onClick={() => closeTour("skipped")}>Close tour</button></section>}><Suspense fallback={<p role="status" className="restore-status">Opening the workspace tour…</p>}><SpotlightTour key={tourCaseId} steps={tourSteps} onClose={closeTour} /></Suspense></EvidenceBoundary>}
     <footer className="site-footer"><span>Evidence first. Unknowns stay visible.</span><span>No hidden access. No automatic repairs.</span></footer>
   </>;
 }

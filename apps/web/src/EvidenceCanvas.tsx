@@ -21,6 +21,8 @@ function SelectionViewport({ selectedKey, edges, container }: { selectedKey: str
     const viewport = flow.getViewport();
     const width = container.current.clientWidth;
     const height = container.current.clientHeight;
+    // A retained inactive tab has no layout box. Keep its existing viewport.
+    if (width === 0 || height === 0) return;
     const inside = selectedNodes.every(node => {
       const x = (node.position.x + (node.measured?.width ?? 220) / 2) * viewport.zoom + viewport.x;
       const y = (node.position.y + (node.measured?.height ?? 90) / 2) * viewport.zoom + viewport.y;

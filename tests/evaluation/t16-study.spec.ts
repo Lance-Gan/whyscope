@@ -4,13 +4,14 @@ import { expect, test, type Page } from "@playwright/test";
 // observations. Placeholder answers and accelerated clocks must not be scored.
 const ANSWER = "AUTOMATED INSTRUMENTATION CHECK — NOT HUMAN EVIDENCE";
 const readStudy = (page: Page) => page.evaluate(() => JSON.parse(sessionStorage.getItem("whyscope.t16.study.p01.v1") ?? "null"));
-async function prepareStudy(page: Page) {
+async function prepareStudy(page: Page, advanced = false) {
   await page.goto("/");
   await page.getByRole("button", { name: "Use my own error", exact: true }).click();
   await page.getByText("Local Node telemetry", { exact: true }).click();
   await page.getByRole("button", { name: "Run local telemetry capture", exact: true }).click();
   await page.getByRole("checkbox", { name: "I reviewed these local records and want to start a new case.", exact: true }).check();
   await page.getByRole("button", { name: "Investigate reviewed telemetry", exact: true }).click();
+  if (advanced) await page.getByRole("button", { name: "Open Advanced", exact: true }).click();
   await page.locator(".t16-study-panel > summary").click();
   await page.getByLabel("Your familiarity with diagnostics", { exact: true }).selectOption("some");
   await page.getByLabel("Input method for both conditions", { exact: true }).selectOption("pointer-and-keyboard");
@@ -87,6 +88,19 @@ test("INSTRUMENT ONLY: accelerated timeout stays incomplete and reload cannot in
   expect(recovered.interruptions.length).toBeGreaterThan(0);
   expect((await readStudy(page)).active).toBeNull();
   expect(recovered.answer).toBe(ANSWER);
+});
+
+test("INSTRUMENT ONLY: leaving retained Evidence interrupts the timed task", async ({ page }) => {
+  await prepareStudy(page, true);
+  await startTask(page);
+  await page.getByRole("tab", { name: "Checks", exact: true }).click();
+  await expect.poll(async () => (await readStudy(page)).active).toBeNull();
+  const trial = (await readStudy(page)).trials[0];
+  expect(trial.status).toBe("interrupted");
+  expect(trial.interruptions).toContain("evidence-workspace-hidden");
+  await page.getByRole("tab", { name: "Evidence", exact: true }).click();
+  await expect(page.locator(".t16-study-panel")).toBeVisible();
+  expect((await readStudy(page)).active).toBeNull();
 });
 
 test("INSTRUMENT ONLY: same-ID material mutation blocks subsequent trials", async ({ page }) => {

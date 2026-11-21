@@ -40,7 +40,7 @@ function utcBound(value: string): string | undefined {
 }
 
 function RawSource({ evidence, selected, first }: { evidence: Evidence; selected: Selection; first: boolean }) {
-  return <details className="raw-source" data-evidence-id={evidence.id} open={first}>
+  return <details className="raw-source" data-tour="source-capture" data-evidence-id={evidence.id} open={first}>
     <summary aria-label={`Open source evidence ${evidence.id}`}>Raw capture <span className="record-kind">{evidence.kind}</span></summary>
     <pre tabIndex={0} aria-label={`Raw evidence ${evidence.id}`}>{evidence.content}</pre>
     <details className="raw-metadata"><summary>Capture metadata</summary>
@@ -144,8 +144,8 @@ function Workspace({ value, compact = false, onReady, onStartCheck, presentation
   return <section className="evidence-workspace" aria-label="Evidence workspace">
     <header className="evidence-toolbar"><div><h3>Investigation canvas</h3><p className="field-hint">Select a record to trace it to its source.</p></div>
       <div className="evidence-view-switch" role="group" aria-label="Evidence display">
-        <button type="button" aria-pressed={display === "graph"} onClick={() => patch({ display: "graph" })}>Graph and timeline</button>
-        <button type="button" aria-pressed={display === "layered"} onClick={() => patch({ display: "layered" })}>2.5D layers</button>
+        <button type="button" data-tour="view-graph" aria-pressed={display === "graph"} onClick={() => patch({ display: "graph" })}>Graph and timeline</button>
+        <button type="button" data-tour="view-layered" aria-pressed={display === "layered"} onClick={() => patch({ display: "layered" })}>2.5D layers</button>
         <button type="button" aria-pressed={display === "list"} onClick={() => patch({ display: "list" })}>Evidence list</button>
       </div>
     </header>
@@ -178,14 +178,14 @@ function Workspace({ value, compact = false, onReady, onStartCheck, presentation
         {canvasView.nodes.length === 0 ? <p className="graph-empty">All matching layers are collapsed or outside this exploration. Expand a layer or clear exploration to return to the canvas.</p> : <CanvasBoundary key={`${display}:${studyEpoch.current}`} fallback={list}><Suspense fallback={<><p role="status">Loading the evidence graph. The record list is available now.</p>{list}</>}>{display === "layered" ? <LayeredCanvas view={canvasView} selectedKey={activeKey} onSelect={select} highlightedKeys={exploration?.highlightedKeys} /> : <EvidenceCanvas view={canvasView} selectedKey={activeKey} onSelect={select} highlightedKeys={exploration?.highlightedKeys} />}</Suspense></CanvasBoundary>}
         <div className="graph-legend" aria-label="Relationship legend">{[...new Set(filtered.edges.map(edge => edge.kind))].map(kind => <span key={kind} className={`legend-${kind}`}>{relationLabels[kind]}</span>)}<span>Associations, not proven causes</span></div>
       </> : <><p className="graph-empty">{view.graphSupported ? "No sourced relationships remain in this filter. Inspect the matching records below." : "This capture has no sourced relationships to draw. Inspect its evidence without inventing a graph."}</p>{list}</>}
-    {selected && <div className="selected-source-shortcut"><p role="status" className="field-hint">Selected: {selected.label}</p><button type="button" onClick={() => { readerHeading.current?.focus({ preventScroll: true }); readerHeading.current?.scrollIntoView({ block: "start" }); }}>Open selected source</button></div>}
+    {selected && <div className="selected-source-shortcut"><p role="status" className="field-hint">Selected: {selected.label}</p><button type="button" data-tour="source-open" onClick={() => { readerHeading.current?.focus({ preventScroll: true }); readerHeading.current?.scrollIntoView({ block: "start" }); }}>Open selected source</button></div>}
       <section className="incident-timeline" aria-label="Incident timeline"><h4>Incident timeline</h4><p className="field-hint">Recorded event times in UTC. Proximity or ordering does not establish cause.</p>
         <ol className="timeline-known">{filtered.timeline.known.map(node => <li key={node.key} className="timeline-event">
-          <button type="button" aria-label={`Select event: ${node.label}`} aria-pressed={activeKey === node.key} data-record-key={node.key} onClick={() => select(node.key)}><time dateTime={node.occurredAt!}>{node.occurredAt}</time><strong>{node.label}</strong><span>{node.epistemicState}</span></button>
+          <button type="button" data-tour="timeline-event" aria-label={`Select event: ${node.label}`} aria-pressed={activeKey === node.key} data-record-key={node.key} onClick={() => select(node.key)}><time dateTime={node.occurredAt!}>{node.occurredAt}</time><strong>{node.label}</strong><span>{node.epistemicState}</span></button>
         </li>)}</ol>
         {filtered.timeline.known.length === 0 && <p>No recorded event time matches this view.</p>}
         {filtered.timeline.unknown.length > 0 && <div className="timeline-unknown"><h5>Event time unknown</h5><p className="field-hint">These records have no supplied event time. Their position here does not place them before or after the timed events.</p><ul>{filtered.timeline.unknown.map(node => <li key={node.key}>
-          <button type="button" aria-label={`Select event: ${node.label}`} aria-pressed={activeKey === node.key} data-record-key={node.key} onClick={() => select(node.key)}><strong>{node.label}</strong><span>{node.epistemicState} · Time unknown</span></button>
+          <button type="button" data-tour="timeline-event" aria-label={`Select event: ${node.label}`} aria-pressed={activeKey === node.key} data-record-key={node.key} onClick={() => select(node.key)}><strong>{node.label}</strong><span>{node.epistemicState} · Time unknown</span></button>
         </li>)}</ul></div>}
       </section>
       <details className="relationship-disclosure"><summary>Relationships &amp; sources <span>{filtered.edges.length}</span></summary><section className="evidence-relations" aria-label="Evidence relationships">

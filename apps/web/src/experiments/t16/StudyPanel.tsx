@@ -207,11 +207,19 @@ function DevStudyPanel({ value, selectedKey, display, filter, onPrepare }: Study
     };
     const observer = new MutationObserver(() => event("source-details-change"));
     observer.observe(panel.current?.closest(".evidence-workspace") ?? document.body, { subtree: true, attributes: true, attributeFilter: ["open"], childList: true });
+    // Advanced tabs retain their canvas; leaving Evidence must still end a
+    // timed trial, just as leaving the browser tab does.
+    const workspaceHidden = () => { if (panel.current?.closest("[hidden], [inert]")) finish("interrupted", "evidence-workspace-hidden"); };
+    const visibilityObserver = new MutationObserver(workspaceHidden);
+    for (let ancestor = panel.current?.parentElement; ancestor; ancestor = ancestor.parentElement) {
+      visibilityObserver.observe(ancestor, { attributes: true, attributeFilter: ["hidden", "inert"] });
+    }
+    workspaceHidden();
     document.addEventListener("visibilitychange", hidden);
     window.addEventListener("pagehide", leaving);
     window.addEventListener("blur", blurred);
     document.addEventListener("click", activation, true);
-    return () => { clearInterval(tick); observer.disconnect(); document.removeEventListener("visibilitychange", hidden); window.removeEventListener("pagehide", leaving); window.removeEventListener("blur", blurred); document.removeEventListener("click", activation, true); };
+    return () => { clearInterval(tick); observer.disconnect(); visibilityObserver.disconnect(); document.removeEventListener("visibilitychange", hidden); window.removeEventListener("pagehide", leaving); window.removeEventListener("blur", blurred); document.removeEventListener("click", activation, true); };
     // A running trial owns one clock/listener set. Handlers read the latest refs.
   }, [study.active?.startedAt]);
   useEffect(() => { event("selection-layout-filter"); }, [selectedKey, display, filter.from, filter.to, filter.includeUnknown]);
