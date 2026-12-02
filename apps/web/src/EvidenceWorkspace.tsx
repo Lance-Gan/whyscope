@@ -4,7 +4,7 @@ import {
   type DiagnosticCase, type Evidence,
 } from "@whyscope/diagnostic-core";
 
-import { describeEvidenceNode, describeEvidenceLayers, evidenceOwner, exploreEvidence, projectEvidence, EVIDENCE_LAYER_LABELS, type EvidenceLayer } from "./evidence-presentation.ts";
+import { describeEvidenceNode, describeEvidenceLayers, evidenceOwner, exploreEvidence, labelEvidenceOwners, projectEvidence, EVIDENCE_LAYER_LABELS, type EvidenceLayer } from "./evidence-presentation.ts";
 import { initialEvidencePresentation, type EvidencePresentationState } from "./evidence-state.ts";
 import "./EvidenceWorkspace.css";
 
@@ -121,9 +121,7 @@ function Workspace({ value, compact = false, onReady, onStartCheck, presentation
   const patch = (change: Partial<EvidencePresentationState>) => update(current => ({ ...current, ...change }));
   const layerView = useMemo(() => projectEvidence(filterEvidenceView(view, { ...filter, ...(state.source === "all" ? {} : { sourceIds: [state.source] }) }),
     { ...(state.layer === "all" ? {} : { layers: [state.layer] }) }), [view, filter, state.source, state.layer]);
-  const owners = useMemo(() => new Map(layerView.nodes.map(node => {
-    const owner = evidenceOwner(layerView, node); return [owner.key, owner];
-  })), [layerView]);
+  const owners = useMemo(() => labelEvidenceOwners(layerView.nodes.map(node => evidenceOwner(layerView, node))), [layerView]);
   const filtered = useMemo(() => state.ownerKey ? projectEvidence(layerView, { ownerKey: state.ownerKey }) : layerView, [layerView, state.ownerKey]);
   const focusLayer = useCallback((layer: EvidenceLayer | "all") => {
     update(current => ({ ...current, layer, ownerKey: undefined, collapsedLayers: current.collapsedLayers.filter(hidden => hidden !== layer) }));
@@ -190,7 +188,7 @@ function Workspace({ value, compact = false, onReady, onStartCheck, presentation
     </form></details>
     <details className="evidence-exploration"><summary>Explore layers and connections <span>{state.layer !== "all" || state.source !== "all" || state.exploration !== "none" ? "Active" : "Optional"}</span></summary>
       <div className="exploration-filters"><label>Layer filter<select aria-label="Layer filter" value={state.layer} onChange={event => focusLayer(event.target.value as EvidencePresentationState["layer"])}><option value="all">All declared layers</option>{allLayers.map(layer => <option key={layer.key} value={layer.key}>{layer.label} · {layer.nodeKeys.length}</option>)}</select></label>
-        <label>Component group<select value={state.ownerKey ?? ""} onChange={event => focusOwner(event.target.value)}><option value="">All groups</option>{[...owners.values()].map(owner => <option key={owner.key} value={owner.key}>{owner.name} · {owner.source}</option>)}</select></label>
+        <label>Component group<select aria-label="Component group" value={state.ownerKey ?? ""} onChange={event => focusOwner(event.target.value)}><option value="">All groups</option>{[...owners.values()].map(owner => <option key={owner.key} value={owner.key} title={owner.source}>{owner.label}</option>)}</select></label>
         <label>Source filter<select aria-label="Source filter" value={state.source} onChange={event => patch({ source: event.target.value, ownerKey: undefined })}><option value="all">All sources</option>{value.dataSources.map(source => <option key={source.id} value={source.id}>{source.label}</option>)}</select></label>
       </div>
       <div className="exploration-actions"><button type="button" disabled={!activeKey} aria-pressed={state.exploration === "path"} onClick={() => patch({ exploration: "path" })}>Follow recorded error path</button><button type="button" disabled={!activeKey} aria-pressed={state.exploration === "related"} onClick={() => patch({ exploration: "related" })}>Explore related scope</button>{state.exploration !== "none" && <button type="button" onClick={() => patch({ exploration: "none", focusExploration: false })}>Clear exploration</button>}</div>
@@ -204,7 +202,7 @@ function Workspace({ value, compact = false, onReady, onStartCheck, presentation
     {(state.layer !== "all" || state.ownerKey) && <nav className="topology-breadcrumb" aria-label="Architecture focus">
       <button type="button" onClick={() => focusLayer("all")}>All layers</button>
       {state.layer !== "all" && <><span aria-hidden="true">/</span><button type="button" onClick={() => focusLayer(state.layer)}>{EVIDENCE_LAYER_LABELS[state.layer]}</button></>}
-      {state.ownerKey && <><span aria-hidden="true">/</span><strong>{owners.get(state.ownerKey)?.name ?? "Filtered group"}</strong></>}
+      {state.ownerKey && <><span aria-hidden="true">/</span><strong>{owners.get(state.ownerKey)?.label ?? "Filtered group"}</strong></>}
     </nav>}
     {(hiddenNodes > 0 || hiddenEdges > 0) && <p className="field-hint" role="status">{hiddenNodes} records and {hiddenEdges} links hidden from the canvas. No replacement links are inferred.</p>}
 

@@ -16,7 +16,7 @@ At 1440 px, the old renderer showed five of the eight records fully inside its i
 
 ## Reading the map
 
-- A geometric component represents a declaration scoped to its case, supporting source and origin. A captured service name has its own group even when its tier is unknown. The schema supplies no runtime instance ID. Ambiguous declarations remain in mixed or unattributed groups. Repeated spans, logs and HTTP observations keep their independent canonical keys, event times, supporting records and source references.
+- A geometric component represents a declaration scoped to its case, supporting source and origin. Same-name groups use the distinguishing words from their supplied roles and sources. The four simulated Dispatch groups are individually selectable by service or queue and browser or server source. Identical source labels fall back to actual identifiers. The full source label remains available. A captured service name has its own group even when its tier is unknown. The schema supplies no runtime instance ID. Ambiguous declarations remain in mixed or unattributed groups. Repeated spans, logs and HTTP observations keep their independent canonical keys, event times, supporting records and source references.
 - Role tiers establish rank. Neighbor order places groups within a tier. The projection supplies consistent depth, with horizontal names and fixed west/east record ports. The rectilinear search reserves space around records, component labels and tier headings and prices bends, track reuse and crossings. Each route retains the original edge ID, direction, kind, rationale and proof. Selected labels use a clear straight segment or the fixed status area.
 - Choose a layer or component to narrow both projections, the list and the timeline. The breadcrumbs restore the wider scope. At overview scale, component counts and a screen-sized component chooser take precedence. Reading scale reveals record types. Close zoom adds recorded UTC times. The inspector lists incoming and outgoing evidence separately and opens the referenced record or the relationship rationale.
 - **Recorded error path** follows eligible explicit trace associations. Each opens its supporting trace evidence, with causality still unproven. **Related scope** follows eligible captured associations in the current filters. Untested suggestions retain their own dashed style. Unlinked components remain selectable and wider impact remains unknown. With insufficient links the existing list, timeline and decision path stay available.
@@ -50,10 +50,10 @@ All nine dedicated checks passed. The benchmark alternated layouts, warmed each 
 
 | Material | Rendered records / links | Open from list, 2D / 2.5D | Select, 2D / 2.5D |
 | --- | ---: | ---: | ---: |
-| Actual local trace with sampling on | 6 / 4 | 66.2 / 66.0 | 53.0 / 50.7 |
-| Actual local capture with sampling off, list fallback | 0 / 0 | 38.0 / 38.5 | 50.1 / 50.1 |
-| Simulated four-layer example | 8 / 5 | 56.8 / 59.1 | 54.3 / 50.5 |
-| Synthetic stress case | 128 / 127 | 135.7 / 102.9 | 83.2 / 69.4 |
+| Actual local trace with sampling on | 6 / 4 | 57.2 / 57.3 | 51.9 / 50.6 |
+| Actual local capture with sampling off, list fallback | 0 / 0 | 39.6 / 40.8 | 50.8 / 50.7 |
+| Simulated four-layer example | 8 / 5 | 57.6 / 57.5 | 50.2 / 50.2 |
+| Synthetic stress case | 128 / 127 | 155.5 / 105.1 | 66.7 / 66.4 |
 
 All four materials passed the existing selection-time guard. At 390 px, the initial record titles measured 13.44 CSS px. The inspector and raw source measured 13 and 12 px. Record hit targets and map navigation controls measured at least 44 px at the initial reading scale. Reduced motion produced zero running map animations. Screen-reader participant results remain unmeasured.
 

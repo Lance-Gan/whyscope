@@ -1,5 +1,5 @@
 import type { EvidenceView, EvidenceViewNode } from "@whyscope/diagnostic-core";
-import { describeEvidenceNode, evidenceOwner, EVIDENCE_LAYER_LABELS, type EvidenceLayer } from "./evidence-presentation.ts";
+import { describeEvidenceNode, evidenceOwner, EVIDENCE_LAYER_LABELS, labelEvidenceOwners, type EvidenceLayer, type LabeledOwner } from "./evidence-presentation.ts";
 import { routeEvidence, type Point, type Rect } from "./topology-routing.ts";
 
 type Owner = ReturnType<typeof evidenceOwner>;
@@ -13,7 +13,7 @@ export interface TopologyRecord extends Rect {
   error: boolean;
   linked: boolean;
 }
-export interface Landmark extends Rect { owner: Owner; keys: string[]; qualifier?: string }
+export interface Landmark extends Rect { owner: LabeledOwner; keys: string[] }
 export interface Terrace extends Rect { layer: EvidenceLayer; count: number; caption: Rect }
 
 function recordSignal(view: EvidenceView, node: EvidenceViewNode, detail: Detail) {
@@ -77,11 +77,7 @@ export function layoutTopology(view: EvidenceView, compact: boolean) {
   const terraces: Terrace[] = [], landmarks: Landmark[] = [];
   const obstacles: Rect[] = [...records];
   const ranks = orderedFamilies(view, records, families);
-  const names = new Map<string, Family[]>();
-  for (const family of families.values()) {
-    const matches = names.get(family.owner.name) ?? [];
-    matches.push(family); names.set(family.owner.name, matches);
-  }
+  const owners = labelEvidenceOwners([...families.values()].map(family => family.owner));
   let nextY = 0;
   for (const [rankIndex, rank] of ranks.entries()) {
     const layer = rank[0]!.owner.layer;
@@ -98,17 +94,13 @@ export function layoutTopology(view: EvidenceView, compact: boolean) {
       const markWidth = compact ? 112 : 120;
       const portWidth = members[0]!.width;
       const width = markWidth + 19 + columns * (portWidth + 26) - 26;
-      const matches = names.get(owner.name)!;
-      const sameKind = matches.filter(family => family.owner.kind === owner.kind);
-      const qualifier = matches.length === 1 ? undefined : sameKind.length === 1 ? owner.kind
-        : sameKind.some(f => f.owner.key !== owner.key && f.owner.source === owner.source)
-          ? members[0]!.node.sourceIds.join(", ") + " · " + members[0]!.node.epistemicState : owner.source;
-      const markHeight = qualifier ? 96 : 76;
+      const labeled = owners.get(owner.key)!;
+      const markHeight = labeled.qualifier ? 96 : 76;
       const height = Math.max(markHeight + 1, rows * pitch - (pitch - members[0]!.height));
       if (cursor > left && (compact || cursor + width - left > 735)) {
         cursor = left; rowY += rowHeight + 30; rowHeight = 0;
       }
-      const landmark = { owner, keys: members.map(record => record.node.key), qualifier,
+      const landmark = { owner: labeled, keys: members.map(record => record.node.key),
         x: cursor, y: rowY + Math.floor((height - markHeight) / 2), width: markWidth, height: markHeight };
       landmarks.push(landmark); obstacles.push(landmark);
       const firstY = rowY + Math.floor((height - rows * pitch + pitch - members[0]!.height) / 2);

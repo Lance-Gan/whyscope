@@ -223,7 +223,7 @@ function MapContents({ view, selectedKey, onSelect, highlightedKeys, onOwner, on
           <select value="" onChange={event => { if (event.target.value) drillOwner(event.target.value); }}>
             <option value="">Explore a component…</option>
             {layout.landmarks.map(mark => <option key={mark.owner.key} value={mark.owner.key}>
-              {mark.owner.name}{mark.qualifier && " · " + mark.qualifier} ({mark.keys.length})
+              {mark.owner.label} ({mark.keys.length})
             </option>)}
           </select></label>
         : <span className="topology-status" role="status">{summary}</span>}

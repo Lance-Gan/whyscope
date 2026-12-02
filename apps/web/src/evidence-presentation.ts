@@ -72,10 +72,65 @@ export function evidenceOwner(view: View, node: ViewNode, description = describe
   // Different sources, origins and kinds cannot silently coalesce. An ambiguous
   // source does not identify a component across records, even with the same name.
   const scope = sources.length === 1 && support.every(item => item?.sourceIds.length === 1) ? sources : [node.key];
-  const key = JSON.stringify([category, description.layer, description.componentKind, name, scope,
-    [...new Set(support.map(item => item?.origin))].sort(), description.serviceNames]);
+  const origins = [...new Set(support.map(item => item?.origin))].sort();
+  const key = JSON.stringify([category, description.layer, description.componentKind, name, scope, origins, description.serviceNames]);
   return { key, name, category, layer: description.layer, kind: description.componentKind,
+    service: description.serviceNames.join(", "), sourceIds: sources.join(", "), origin: origins.join(", "), recordKey: node.key,
     source: sources.map(id => view.index.sources.get(id)?.label ?? id).join(", ") };
+}
+
+type Owner = ReturnType<typeof evidenceOwner>;
+export type LabeledOwner = Owner & { label: string; qualifier: string };
+
+/** Keep the distinguishing words from source labels. The full supplied label
+ * stays on the component and in the inspector. */
+function sourceFragments(owners: Owner[]) {
+  const sources = [...new Set(owners.map(owner => owner.source))];
+  const words = sources.map(source => source.trim().split(/\s+/));
+  let start = 0, end = 0;
+  if (words.length > 1) {
+    while (words.every(w => w.length > start + 1 && w[start] === words[0]![start])) start++;
+    while (words.every(w => w.length > start + end + 1 && w.at(-end - 1) === words[0]!.at(-end - 1))) end++;
+  }
+  return new Map(sources.map((source, i) => [source, words[i]!.slice(start, words[i]!.length - end).join(" ")]));
+}
+
+/** Give each same-name group a readable address using only the supplied
+ * fields that distinguish it from its peers. A canonical key resolves ties. */
+export function labelEvidenceOwners(input: Iterable<Owner>) {
+  const result = new Map<string, LabeledOwner>();
+  const byName = new Map<string, LabeledOwner[]>();
+  for (const owner of input) {
+    if (result.has(owner.key)) continue;
+    const labeled = { ...owner, label: owner.name, qualifier: "" };
+    result.set(owner.key, labeled);
+    const matches = byName.get(owner.name) ?? [];
+    matches.push(labeled);
+    byName.set(owner.name, matches);
+  }
+  for (const group of byName.values()) {
+    if (group.length < 2) continue;
+    const sources = sourceFragments(group);
+    const fields: ((owner: Owner) => string)[] = [
+      o => o.kind === "unknown" ? o.category : o.kind, o => EVIDENCE_LAYER_LABELS[o.layer],
+      o => o.service || "Service unassigned", o => sources.get(o.source) || "Source unassigned",
+      o => o.sourceIds || "No source ID", o => o.origin || "Origin unknown", o => o.recordKey,
+    ];
+    for (const owner of group) {
+      let peers = group;
+      const parts: string[] = [];
+      for (const field of fields) {
+        const value = field(owner);
+        const matches = peers.filter(peer => field(peer) === value);
+        if (matches.length < peers.length) parts.push(value);
+        peers = matches;
+        if (peers.length === 1) break;
+      }
+      owner.qualifier = parts.join(" · ");
+      owner.label = owner.name + " · " + owner.qualifier;
+    }
+  }
+  return result;
 }
 
 export interface EvidenceProjectionOptions {

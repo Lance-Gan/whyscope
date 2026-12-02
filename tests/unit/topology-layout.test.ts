@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { buildEvidenceView, createArchitectureDemoCase, type EvidenceView } from "../../packages/diagnostic-core/src/index.ts";
-import { evidenceOwner, projectEvidence } from "../../apps/web/src/evidence-presentation.ts";
+import { evidenceOwner, labelEvidenceOwners, projectEvidence } from "../../apps/web/src/evidence-presentation.ts";
 import { layoutTopology } from "../../apps/web/src/topology-layout.ts";
 import { routeEvidence, type Point, type Rect } from "../../apps/web/src/topology-routing.ts";
 import { createTopologyFixture } from "../fixtures/topology.ts";
@@ -54,7 +54,9 @@ test("source-scoped hierarchy preserves same names, repeated observations and un
   const layout = verifyGeometry(view,false);
   assert.equal(view.nodes.length,48); assert.equal(view.edges.length,90);
   assert.equal(layout.landmarks.filter(m => m.owner.name === "Public gateway").length,2);
-  assert.equal(layout.landmarks.filter(m => m.owner.name === "Dispatch").length,4);
+  const dispatch = layout.landmarks.filter(m => m.owner.name === "Dispatch").map(m => m.owner.label);
+  assert.deepEqual(dispatch.sort(), ["Dispatch · queue · browser", "Dispatch · queue · server",
+    "Dispatch · service · browser", "Dispatch · service · server"]);
   assert.equal(layout.records.filter(r => r.layer === "unassigned").length,2);
   for (const mark of layout.landmarks) {
     const rows = mark.keys.map(key => layout.byKey.get(key)!);
@@ -63,6 +65,11 @@ test("source-scoped hierarchy preserves same names, repeated observations and un
   }
   verifyGeometry(view,true);
   assert.deepEqual(layoutTopology(view,false).routes,layout.routes);
+  const material = createTopologyFixture();
+  const repeatedNames = buildEvidenceView({ ...material, dataSources: material.dataSources.map(s => ({ ...s, label: "Shared source label" })) });
+  const groups = labelEvidenceOwners(repeatedNames.nodes.map(node => evidenceOwner(repeatedNames, node)));
+  assert.equal(new Set([...groups.values()].map(owner => owner.label)).size, groups.size);
+  assert.ok([...groups.values()].filter(owner => owner.name === "Public gateway").every(owner => owner.label.includes(owner.sourceIds)));
 });
 
 test("self links use separate attach points and go around their own record", () => {

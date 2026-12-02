@@ -79,10 +79,10 @@ export const TopologySurfaces = memo(function TopologySurfaces({ layout, selecte
     {layout.landmarks.map(mark => <button type="button" key={mark.owner.key} className="topology-landmark nodrag nopan"
       data-layer={mark.owner.layer} data-owner={mark.owner.key} data-active={selectedOwner === mark.owner.key} data-related={highlightedOwners?.has(mark.owner.key)}
       style={{ left: mark.x, top: mark.y, width: mark.width, height: mark.height }} onClick={() => onOwner(mark.owner.key)}
-      aria-label={"Explore " + mark.owner.name + " · " + mark.keys.length + " records · " + mark.owner.source}
-      title={mark.owner.name + " · " + mark.owner.source + " · " + mark.keys.length + " records"}>
+      aria-label={"Explore " + mark.owner.label + " · " + mark.keys.length + " records · " + mark.owner.source}
+      title={mark.owner.label + " · " + mark.owner.source + " · " + mark.keys.length + " records"}>
       <ComponentGlyph kind={mark.owner.kind} collection={mark.owner.category === "collection"} />
-      <strong>{mark.owner.name}</strong>{mark.qualifier && <small className="topology-qualifier">{mark.qualifier}</small>}
+      <strong>{mark.owner.name}</strong>{mark.owner.qualifier && <small className="topology-qualifier">{mark.owner.qualifier}</small>}
       <small className="topology-landmark-count">{mark.keys.length} {mark.keys.length === 1 ? "record" : "records"}</small>
     </button>)}
   </div>;

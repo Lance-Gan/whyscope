@@ -147,5 +147,21 @@ test("dense mixed-provenance routes meet their ports and avoid occupied boxes at
   expect(await canvas.locator(".relation-suggested .react-flow__edge-path").first().evaluate(p=>getComputedStyle(p).strokeDasharray)).toMatch(/7/);
   expect(await canvas.locator(".relation-explicit-trace .react-flow__edge-path").first().evaluate(p=>getComputedStyle(p).strokeDasharray)).toBe("none");
   await expect(canvas.locator(".topology-landmark").filter({hasText:"Public gateway"})).toHaveCount(2);
+  const names = ["queue · browser", "queue · server", "service · browser", "service · server"].map(s => "Dispatch · " + s);
+  for (const name of names) await expect(canvas.getByRole("button", { name: new RegExp("^Explore " + name + " ·") })).toHaveCount(1);
+  const filters = page.locator("details.evidence-exploration");
+  if (!await filters.evaluate(element => (element as HTMLDetailsElement).open)) await filters.locator(":scope > summary").click();
+  const group = filters.getByRole("combobox", { name: "Component group", exact: true });
+  await expect(group).toBeVisible();
+  expect((await group.locator("option").allTextContents()).filter(text => text.startsWith("Dispatch")).sort()).toEqual(names);
+  await canvas.getByRole("button", { name: "Overview", exact: true }).click();
+  const jump = canvas.getByRole("combobox", { name: "Explore a component" });
+  expect((await jump.locator("option").allTextContents()).filter(text => text.startsWith("Dispatch")).sort()).toEqual(names.map(s => s + " (3)"));
+  await jump.selectOption({ label: "Dispatch · queue · server (3)" });
+  const expected = view.nodes.filter(node => node.evidenceIds.some(id => {
+    const record = view.index.evidence.get(id);
+    return record?.component?.name === "Dispatch" && record.component.kind === "queue" && record.sourceIds.includes("graph-source-server");
+  })).map(node => node.key).sort();
+  expect(await page.locator(".incident-timeline [data-record-key]").evaluateAll(items => items.map(item => item.getAttribute("data-record-key")).sort())).toEqual(expected);
   expect(await caseData(page)).toEqual(value);
 });
