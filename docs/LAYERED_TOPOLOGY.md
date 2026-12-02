@@ -32,7 +32,7 @@ Measurements used the same case snapshot at each width on the accepted baseline 
 | Simulated 48-record, 90-link case, 1440 × 1000 | 6 → 17 of 48 | 180 → 0 | 43 → 0 | 598 → 449 |
 | Same dense case, 390 × 844 | 2 → 7 of 48 | 915 → 0 | 70 → 0 | 1,447 → 564 |
 
-All 90 dense relationships remain available. Their endpoints landed within 0.48 CSS px of the visible port centers. At this density some paths cross or share a corridor. Component drill-down, path focus and the relationship list let the reader isolate the association and inspect its source. A fit-all overview can shrink map text. The fixed-size chooser and **Read** control provide access at reading scale. No participant study was conducted for this revision.
+All 90 dense relationships remain available. The maximum measured offset between an endpoint and its visible port center was approximately 0.48 CSS px. At this density some paths cross or share a corridor. Component drill-down, path focus and the relationship list let the reader isolate the association and inspect its source. A fit-all overview can shrink map text. The fixed-size chooser and **Read** control provide access at reading scale. No participant study was conducted for this revision.
 
 | Desktop | Mobile |
 | --- | --- |
