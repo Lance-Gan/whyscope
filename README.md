@@ -1,113 +1,70 @@
 # WhyScope
 
-An English-first Web failure investigation tool with an interactive initial-triage
-page, deterministic error recognition, and a validated DiagnosticCase core.
-Inspect three reproducible **Simulated** examples or paste an error to see the
-reported signal, remaining unknowns, and a safe next check. Raw evidence and its
-source are inspectable without registration. Explicitly saved cases use private
-local files behind an anonymous, owner-scoped loopback API.
+[简体中文](README.zh-CN.md)
 
-Guided and Advanced workflows share the same case, check engine and permissions;
-see [investigation modes](docs/INVESTIGATION_MODES.md). The compact warm workspace
-puts complex evidence beside initial triage: choose API HTTP 500 to explore its
-sourced graph, synchronized timeline and inspector immediately. Simple errors
-retain a lightweight capture/check flow. Advanced includes the same evidence
-workspace with UTC filters and a keyboard-accessible list; see
-[evidence workspace](docs/EVIDENCE_WORKSPACE.md).
-File upload, AI services and deployment are outside the
-current implementation.
+**WhyScope is a local workspace for debugging web errors.** Click a request, span, or log entry to read the original evidence beside the timeline. Switch to Guided Diagnosis when you want to know what to check next.
 
-## Local setup
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/showcase/whyscope-poster.png">
+  <img src="docs/showcase/whyscope-tour.gif" width="960" alt="WhyScope investigating a simulated HTTP 500. A click on the Requests API timeline event opens its source, then Guided Diagnosis asks which request and environment the capture describes.">
+</picture>
 
-Use Node **26.8.1** (`.node-version`) and npm **11.19.0** (`packageManager`).
-If needed, install the pinned npm with `npm install --global npm@11.19.0`.
-From the repository root, including in a fresh clone:
+**14-second demo** · [Download the captioned MP4](docs/showcase/whyscope-tour.mp4?raw=1) · [Read the walkthrough](#follow-the-http-500) · [Run locally](#run-locally)
+
+## Follow the HTTP 500
+
+1. **Inspect the symptom** (0–4 s). Choose **Try a sample investigation → Open Advanced**. The sample has eight records and five authored trace links. Select **Reported HTTP 500 signature**. The browser response has no trace link to a particular service, so its cause remains unknown.
+2. **Read the source** (4–9 s). In the **Incident timeline**, select the first **Requests API** span. The inspector shows the underlying record, including its error status and trace context. The graph highlights the same event.
+3. **Decide what to check** (9–14 s). Switch to **Guided Diagnosis** and open **Raw capture**. The sample contains `HTTP 500 Internal Server Error`. Answering **Yes** records that observation and brings up the next question about the request and environment.
+
+The film uses the built-in **Simulated** case. [View a still frame](docs/showcase/whyscope-poster.png) or open the [full desktop workspace](docs/visual-review/t17-final-workspace-2d-1440.png).
+
+## Run locally
+
+Use Node **26.8.1** and npm **11.19.0**. The sample works as a guest without credentials.
 
 ```sh
+git clone https://github.com/Lance-Gan/whyscope.git
+cd whyscope
 npm ci
-npm run check
 npm run dev
 ```
 
-Open http://127.0.0.1:5173. The server binds to loopback and fails if that port is
-occupied. The UI and API share this origin; do not start `npm run api` alongside
-it for normal UI use. Stop with Ctrl+C. No credentials or `.env` file are required.
+Open [WhyScope on your machine](http://127.0.0.1:5173/) and choose **Try a sample investigation**. For your own error, choose **Use my own error**. The web app and its API share the same loopback address.
 
-| Command | Actual behavior |
+## Inside the workspace
+
+The default **2D graph** connects records with supporting evidence. For a case with declared components, choose **2.5D layers** to explore the frontend, API, services, and infrastructure. The timeline and inspector keep your selection as you switch views. Simple errors open a short decision path.
+
+![Optional layered view of the simulated case. The Web client is separate from the recorded service links, and its HTTP 500 source is open on the right.](docs/visual-review/t17-final-workspace-layered-1440.png)
+
+<details>
+<summary>See Guided Diagnosis on desktop and the evidence view on a phone</summary>
+
+**Guided Diagnosis.** The current question and the captures that can answer it appear side by side.
+
+![Guided Diagnosis showing the first HTTP 500 check beside its eight captured records.](docs/visual-review/t17-final-guided-1440.png)
+
+**Mobile.** Select an event, then use **Open selected source** to jump to the inspector.
+
+<img src="docs/visual-review/t17-final-workspace-2d-390.png" width="390" alt="Phone view of the evidence canvas, selected-source shortcut and incident timeline.">
+
+</details>
+
+## Bring your own evidence
+
+| Start with | What you can do |
 | --- | --- |
-| `npm run typecheck` | Strict TypeScript check of web/API, core, fixtures, and tests |
-| `npm run lint` | ESLint recommended JavaScript/TypeScript rules; warnings fail |
-| `npm test` / `npm run test:unit` | Compile and run Node core/file/real loopback HTTP tests; delete stale compiled tests first |
-| `npm run build` | Build the React triage UI into `apps/web/dist` |
-| `npm run preview` | Serve the built UI and same-origin API at http://127.0.0.1:4173 |
-| `npm run api` | Run the standalone anonymous API at http://127.0.0.1:3080; optional for API-only work |
-| `npm run check` | Typecheck, lint, unit tests, then build; stop at the first failure |
-| `npm run test:e2e` | Real isolated headless Chromium checks; run `npx playwright install chromium` first |
-| `npm run demo` | Intentionally faulty loopback application at http://127.0.0.1:5174 |
-| `npm run capture:demos` | Re-record actual controlled faults with isolated Chromium and redact the demo catalog |
+| Error text or a log file | Paste text or import a UTF-8 `.txt` or `.log` file up to 8 KiB. Review the redaction preview before creating a case. [Imports and reports](docs/IMPORT_AND_REPORTS.md) |
+| A browser failure | Use the unpacked Chrome extension to grant access to one site, reproduce the failure in the selected tab, and review the capture before sending it to your local workspace. [Quick Capture setup](apps/extension/README.md) |
+| A saved investigation | Save a device copy, then search, filter, reopen, export, or delete it from **Investigation history**. A redacted JSON report includes evidence references and omits raw capture bodies. [Local history](docs/ACCOUNTS_HISTORY.md) |
 
-The homepage opens captured connection reset, JavaScript TypeError and HTTP 500
-examples. The separate demo app actually emits these controlled failures. See
-[reproduction and evidence limits](docs/DEMO_FIXTURES.md).
+Cases start in your browser tab. A device save is explicit, and access to saved guest cases depends on the browser's local session cookie. Review redactions and exported reports before sharing them.
 
-## Local case retention
+## Reproduce a failure locally
 
-After triage, the redacted case is retained in this browser tab's session storage
-for reloads. If browser storage is unavailable, the page reports that the case is
-in memory only. Unsubmitted input drafts are not part of the saved case.
-Diagnostic content is sent to the local API only when you explicitly save.
+The included labs run on your machine. The Node.js telemetry lab makes an actual HTTP request between two instrumented services. Turn sampling on to inspect three OpenTelemetry spans and two logs, or turn it off to see which records survive. [Telemetry lab](docs/TELEMETRY.md)
 
-Select the retention checkbox and **Save a copy on this device** to create a new
-durable case with its own case link. Later **Save changes** updates that copy;
-**Reload saved copy** reads its latest revision without silently discarding local
-case changes. **Delete saved case** removes the durable copy. Keep its link when
-opening another case; there is no saved-case listing UI yet.
+The code-context lab maps a JavaScript stack frame to committed source and groups repeated errors in a disposable repository. The repair lab runs the same regression checks before and after a controlled change and retains the HTTP responses and test exits. [Code and release context](docs/CODE_CONTEXT.md) · [Repair verification](docs/REPAIR_VERIFICATION.md)
 
-Saved files remain until deleted. Access depends on a local anonymous cookie with
-a maximum 30-day lifetime: closing a tab, clearing cookies, or losing access does
-not delete durable files. There is no account recovery. See
-[local API setup and retention](docs/LOCAL_API.md) before storing diagnostic data.
-
-## Layout and tooling
-
-- `apps/web`: React + Vite + TypeScript triage, shared investigations, evidence workspace and local
-  case session; one same-origin API plugin supports development and built preview.
-- `apps/api`: Node built-in HTTP and atomic private JSON files; session/owner checks,
-  revisions and restart recovery. See [local API setup and retention](docs/LOCAL_API.md).
-- `packages/diagnostic-core`: strict versioned case schemas, provenance and update
-  invariants, bounded JSON round trips, redacted error recognition, scoped manual
-  diagnostic checks with replay, and the original fixture summary helper.
-  See [the model contract](docs/DIAGNOSTIC_MODEL.md) and
-  [recognition contract](docs/ERROR_RECOGNITION.md), and
-  [check/replay contract](docs/DIAGNOSTIC_ENGINE.md); Zod validates unknown inputs.
-- `tests/fixtures`, `tests/unit`: shared synthetic data and the Node test harness,
-  including real HTTP integration tests. A sandbox may request permission for
-  loopback test ports; no production service or personal browser is contacted.
-- `apps/demo-app`: loopback-only faulty browser/API app; no accounts or production services.
-- `tests/e2e`: Playwright checks with isolated Chromium; CI installs its pinned browser.
-- `scripts`: test-output cleanup and actual controlled capture collection.
-- `.github/workflows/ci.yml`: locked install and only the implemented checks, on
-  pushes to main/task branches and PRs into main. No deployment or automatic merge.
-
-Direct development dependencies and the npm lockfile are pinned. TypeScript 5.9.3
-is used because the selected typescript-eslint release supports it; its current
-peer range excludes TypeScript 7. Node supplies unit/integration testing; pinned Playwright supplies real browser testing. The API uses native TypeScript in pinned Node; strict typechecking, native startup
-smoke and HTTP tests verify it. Build output currently refers to the web bundle.
-
-The scoped minimatch 11.0.8 override removes
-[GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249)
-from typescript-estree's development dependency. Its named `minimatch` API is
-retained; lint and unit checks must remain green when updating this override.
-
-The existing development MCP allows HTTP loopback only, so its browser blocks
-Vite's `ws:` hot-reload connection. This does not prevent the UI from loading.
-Use `npm run build` then `npm run preview` for a browser smoke test without HMR;
-no MCP permissions need to change. Ordinary local browsers can use `npm run dev`.
-
-See [README_START_HERE.md](README_START_HERE.md) for the planning-document index,
-[docs/STATUS.md](docs/STATUS.md) for observed results, and
-[docs/GITHUB_SYNC.md](docs/GITHUB_SYNC.md) for the approved private branch/PR workflow.
-The authorized Phase A checkpoint ledger is [docs/PHASE_A.md](docs/PHASE_A.md).
-The current frontend checkpoint ledger is [docs/FRONTEND_BATCH.md](docs/FRONTEND_BATCH.md).
-Observed commands, browser review, task boundaries and verified checkpoint results
-are recorded in `docs/STATUS.md`.
+For development, `npm run check` runs type checking, lint, unit and integration tests, and both builds. Install Chromium with `npx playwright install chromium` before running `npm run test:e2e`. [CI results](https://github.com/Lance-Gan/whyscope/actions/workflows/ci.yml) · [Evidence model](docs/DIAGNOSTIC_MODEL.md) · [Verification and limitations](docs/EXPERIENCE_ACCEPTANCE.md)

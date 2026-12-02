@@ -1,5 +1,16 @@
 # WhyScope — rolling state
 
+## Public repository showcase · 2026-12-02
+
+The personal `Lance-Gan/whyscope` repository is public. GitHub reports PR #9 merged into `main` at `ac6f6cb`. The new About description and nine topics are live. The English and Simplified Chinese READMEs on `docs/public-project-showcase` introduce the workspace through a 14-second recording of its built-in **Simulated** HTTP 500 case.
+
+- The screen recording follows an actual graph selection, timeline-to-source navigation and Guided confirmation on the production build. Both pages include the inline GIF, a reduced-motion poster, an MP4 with English and Chinese captions, and desktop and mobile screenshots. Only curated material from the simulated case is included.
+- An anonymous clone at `ac6f6cb` passed `npm ci` and `npm run dev` with Node 26.8.1 and npm 11.19.0. Chromium followed the README through eight evidence records, five links, the selected API span and both Guided questions. `npm run build` passed for the web app and extension. FFprobe confirmed a 14.0 s, 1280 × 720 H.264 video, and FFmpeg decoded both subtitle tracks.
+- GitHub's Markdown renderer retained both picture variants. Chromium checked both languages at 960 px and 390 px with and without reduced motion. All eight combinations loaded the intended media without horizontal page overflow. Relative guide and image targets were checked.
+- The existing lockfile reported one critical Windows advisory in the transitive development dependency `cross-spawn`; `npm audit --omit=dev` reported zero advisories. Dependency remediation is a separate maintenance item. [Advisory](https://github.com/advisories/GHSA-ghv9-86vm-4v8m)
+
+## Historical T16/T17 delivery snapshot · 2026-11-21
+
 Updated: 2026-11-21 (Asia/Shanghai)
 Current batch: expanded T16/T17 — six checkpoints locally VERIFIED; product CI PASS; final review PR#9
 Branch: feat/investigation-experience
@@ -143,4 +154,4 @@ Boundary: newly authorized autonomous T16→expandedT17 ONLY; optional2.5D deliv
 
 ## Next action
 
-Review PR#9 and the verified local production preview http://127.0.0.1:4194/. The authorized T16/expandedT17 batch stops after final synchronization. Live Google configuration/real sign-in and human timing comparisons remain deferred/unmeasured; no merge, deployment or further task is authorized.
+Review the public README and its media on the showcase branch, then verify the default repository page after maintainer approval and merge. The optional T16 participant session runs locally. Human results remain unmeasured until the participant shares them. Live Google sign-in remains deferred.
