@@ -2,9 +2,11 @@
 
 ## Layered visualization reconstruction · 2026-12-02
 
-Checkpoint 1 captured the accepted `main` at `93c92ab` on `codex/layered-evidence-topology`. A separate production build and isolated Chromium reproduced duplicate component titles, record occlusion and edge-label collisions on the authored case at 1440 px and 390 px. The evidence audit distinguishes the five declared components from their eight records and five links. The reconstruction and its regression gates are pending. [Baseline, measurements and official references](LAYERED_TOPOLOGY.md)
+The optional map groups canonical span, log and observation records under source-scoped components. Layer and component drill-down, recorded paths, directional links, zoom, filters, timeline and source inspection use the existing case. The baseline and routing checkpoints `cc8bc37` and `864ef8e` were pushed and verified on `codex/layered-evidence-topology`, based on accepted `main` at `93c92ab`. [Architecture decisions and official references](LAYERED_TOPOLOGY.md)
 
-Checkpoint 2 adds the source-scoped logical grouping and deterministic orthogonal router. The baseline checkpoint `cc8bc37` was pushed and read back from GitHub. `npm run test:unit` passed all 411 tests, including exact attachment coordinates, collision checks against records, landmark text and layer captions, source-name collisions, repeated events, missing ownership, reverse/parallel edges and self-loops. The diagnostic engine and case schema are unchanged. Browser delivery and final review follow.
+- The production example shows five declared components and all eight records at 1440 px. The same 48-record, 90-link stress case had zero route–obstacle hits at 1440 px and 390 px. Sampled crossing pairs fell from 598 to 449 and from 1,447 to 564 respectively. Some dense routes share a corridor. [Desktop and mobile comparisons](LAYERED_TOPOLOGY.md#before-and-after)
+- `npm run check` passed type checking, lint, 411 unit and integration tests, and both production builds. `npm run test:e2e` passed 158/158. `npx --no-install playwright test --config playwright.t16.config.ts` passed 9/9, including real local sampled and unsampled telemetry. All four performance materials passed the existing selection-time guard. [Measurements](LAYERED_TOPOLOGY.md#verification)
+- Isolated Chrome DevTools confirmed aligned record controls, unclipped sample component names, and zero horizontal overflow at 1440 px and 390 px. On mobile, the overview chooser narrowed both the map and the timeline to the two original Requests API records. Human task times and screen-reader participant feedback remain unmeasured. [Review PR #11](https://github.com/Lance-Gan/whyscope/pull/11)
 
 ## Public repository showcase · 2026-12-02
 
@@ -162,4 +164,4 @@ Boundary: newly authorized autonomous T16→expandedT17 ONLY; optional2.5D deliv
 
 ## Next action
 
-Review the public README and its media on the showcase branch, then verify the default repository page after maintainer approval and merge. The optional T16 participant session runs locally. Human results remain unmeasured until the participant shares them. Live Google sign-in remains deferred.
+Review the layered topology on the feature branch. Start the simulated investigation, open Advanced, choose Evidence and then 2.5D layers. The maintainer decides whether to integrate the change. [PR #11](https://github.com/Lance-Gan/whyscope/pull/11)

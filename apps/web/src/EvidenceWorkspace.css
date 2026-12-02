@@ -15,6 +15,14 @@
 .exploration-result p { margin: 6px 0; }
 .exploration-result .consent { margin-top: 12px; }
 .graph-unlinked { display: block; color: var(--muted); font-size: 12px; margin: 4px 0; }
+.record-neighbors { margin: 10px 0; font-size: 12px; }
+.record-neighbors summary { color: var(--action); cursor: pointer; padding-block: 4px; }
+.record-neighbors summary span { font-variant-numeric: tabular-nums; color: var(--muted); }
+.record-neighbors h5 { margin: 9px 0 2px; font-size: 12px; }
+.record-neighbors ul { list-style: none; padding: 0; margin: 0; }
+.record-neighbors li { display: grid; justify-items: start; padding: 3px 0; }
+.record-neighbors button { border: 0; background: transparent; text-align: left; padding: 4px 2px; min-height: 26px; color: var(--action); overflow-wrap: anywhere; }
+.record-neighbors button + button, .record-neighbors p { font-size: 12px; color: var(--muted); }
 .evidence-graph .react-flow__node.evidence-highlighted { box-shadow: 0 0 0 2px var(--action); }
 .evidence-graph .react-flow__edge.evidence-highlighted path { stroke-width: 3px; stroke: var(--action); }
 @media (max-width:760px) { .evidence-exploration { flex-basis: 100%; } .evidence-exploration > summary { min-height: 44px; font-size: 13px; } .exploration-filters { display: grid; grid-template-columns: minmax(0,1fr); } .exploration-filters select, .exploration-actions button, .layer-visibility button { min-height: 44px; } }

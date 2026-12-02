@@ -4,7 +4,7 @@ import {
   type DiagnosticCase, type Evidence,
 } from "@whyscope/diagnostic-core";
 
-import { describeEvidenceNode, describeEvidenceLayers, exploreEvidence, projectEvidence, EVIDENCE_LAYER_LABELS, } from "./evidence-presentation.ts";
+import { describeEvidenceNode, describeEvidenceLayers, evidenceOwner, exploreEvidence, projectEvidence, EVIDENCE_LAYER_LABELS, type EvidenceLayer } from "./evidence-presentation.ts";
 import { initialEvidencePresentation, type EvidencePresentationState } from "./evidence-state.ts";
 import "./EvidenceWorkspace.css";
 
@@ -53,7 +53,23 @@ function RawSource({ evidence, selected, first }: { evidence: Evidence; selected
   </details>;
 }
 
-function EvidenceDetail({ selected, headingRef, compact, onStartCheck }: { selected: Selection | null; headingRef: RefObject<HTMLHeadingElement | null>; compact: boolean; onStartCheck?: () => void }) {
+function NeighborLinks({ view, selectedKey, select }: { view: View; selectedKey: string; select: (key: string) => void }) {
+  const nodes = useMemo(() => new Map(view.nodes.map(node => [node.key, node])), [view.nodes]);
+  const edges = view.edges.filter(edge => edge.from === selectedKey || edge.to === selectedKey);
+  return <details className="record-neighbors"><summary>Incoming and outgoing links <span>{edges.length}</span></summary>
+    {edges.length ? (["from", "to"] as const).map(end => {
+      const links = edges.filter(edge => edge[end] === selectedKey);
+      return links.length > 0 && <div key={end}><h5>{end === "from" ? "From this record" : "Into this record"}</h5><ul>{links.map(edge => {
+        const target = nodes.get(end === "from" ? edge.to : edge.from)!;
+        return <li key={edge.key}><button type="button" onClick={() => select(target.key)}>{target.label}</button>
+          <button type="button" onClick={() => select(edge.key)} aria-label={"Inspect " + relationLabels[edge.kind] + " with " + target.label}>{relationLabels[edge.kind]} · {edge.epistemicState}</button></li>;
+      })}</ul></div>;
+    }) : <p>No supported link reaches this record within the current filters.</p>}
+    <p>Direction follows the recorded relationship. Effects outside the capture are unknown.</p>
+  </details>;
+}
+
+function EvidenceDetail({ selected, headingRef, compact, onStartCheck, neighbors }: { selected: Selection | null; headingRef: RefObject<HTMLHeadingElement | null>; compact: boolean; onStartCheck?: () => void; neighbors: ReactNode }) {
   return <section className="evidence-detail" aria-label="Evidence detail" data-selection-key={selected?.key ?? ""}>
     <h3 ref={headingRef} tabIndex={-1}>Evidence inspector</h3>
     {onStartCheck && <button className="source-next-check" type="button" onClick={onStartCheck}>Check this capture in Guided</button>}
@@ -61,6 +77,7 @@ function EvidenceDetail({ selected, headingRef, compact, onStartCheck }: { selec
       <header className="section-heading"><h4>{selected.label}</h4><span className={`badge ${selected.epistemicState}`}>{selected.epistemicState}</span></header>
       <p>{selected.description}</p>
       <p className="inspector-event-time"><span>Event time · UTC</span><strong>{selected.occurredAt ?? "Unknown — not supplied"}</strong></p>
+      {neighbors}
       <h4>Supporting raw evidence</h4>
       {selected.evidence.length === 0 ? <p>No supporting raw evidence is attached to this record.</p> : selected.evidence.map((evidence, index) => <RawSource key={`${selected.key}:${evidence.id}`} evidence={evidence} selected={selected} first={!compact && index === 0} />)}
       <details className="inspector-metadata"><summary>Record details</summary>
@@ -102,8 +119,20 @@ function Workspace({ value, compact = false, onReady, onStartCheck, presentation
   const { display, from, to, includeUnknown, timeFilter: filter, filterError } = state;
   const selectionKey = state.selectionKey === undefined ? view.nodes[0]?.key ?? null : state.selectionKey;
   const patch = (change: Partial<EvidencePresentationState>) => update(current => ({ ...current, ...change }));
-  const filtered = useMemo(() => projectEvidence(filterEvidenceView(view, { ...filter, ...(state.source === "all" ? {} : { sourceIds: [state.source] }) }),
+  const layerView = useMemo(() => projectEvidence(filterEvidenceView(view, { ...filter, ...(state.source === "all" ? {} : { sourceIds: [state.source] }) }),
     { ...(state.layer === "all" ? {} : { layers: [state.layer] }) }), [view, filter, state.source, state.layer]);
+  const owners = useMemo(() => new Map(layerView.nodes.map(node => {
+    const owner = evidenceOwner(layerView, node); return [owner.key, owner];
+  })), [layerView]);
+  const filtered = useMemo(() => state.ownerKey ? projectEvidence(layerView, { ownerKey: state.ownerKey }) : layerView, [layerView, state.ownerKey]);
+  const focusLayer = useCallback((layer: EvidenceLayer | "all") => {
+    update(current => ({ ...current, layer, ownerKey: undefined, collapsedLayers: current.collapsedLayers.filter(hidden => hidden !== layer) }));
+  }, [update]);
+  const focusOwner = useCallback((key: string) => {
+    const owner = owners.get(key);
+    update(current => ({ ...current, ownerKey: owner?.key, layer: owner?.layer ?? current.layer,
+      collapsedLayers: current.collapsedLayers.filter(hidden => hidden !== owner?.layer) }));
+  }, [owners, update]);
   const selected = useMemo(() => selectionKey && visibleSelection(filtered, selectionKey) ? getEvidenceSelection(filtered, selectionKey) : null, [filtered, selectionKey]);
   const select = useCallback((key: string) => {
     const edge = filtered.edges.find(record => record.key === key);
@@ -119,10 +148,11 @@ function Workspace({ value, compact = false, onReady, onStartCheck, presentation
   const layers = useMemo(() => describeEvidenceLayers(filtered), [filtered]);
   const allLayers = useMemo(() => describeEvidenceLayers(view), [view]);
   const exploration = useMemo(() => state.exploration === "none" ? null : exploreEvidence(filtered, { selectedKey: activeKey, mode: state.exploration }), [filtered, activeKey, state.exploration]);
+  const focusedKeys = state.focusExploration ? exploration?.nodeKeys : undefined;
   const canvasView = useMemo(() => projectEvidence(filtered, {
     layers: layers.filter(layer => !state.collapsedLayers.includes(layer.key)).map(layer => layer.key),
-    ...(state.focusExploration && exploration ? { focusKeys: exploration.nodeKeys } : {}),
-  }), [filtered, layers, state.collapsedLayers, state.focusExploration, exploration]);
+    focusKeys: focusedKeys,
+  }), [filtered, layers, state.collapsedLayers, focusedKeys]);
   const list = <RecordList view={filtered} selection={activeKey} select={select} />;
   const hiddenNodes = filtered.nodes.length - canvasView.nodes.length;
   const hiddenEdges = filtered.edges.length - canvasView.edges.length;
@@ -159,8 +189,9 @@ function Workspace({ value, compact = false, onReady, onStartCheck, presentation
       {filterError && <p role="alert" className="filter-error">{filterError}</p>}
     </form></details>
     <details className="evidence-exploration"><summary>Explore layers and connections <span>{state.layer !== "all" || state.source !== "all" || state.exploration !== "none" ? "Active" : "Optional"}</span></summary>
-      <div className="exploration-filters"><label>Layer filter<select aria-label="Layer filter" value={state.layer} onChange={event => patch({ layer: event.target.value as EvidencePresentationState["layer"] })}><option value="all">All declared layers</option>{allLayers.map(layer => <option key={layer.key} value={layer.key}>{layer.label} · {layer.nodeKeys.length}</option>)}</select></label>
-        <label>Source filter<select aria-label="Source filter" value={state.source} onChange={event => patch({ source: event.target.value })}><option value="all">All sources</option>{value.dataSources.map(source => <option key={source.id} value={source.id}>{source.label}</option>)}</select></label>
+      <div className="exploration-filters"><label>Layer filter<select aria-label="Layer filter" value={state.layer} onChange={event => focusLayer(event.target.value as EvidencePresentationState["layer"])}><option value="all">All declared layers</option>{allLayers.map(layer => <option key={layer.key} value={layer.key}>{layer.label} · {layer.nodeKeys.length}</option>)}</select></label>
+        <label>Component group<select value={state.ownerKey ?? ""} onChange={event => focusOwner(event.target.value)}><option value="">All groups</option>{[...owners.values()].map(owner => <option key={owner.key} value={owner.key}>{owner.name} · {owner.source}</option>)}</select></label>
+        <label>Source filter<select aria-label="Source filter" value={state.source} onChange={event => patch({ source: event.target.value, ownerKey: undefined })}><option value="all">All sources</option>{value.dataSources.map(source => <option key={source.id} value={source.id}>{source.label}</option>)}</select></label>
       </div>
       <div className="exploration-actions"><button type="button" disabled={!activeKey} aria-pressed={state.exploration === "path"} onClick={() => patch({ exploration: "path" })}>Follow recorded error path</button><button type="button" disabled={!activeKey} aria-pressed={state.exploration === "related"} onClick={() => patch({ exploration: "related" })}>Explore related scope</button>{state.exploration !== "none" && <button type="button" onClick={() => patch({ exploration: "none", focusExploration: false })}>Clear exploration</button>}</div>
       {exploration && <div className="exploration-result" role="status"><strong>{exploration.nodeKeys.size} highlighted records · {exploration.edgeKeys.size} recorded links</strong><p>{exploration.limitations[0]}</p><details><summary>Scope and limits</summary>{exploration.limitations.slice(1).map(item => <p key={item}>{item}</p>)}</details><label className="consent"><input type="checkbox" checked={state.focusExploration} onChange={event => patch({ focusExploration: event.target.checked })} />Show only highlighted records in canvas</label></div>}
@@ -170,12 +201,18 @@ function Workspace({ value, compact = false, onReady, onStartCheck, presentation
     <p role="status" className="evidence-counts" data-visible-nodes={filtered.nodes.length} data-visible-edges={filtered.edges.length}>{filtered.nodes.length} records · {filtered.edges.length} sourced relationships · {filtered.timeline.unknown.length} with unknown event time</p>
     {(filter.from || filter.to || !filter.includeUnknown) && <span className="filter-active">Time filter active</span>}</div>
 
+    {(state.layer !== "all" || state.ownerKey) && <nav className="topology-breadcrumb" aria-label="Architecture focus">
+      <button type="button" onClick={() => focusLayer("all")}>All layers</button>
+      {state.layer !== "all" && <><span aria-hidden="true">/</span><button type="button" onClick={() => focusLayer(state.layer)}>{EVIDENCE_LAYER_LABELS[state.layer]}</button></>}
+      {state.ownerKey && <><span aria-hidden="true">/</span><strong>{owners.get(state.ownerKey)?.name ?? "Filtered group"}</strong></>}
+    </nav>}
     {(hiddenNodes > 0 || hiddenEdges > 0) && <p className="field-hint" role="status">{hiddenNodes} records and {hiddenEdges} links hidden from the canvas. No replacement links are inferred.</p>}
 
     {view.excludedRelationIds.length > 0 && <p className="field-hint">{view.excludedRelationIds.length} {view.excludedRelationIds.length === 1 ? "relationship lacks" : "relationships lack"} supporting evidence and {view.excludedRelationIds.length === 1 ? "is" : "are"} not drawn.</p>}
     <div className="evidence-layout"><div className="evidence-overview">
       {display === "list" ? list : view.graphSupported && filtered.nodes.length > 0 ? <>
-        {canvasView.nodes.length === 0 ? <p className="graph-empty">All matching layers are collapsed or outside this exploration. Expand a layer or clear exploration to return to the canvas.</p> : <CanvasBoundary key={`${display}:${studyEpoch.current}`} fallback={list}><Suspense fallback={<><p role="status">Loading the evidence graph. The record list is available now.</p>{list}</>}>{display === "layered" ? <LayeredCanvas view={canvasView} selectedKey={activeKey} onSelect={select} highlightedKeys={exploration?.highlightedKeys} /> : <EvidenceCanvas view={canvasView} selectedKey={activeKey} onSelect={select} highlightedKeys={exploration?.highlightedKeys} />}</Suspense></CanvasBoundary>}
+        {canvasView.nodes.length === 0 ? <p className="graph-empty">All matching layers are collapsed or outside this exploration. Expand a layer or clear exploration to return to the canvas.</p> : <CanvasBoundary key={`${display}:${studyEpoch.current}`} fallback={list}><Suspense fallback={<><p role="status">Loading the evidence graph. The record list is available now.</p>{list}</>}>{display === "layered" ? <LayeredCanvas view={canvasView} selectedKey={activeKey} onSelect={select} highlightedKeys={exploration?.highlightedKeys}
+          onLayer={focusLayer} onOwner={focusOwner} exploration={state.exploration} onExplore={mode => patch({ exploration: mode, focusExploration: false })} /> : <EvidenceCanvas view={canvasView} selectedKey={activeKey} onSelect={select} highlightedKeys={exploration?.highlightedKeys} />}</Suspense></CanvasBoundary>}
         <div className="graph-legend" aria-label="Relationship legend">{[...new Set(filtered.edges.map(edge => edge.kind))].map(kind => <span key={kind} className={`legend-${kind}`}>{relationLabels[kind]}</span>)}<span>Associations, not proven causes</span></div>
       </> : <><p className="graph-empty">{view.graphSupported ? "No sourced relationships remain in this filter. Inspect the matching records below." : "This capture has no sourced relationships to draw. Inspect its evidence without inventing a graph."}</p>{list}</>}
     {selected && <div className="selected-source-shortcut"><p role="status" className="field-hint">Selected: {selected.label}</p><button type="button" data-tour="source-open" onClick={() => { readerHeading.current?.focus({ preventScroll: true }); readerHeading.current?.scrollIntoView({ block: "start" }); }}>Open selected source</button></div>}
@@ -195,7 +232,8 @@ function Workspace({ value, compact = false, onReady, onStartCheck, presentation
           </button>
         </li>)}</ul>}
       </section></details>
-    </div><EvidenceDetail selected={selected} headingRef={readerHeading} compact={compact} onStartCheck={onStartCheck} /></div>
+    </div><EvidenceDetail selected={selected} headingRef={readerHeading} compact={compact} onStartCheck={onStartCheck}
+      neighbors={selected && !selected.relation ? <NeighborLinks view={filtered} selectedKey={selected.key} select={select} /> : null} /></div>
   </section>;
 }
 

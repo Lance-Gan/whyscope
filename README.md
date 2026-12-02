@@ -36,7 +36,7 @@ Open [WhyScope on your machine](http://127.0.0.1:5173/) and choose **Try a sampl
 
 The default **2D graph** connects records with supporting evidence. For a case with declared components, choose **2.5D layers** to explore the frontend, API, services, and infrastructure. The timeline and inspector keep your selection as you switch views. Simple errors open a short decision path.
 
-![Optional layered view of the simulated case. The Web client is separate from the recorded service links, and its HTTP 500 source is open on the right.](docs/visual-review/t17-final-workspace-layered-1440.png)
+![The simulated HTTP 500 investigation. Five declared components group eight records across four layers. The selected browser observation has its own source in the inspector.](docs/visual-review/topology/after-workspace.png)
 
 <details>
 <summary>See Guided Diagnosis on desktop and the evidence view on a phone</summary>

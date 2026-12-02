@@ -123,14 +123,30 @@ test("actual sampled evidence preserves exact IDs, source proofs, selection and 
   await openDetails(page.locator(".time-controls"));
   const latest = view.timeline.known.map(node => node.occurredAt!).sort().at(-1)!;
   const workerStart = value.evidence.find(record => record.telemetry?.signal === "span" && record.telemetry.serviceName === "whyscope-demo-worker")!.occurredAt!;
-  await page.getByLabel("From (UTC)", { exact: true }).fill(workerStart.replace(/Z$/, ""));
-  await page.getByLabel("To (UTC)", { exact: true }).fill(latest.replace(/Z$/, ""));
+  // A boundary strictly after the capture must remove every timestamped record.
+  const afterCapture = new Date(Date.parse(latest) + 1).toISOString();
+  await page.getByLabel("From (UTC)", { exact: true }).fill(afterCapture.replace(/Z$/, ""));
   await page.getByRole("checkbox", { name: "Include unknown event times", exact: true }).uncheck();
   await page.getByRole("button", { name: "Apply time filter", exact: true }).click();
-  const filtered = filterEvidenceView(view, { from: workerStart, to: latest, includeUnknown: false });
+  await expect(page.locator(".evidence-counts")).toHaveAttribute("data-visible-nodes", "0");
+  await expect(page.locator(".evidence-counts")).toHaveAttribute("data-visible-edges", "0");
+  await page.getByLabel("From (UTC)", { exact: true }).fill(workerStart.replace(/Z$/, ""));
+  await page.getByLabel("To (UTC)", { exact: true }).fill(latest.replace(/Z$/, ""));
+  await page.getByRole("button", { name: "Apply time filter", exact: true }).click();
+  const interval = { from: workerStart, to: latest, includeUnknown: false };
+  const timed = filterEvidenceView(view, interval);
+  await assertProjection(page, timed, true);
+  // Fast loopback spans can share one recorded millisecond. Equal event times
+  // must survive an inclusive interval. The worker source gives a strict
+  // relationship subset even when all three spans have the same start time.
+  const workerSource = worker.sourceIds[0]!;
+  await openDetails(page.locator(".evidence-exploration"));
+  await page.getByLabel("Source filter", { exact: true }).selectOption(workerSource);
+  const filtered = filterEvidenceView(view, { ...interval, sourceIds: [workerSource] });
   expect(filtered.nodes.length).toBeLessThan(view.nodes.length);
   expect(filtered.edges.length).toBeGreaterThan(0);
   expect(filtered.edges.length).toBeLessThan(view.edges.length);
+  await page.locator(`.incident-timeline button[data-record-key="${worker.key}"]`).click();
   for (const layout of ["Graph and timeline", "2.5D layers", "Evidence list", "2.5D layers"] as const) {
     await page.getByRole("button", { name: layout, exact: true }).click();
     await expect(page.locator(".filter-active")).toHaveText("Time filter active");

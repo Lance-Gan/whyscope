@@ -1,51 +1,117 @@
-.layered-canvas-explanation { margin: 0; padding: 11px 18px; color: var(--muted); font-size: 12px; line-height: 1.5; }
-.evidence-graph.layered-evidence-graph { height: 540px; min-height: 420px; background: var(--canvas); position: relative; }
+.evidence-graph.layered-evidence-graph {
+  display: flex; flex-direction: column; position: relative; width: 100%; height: 574px; min-height: 420px;
+  overflow: hidden; background: #faf9f6; color: #29312f; border-radius: 0;
+}
+.topology-tools, .topology-footer {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: none;
+  padding: 8px 14px; background: #fffefa; min-width: 0;
+}
+.topology-tools { border-bottom: 1px solid #e7e5df; }
+.topology-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.topology-title svg { fill: none; stroke: #526780; stroke-width: 1.45; stroke-linejoin: round; }
+.topology-title strong { font-size: 14px; font-weight: 660; letter-spacing: -.25px; white-space: nowrap; }
+.topology-title small { padding-left: 8px; border-left: 1px solid #dddcd6; color: #625c70; font-size: 11px; text-transform: capitalize; }
+.topology-lens { display: flex; align-items: center; }
+.topology-lens select { width: auto; min-height: 31px; padding: 3px 6px; font: inherit; font-size: 12px; color: #354a56; background: #fbfaf7; border: 1px solid #d6d9d5; border-radius: 5px; }
+.topology-flow { flex: 1; min-height: 0; position: relative; isolation: isolate; }
 .layered-evidence-graph .react-flow__viewport-portal { z-index: -1; pointer-events: none; }
-.layered-planes, .layered-plane { position: absolute; pointer-events: none; }
-.layered-plane-face { fill: #fbfaf8; fill-opacity: .86; stroke: #cdd5da; stroke-width: 1; }
-.layered-plane-side { fill: #e7ebec; stroke: #c1ccd2; stroke-width: 1; }
-.layered-plane[data-layer="api"] .layered-plane-face { fill: #f3f7fb; }
-.layered-plane[data-layer="services"] .layered-plane-face { fill: #f4f8f3; }
-.layered-plane[data-layer="infrastructure"] .layered-plane-face { fill: #f6f5f1; }
-.layered-plane[data-layer="unassigned"] .layered-plane-face,
-.layered-plane[data-layer="mixed"] .layered-plane-face { stroke-dasharray: 5 4; }
-.layered-plane-heading { position: absolute; top: 25px; left: 24px; right: 16px; display: flex; align-items: baseline; gap: 10px; color: var(--ink); }
-.layered-plane-heading strong { font-size: 15px; font-weight: 650; letter-spacing: -.15px; }
-.layered-plane-heading span { color: var(--muted); font-size: 12px; line-height: 1.3; }
-.layered-evidence-graph .react-flow__node-layeredRecord { padding: 0; border: 0; border-radius: 7px; background: transparent; box-shadow: none; cursor: pointer; }
-.layered-record { height: 178px; padding: 15px 15px 12px; border: 1px solid #c9d2d8; border-radius: 7px; background: var(--paper); box-shadow: 3px 3px 0 #e0e5e6, 0 3px 8px #24293209; overflow: hidden; }
-.layered-record-heading { display: flex; align-items: center; gap: 10px; }
-.layered-record-heading > div { min-width: 0; }
-.layered-record .graph-node-label { font-size: 15px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.layered-record-category { display: block; margin-bottom: 3px; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .65px; }
-.layered-component-shape { width: 34px; height: 34px; flex: 0 0 34px; fill: #eaf0f5; stroke: #557084; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
-.layered-record[data-layer="services"] .layered-component-shape { fill: #eaf3e9; stroke: #54785b; }
-.layered-record[data-layer="infrastructure"] .layered-component-shape { fill: #eeefeb; stroke: #626d70; }
-.layered-record-caption { margin: 9px 0 0; color: var(--muted); font-size: 12px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
-.layered-record-status { display: flex; flex-wrap: wrap; gap: 5px 8px; align-items: center; margin-top: 9px; font-size: 12px; }
-.layered-provenance { color: var(--muted); }
-.layered-provenance.provenance-simulated { color: var(--hypothesis); }
-.layered-provenance.provenance-hypothesis { color: var(--hypothesis); }
-.layered-error { color: var(--error); }
-.layered-unlinked { display: block; margin-top: 5px; color: var(--muted); font-size: 12px; }
-.layered-evidence-graph .react-flow__handle { opacity: 0; pointer-events: none; }
-.layered-evidence-graph .react-flow__node.selected { box-shadow: none; }
-.layered-evidence-graph .react-flow__node.selected .layered-record { border-color: var(--action); background: var(--selection); box-shadow: 0 0 0 1px var(--action), 3px 3px 0 #c7d6e3; }
-.layered-evidence-graph .react-flow__node.evidence-highlighted .layered-record { border-color: var(--action); box-shadow: 0 0 0 2px #416a8a44, 3px 3px 0 #c7d6e3; }
-.layered-evidence-graph .react-flow__edge.evidence-highlighted .react-flow__edge-path { stroke-width: 3; }
-.layered-evidence-graph .react-flow__node:focus-visible { outline: 3px solid var(--action); outline-offset: 7px; }
-.layered-evidence-graph .react-flow__edge:focus-visible { outline: 3px solid var(--action); outline-offset: 4px; }
-.layered-map-navigation { position: absolute; z-index: 5; top: 10px; right: 10px; display: flex; gap: 3px; padding: 3px; border-radius: 7px; background: var(--paper); box-shadow: 0 2px 8px #27374614; }
-.layered-map-navigation button { padding: 6px 9px; border: 0; background: transparent; color: var(--action); font-size: 13px; }
-.layered-map-navigation button:hover { background: var(--hover); color: var(--ink); }
+.topology-world, .topology-terrace { position: absolute; left: 0; top: 0; pointer-events: none; }
+.topology-platform { position: absolute; overflow: visible; }
+.topology-terrace, .topology-landmark {
+  --floor: #efefeb; --rim: #dddeda; --outline: #bdc3bf;
+  --top: #e5e9e6; --front: #afbab3; --side: #899991; --edge: #596b62;
+}
+.topology-world [data-layer=frontend] { --floor:#f0f2ef; --rim:#d9e0d8; --outline:#bdc9c0; --top:#e5eee9; --front:#b8cdc0; --side:#8ba998; --edge:#4a6959; }
+.topology-world [data-layer=api] { --floor:#edf1f4; --rim:#d6dfe5; --outline:#b7c5d1; --top:#e0eaf3; --front:#adc3d7; --side:#7f9db6; --edge:#455f77; }
+.topology-world [data-layer=services] { --floor:#eeeff3; --rim:#dcdee6; --outline:#c0c3cf; --top:#e7e6f1; --front:#bdbcd1; --side:#9295b0; --edge:#555870; }
+.topology-world [data-layer=infrastructure] { --floor:#f2f0e9; --rim:#e2ddd0; --outline:#c9c4b5; --top:#eee8d9; --front:#cfc1a5; --side:#ab9d82; --edge:#75674e; }
+.terrace-face { fill: var(--floor); stroke: var(--outline); stroke-width: .85; stroke-linejoin: round; }
+.terrace-front { fill: var(--rim); stroke: var(--outline); stroke-width: .9; stroke-linejoin: round; }
+.terrace-registration { stroke: var(--outline); fill: none; stroke-width: 1.7; }
+.topology-terrace:is([data-layer=mixed],[data-layer=unassigned]) .terrace-face { stroke-dasharray: 4 3; }
+.topology-world button { border: 0; margin: 0; padding: 0; background: transparent; position: absolute; pointer-events: auto; box-shadow: none; color: #303936; min-height: 0; }
+.topology-world button:hover { background: #ffffff80; color: #223f57; }
+.topology-world button:focus-visible { outline: 2px solid #315f80; outline-offset: 2px; }
+.topology-layer-button { text-align: left; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; border-radius: 2px; }
+.topology-layer-button strong { font-size: 14px; line-height: 1.3; font-weight: 650; letter-spacing: -.24px; }
+.topology-layer-button small { font-size: 11px; line-height: 1.5; color: #555f5b; }
+.topology-landmark { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border-radius: 7px; }
+.topology-landmark strong { font-size: 14px; line-height: 16px; flex: none; font-weight: 650; letter-spacing: -.24px; max-width: 100%; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.topology-qualifier { font-size: 11px; line-height: 14px; color: #535d59; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topology-landmark[data-related=true] { background: #e1ede6; box-shadow: inset 0 -2px #497563; }
+.topology-landmark[data-related=false] .topology-glyph { filter: saturate(.3); }
+.topology-landmark[data-active=true] strong { color: #284e6a; }
+.topology-glyph { display: block; width: 78px; height: 52px; min-height: 43px; flex: 0 1 auto; stroke: var(--edge); }
+.topology-glyph .solid-front { fill: var(--front); }
+.topology-glyph .solid-side { fill: var(--side); }
+.topology-glyph .solid-top { fill: var(--top); }
+.topology-glyph .solid-screen { fill: #f9fcfa; }
+.topology-glyph .solid-line { fill: none; stroke-linecap: round; }
+.topology-glyph .solid-plinth { --front: #c2c7c2; --side: #aeb6b0; --top: #e2e7e1; stroke: #98a39b; }
+.topology-landmark-count { display: none; color: #455450; font-size: 12px; }
+.layered-evidence-graph .react-flow__node-recordPort,
+.layered-evidence-graph .react-flow__node-recordPort:is(.selected,.evidence-highlighted) { padding: 0; border: 0; border-radius: 4px; background: transparent; box-shadow: none; cursor: pointer; }
+.topology-record {
+  position: relative; width: 100%; height: 100%; display: flex; align-items: center; justify-content: flex-start; gap: 6px; padding: 0 7px;
+  color: #34403e; background: #fffefa; border: 1px solid #c3cac5; border-radius: 4px;
+}
+.topology-record-copy { min-width: 0; }
+.topology-record .graph-node-label { display: block; font-size: 14px; line-height: 1.15; font-weight: 550; color: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topology-signal { flex: none; width: 14px; height: 14px; fill: none; stroke: #536967; stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round; }
+.topology-record[data-error=true] .topology-signal { stroke: #985045; }
+.topology-record[data-provenance=hypothesis] { border-style: dashed; border-color: #855a32; }
+.topology-record-copy small { display: none; font: 10px/1.1 ui-monospace, monospace; color: #52615e; font-variant-numeric: tabular-nums; }
+.layered-evidence-graph .react-flow__node-recordPort:hover .topology-record { border-color: #667c83; }
+.layered-evidence-graph .react-flow__node-recordPort.selected .topology-record { background: #e6eff5; border-color: #41657c; box-shadow: inset 3px 0 #41657c; }
+.layered-evidence-graph .react-flow__node-recordPort.evidence-highlighted .topology-record { border-color: #487868; background: #ecf3ee; }
+.layered-evidence-graph .react-flow__node-recordPort:focus-visible { outline: 3px solid #285e81; outline-offset: 3px; }
+.layered-evidence-graph .react-flow__handle { min-width: 0; min-height: 0; width: 0; height: 0; top: 50%; border: 0; transform: none; pointer-events: none; opacity: 0; }
+.layered-evidence-graph .react-flow__handle-left { left: -1px; }
+.layered-evidence-graph .react-flow__handle-right { right: -1px; }
+.topology-port { position: absolute; width: 5px; height: 5px; border-radius: 50%; border: 1px solid #53756d; background: #fffefa; top: 50%; transform: translateY(-50%); }
+.topology-port.west { left: -3px; }.topology-port.east { right: -3px; }
+.layered-evidence-graph .react-flow__edge .react-flow__edge-path { fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.layered-evidence-graph .relation-explicit-trace .react-flow__edge-path { stroke: #346c61; }
+.layered-evidence-graph .relation-computed .react-flow__edge-path { stroke: #46698b; stroke-dasharray: 8 2 2 2; }
+.layered-evidence-graph .relation-suggested .react-flow__edge-path { stroke: #855a32; stroke-dasharray: 7 5; }
+.layered-evidence-graph .relation-occurred-near-in-time .react-flow__edge-path { stroke: #686963; stroke-dasharray: 1 4; }
+.layered-evidence-graph .react-flow__edge:is(.selected,:focus-visible,.evidence-highlighted) .react-flow__edge-path { stroke-width: 3.2; }
+.layered-evidence-graph .react-flow__edge .react-flow__edge-interaction { stroke: transparent; stroke-width: 18; }
+.layered-evidence-graph .react-flow__edge:focus-visible { outline: 2px solid #355f7b; outline-offset: 2px; }
+.layered-evidence-graph[data-exploring=true] .react-flow__edge:not(.selected,.evidence-highlighted) .react-flow__edge-path { opacity: .35; }
+.topology-edge-label rect { fill: #fffefa; stroke: #bfcac3; }.topology-edge-label text { font-size: 11px; fill: #2f4943; }
+.layered-evidence-graph[data-detail=detail] .topology-record-copy small,
+.layered-evidence-graph[data-detail=overview] .topology-landmark-count { display: block; }
+.layered-evidence-graph[data-detail=overview] .topology-landmark strong { font-size: 17px; }
+/* At architectural scale, records become tick marks on their real ports.
+   The component silhouette and its count carry the hierarchy. */
+.layered-evidence-graph[data-detail=overview] .topology-record { justify-content: center; background: transparent; border-color: transparent; box-shadow: none; }
+.layered-evidence-graph[data-detail=overview] .topology-record::before { content: ""; position: absolute; top: 50%; left: 0; right: 0; border-top: 1px dashed #a8b1aa; }
+.layered-evidence-graph[data-detail=overview] .topology-signal { z-index: 1; background: #f5f5f0; }
+.layered-evidence-graph[data-detail=overview] .react-flow__node-recordPort:is(.selected,:focus-visible,:hover) .topology-record { border-color: #557584; background: #ebf1f2; }
+.layered-evidence-graph[data-detail=overview] .react-flow__edge:not(.selected,.evidence-highlighted) .react-flow__edge-path { opacity: .65; }
+.layered-evidence-graph[data-detail=overview] .topology-record-copy { display: none; }
+.layered-evidence-graph[data-detail=overview] .topology-landmark strong { line-height: 18px; }
+.topology-footer { border-top: 1px solid #e1e1da; padding-block: 4px; }
+.topology-status { font-size: 12px; line-height: 1.4; color: #4d5956; }
+.topology-group-jump { min-width: 0; }
+.topology-group-jump select { font: inherit; font-size: 12px; color: #354a56; background: #fbfaf7; border: 1px solid #d6d9d5; border-radius: 4px; max-width: 100%; min-height: 30px; }
+@media (max-width: 760px) { .topology-group-jump select { min-height: 44px; } }
+.topology-zoom { display: flex; align-items: center; flex: none; gap: 1px; }
+.topology-zoom button { min-height: 30px; min-width: 30px; padding: 3px 6px; border: 0; background: transparent; color: #3e555e; font-size: 12px; }
+.topology-zoom button:nth-last-child(-n+2) { font-size: 18px; }
+.topology-zoom button:hover { background: #f2f2ec; }
+.topology-zoom button[aria-pressed=true] { background: #edf1ee; }
+.topology-breadcrumb { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; padding: 5px 14px; color: #465457; font-size: 13px; }
+.topology-breadcrumb button { padding: 3px 5px; min-height: 28px; border: 0; background: transparent; color: #355873; }
 @media (max-width: 760px) {
-  .evidence-graph.layered-evidence-graph { height: 500px; min-height: 420px; }
-  .layered-canvas-explanation { padding: 10px 14px; font-size: 12px; }
-  .layered-map-navigation { top: auto; bottom: 12px; left: 10px; right: auto; }
-  .layered-map-navigation button { min-height: 44px; font-size: 13px; }
-  .layered-plane-heading { align-items: flex-start; flex-direction: column; gap: 3px; top: 22px; }
-  .layered-plane-heading strong { font-size: 15px; }
-  .layered-plane-heading span { font-size: 12px; }
+  .evidence-graph.layered-evidence-graph { height: 530px; }
+  .topology-tools, .topology-footer { padding-inline: 8px; gap: 5px; }
+  .topology-title { gap: 5px; }.topology-title strong { font-size: 13px; }.topology-title small { padding-left: 5px; }
+  .topology-lens select, .topology-zoom button, .topology-breadcrumb button { min-height: 44px; }
+  .topology-zoom button { min-width: 44px; }
+  .topology-lens select { max-width: 127px; }
+  .topology-layer-button { flex-direction: row; align-items: center; justify-content: flex-start; gap: 7px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .layered-evidence-graph *, .layered-evidence-graph *::before, .layered-evidence-graph *::after { transition: none !important; animation: none !important; }

@@ -1,232 +1,244 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
-import { Background, ControlButton, Controls, Handle, Position, ReactFlow, ViewportPortal, applyNodeChanges, getViewportForBounds,
-  useNodesInitialized, useReactFlow, type Edge, type Node, type NodeChange, type NodeProps } from "@xyflow/react";
-import type { buildEvidenceView } from "@whyscope/diagnostic-core";
-import { describeEvidenceLayers, describeEvidenceNode, type EvidenceLayer, type EvidenceNodePresentation } from "./evidence-presentation.ts";
+import { Fragment, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Background, BaseEdge, Handle, MarkerType, Position, ReactFlow, ReactFlowProvider, ViewportPortal, getViewportForBounds,
+  useReactFlow, type Edge, type EdgeProps, type Node, type NodeProps, type Viewport } from "@xyflow/react";
+import type { EvidenceView } from "@whyscope/diagnostic-core";
+import { TopologySurfaces } from "./TopologySurfaces.tsx";
+import { layoutTopology, type TopologyLayout, type TopologyRecord } from "./topology-layout.ts";
+import type { Point, Rect, TopologyRoute } from "./topology-routing.ts";
+import type { EvidenceLayer } from "./evidence-presentation.ts";
+import type { EvidencePresentationState } from "./evidence-state.ts";
 import "@xyflow/react/dist/style.css";
 import "./LayeredCanvas.css";
 
-type View = ReturnType<typeof buildEvidenceView>;
-interface Props { view: View; selectedKey: string | null; onSelect: (key: string) => void; highlightedKeys?: ReadonlySet<string> }
-interface Plane { key: EvidenceLayer; label: string; count: number; x: number; y: number; width: number; height: number }
-type RecordData = { label: string; category: string; state: string; description: EvidenceNodePresentation; disconnected: boolean };
-type RecordNode = Node<RecordData, "layeredRecord">;
-const relationLabels = { "explicit-trace": "Explicit trace link", computed: "Computed association", "occurred-near-in-time": "Time correlation", suggested: "Suggested relationship" } as const;
-const canvasLabels = { "explicit-trace": "Trace link", computed: "Computed", "occurred-near-in-time": "Time correlation", suggested: "Suggested" } as const;
-const edgeColors = { "explicit-trace": "var(--verified)", computed: "var(--action)", "occurred-near-in-time": "var(--muted)", suggested: "var(--hypothesis)" } as const;
-
-function ComponentShape({ kind }: { kind: EvidenceNodePresentation["componentKind"] }) {
-  return <svg className="layered-component-shape" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
-    {kind === "database" ? <><ellipse cx="20" cy="10" rx="13" ry="6" /><path d="M7 10v19c0 8 26 8 26 0V10M7 19c0 8 26 8 26 0" /><ellipse cx="20" cy="10" rx="13" ry="6" /></>
-      : kind === "browser" ? <><path d="M4 8h32v25H4z" /><path d="M4 15h32M9 11h1m4 0h1m4 0h1M11 22l-3 3 3 3m18-6 3 3-3 3" /></>
-        : kind === "endpoint" ? <><path d="m20 3 15 8v18l-15 8-15-8V11zM5 11l15 9 15-9M20 20v17" /><path d="m12 14 8-5 8 5" /></>
-          : kind === "service" ? <><path d="m20 3 15 8v18l-15 8-15-8V11zM5 11l15 9 15-9M20 20v17" /><path d="m11 25 4 2m10 0 4-2" /></>
-            : kind === "queue" ? <><path d="m4 11 11-6 21 11-11 6zM4 11v18l21 9 11-6V16M25 22v16" /><path d="m10 21 9 4m-9 2 9 4" /></>
-              : kind === "host" ? <><path d="m7 7 24-3 4 4v27l-24 3-4-4zM7 7l4 4 24-3M11 11v27M15 17l15-2M15 24l15-2M15 31l15-2" /></>
-                : <><path d="M9 5h17l6 6v24H9zM26 5v7h6M14 19h13M14 25h13M14 30h8" /></>}
-  </svg>;
+type Exploration = EvidencePresentationState["exploration"];
+interface Props {
+  view: EvidenceView; selectedKey: string | null; onSelect: (key: string) => void; highlightedKeys?: ReadonlySet<string>;
+  onLayer: (layer: EvidenceLayer) => void; onOwner: (owner: string) => void;
+  exploration: Exploration; onExplore: (mode: Exploration) => void;
 }
+type RecordNode = Node<{ record: TopologyRecord; west: boolean; east: boolean }, "recordPort">;
+type EvidenceEdge = Edge<{ route: TopologyRoute; caption: string }, "routed">;
+const edgeKinds = {
+  "explicit-trace": { label: "Trace link", color: "#346c61" }, computed: { label: "Computed", color: "#46698b" },
+  "occurred-near-in-time": { label: "Time correlation", color: "#686963" }, suggested: { label: "Hypothesis", color: "#855a32" },
+} as const;
 
-const LayeredRecord = memo(function LayeredRecord({ data }: NodeProps<RecordNode>) {
-  const { description } = data;
-  return <article className="layered-record" data-layer={description.layer} data-record-error={description.error}>
-    <Handle type="target" position={Position.Left} isConnectable={false} />
-    <div className="layered-record-heading"><ComponentShape kind={description.componentKind} /><div>
-      <span className="layered-record-category">{description.componentName ? description.componentKind : data.category}</span>
-      <strong className="graph-node-label" title={description.componentName ?? data.label}>{description.componentName ?? data.label}</strong>
-    </div></div>
-    {description.componentName && <p className="layered-record-caption" title={data.label}>{data.label}</p>}
-    {!description.componentName && description.serviceNames.length > 0 && <p className="layered-record-caption">Service: {description.serviceNames.join(", ")}</p>}
-    <div className="layered-record-status"><span className={`layered-provenance provenance-${data.state}`}>{data.state}</span>
-      {description.error && <span className="layered-error" title={description.errorBasis.join("; ")}>● Error signal</span>}</div>
-    {data.disconnected && <span className="layered-unlinked">No visible link in this view</span>}
-    <Handle type="source" position={Position.Right} isConnectable={false} />
-  </article>;
+const RecordPort = memo(function RecordPort({ data }: NodeProps<RecordNode>) {
+  const { record, west, east } = data;
+  return <div className="topology-record" data-layer={record.layer} data-error={record.error} data-signal={record.signal} data-provenance={record.node.epistemicState}
+    title={record.node.label + " · " + record.node.epistemicState + " · " + (record.node.occurredAt ?? "Time unknown")}>
+    {(["west", "east"] as const).map(side => <Fragment key={side}>
+      {(["source", "target"] as const).map(type => <Handle key={type} id={type + "-" + side} type={type}
+        position={side === "west" ? Position.Left : Position.Right} isConnectable={false} />)}
+      {(side === "west" ? west : east) && <i className={"topology-port " + side} aria-hidden="true" />}
+    </Fragment>)}
+    <svg className="topology-signal" viewBox="0 0 16 16" aria-hidden="true"><path d={
+      record.signal === "span" ? "M2 4v8m12-8v8M2 8h12" : record.signal === "log" ? "M2 4h12M2 8h8M2 12h10"
+      : record.signal === "observation" ? "M1 8h3l2-5 3 10 2-5h4" : "M4 2h6l3 3v9H4zM10 2v4h3"
+    } /></svg>
+    <span className="topology-record-copy"><strong className="graph-node-label">{record.label}</strong>
+      <small>{record.node.occurredAt?.slice(11, 23) ?? "Time unknown"}</small></span>
+    <span className="sr-only">{record.node.label} · {record.node.epistemicState}{!record.linked && " · No visible link in this view"}</span>
+  </div>;
 });
-const nodeTypes = { layeredRecord: LayeredRecord };
+const nodeTypes = { recordPort: RecordPort };
 
-function layoutEvidence(view: View, compact: boolean) {
-  const groups = describeEvidenceLayers(view);
-  const planes: Plane[] = [];
-  const positions = new Map<string, { x: number; y: number }>();
-  const nodeWidth = compact ? 232 : 224;
-  let nextY = 0;
-  const groupsPerRow = compact ? 1 : 2;
-  for (let index = 0; index < groups.length; index += groupsPerRow) {
-    let nextX = compact ? 0 : (index / 2 % 2) * 24;
-    let bottom = nextY;
-    groups.slice(index, index + groupsPerRow).forEach((group, offset) => {
-      const columns = compact ? 1 : Math.min(2, group.nodeKeys.length);
-      const width = columns * (nodeWidth + 24) + 24;
-      const height = Math.ceil(group.nodeKeys.length / columns) * 202 + 64;
-      const x = nextX;
-      const y = nextY + (compact ? 0 : offset * 24);
-      group.nodeKeys.forEach((key, memberIndex) => positions.set(key, {
-        x: x + 24 + memberIndex % columns * (nodeWidth + 24), y: y + 64 + Math.floor(memberIndex / columns) * 202,
-      }));
-      planes.push({ key: group.key, label: group.label, count: group.nodeKeys.length, x, y, width, height });
-      nextX += width + 44;
-      bottom = Math.max(bottom, y + height);
-    });
-    nextY = bottom + 44;
+function roundedPath(points: Point[], source: Point, target: Point) {
+  const first = points[0]!, last = points.at(-1)!;
+  // React Flow measures handles in CSS pixels. Keep subpixel differences
+  // local to the attachment so a long visibility track stays orthogonal.
+  const leadX = first.x + Math.sign(points[1]!.x - first.x) * 2;
+  const tailX = last.x + Math.sign(points.at(-2)!.x - last.x) * 2;
+  let path = "M" + source.x + " " + source.y + " H" + leadX + " V" + first.y;
+  for (let i = 1; i < points.length - 1; i++) {
+    const a = points[i-1]!, b = points[i]!, c = points[i+1]!;
+    const radius = Math.min(3, Math.hypot(b.x-a.x, b.y-a.y)/2, Math.hypot(c.x-b.x, c.y-b.y)/2);
+    path += " L" + (b.x-Math.sign(b.x-a.x)*radius) + " " + (b.y-Math.sign(b.y-a.y)*radius)
+      + " Q" + b.x + " " + b.y + " " + (b.x+Math.sign(c.x-b.x)*radius) + " " + (b.y+Math.sign(c.y-b.y)*radius);
   }
-  return { positions, planes, nodeWidth };
+  return path + " L" + tailX + " " + last.y + " V" + target.y + " H" + target.x;
+}
+const RoutedEdge = memo(function RoutedEdge({ id, data, selected, markerEnd, sourceX, sourceY, targetX, targetY }: EdgeProps<EvidenceEdge>) {
+  const route = data!.route;
+  const path = useMemo(() => roundedPath(route.points, { x: sourceX, y: sourceY }, { x: targetX, y: targetY }),
+    [route, sourceX, sourceY, targetX, targetY]);
+  return <><BaseEdge id={id} path={path} markerEnd={markerEnd} interactionWidth={18} />
+    {selected && route.label && <g className="topology-edge-label" transform={"translate(" + route.label.x + " " + route.label.y + ")"} pointerEvents="none">
+      <rect x="-49" y="-10" width="98" height="20" rx="4" /><text dy="4" textAnchor="middle">{data!.caption}</text></g>}
+  </>;
+});
+const edgeTypes = { routed: RoutedEdge };
+
+// Both projections belong to one immutable, already-filtered evidence view.
+// Switching to the list or 2D can release the renderer without rerouting on
+// return. A replaced case or filter does not retain its data through this cache.
+const desktopLayouts = new WeakMap<EvidenceView, TopologyLayout>();
+const compactLayouts = new WeakMap<EvidenceView, TopologyLayout>();
+function layoutForViewport(view: EvidenceView, compact: boolean) {
+  const cache = compact ? compactLayouts : desktopLayouts;
+  const existing = cache.get(view);
+  if (existing) return existing;
+  const layout = layoutTopology(view, compact);
+  cache.set(view, layout);
+  return layout;
 }
 
-function ViewportNavigation({ planes, selectedKey, view, container }: { planes: Plane[]; selectedKey: string | null; view: View; container: RefObject<HTMLDivElement | null> }) {
-  const flow = useReactFlow();
-  const initialized = useNodesInitialized();
-  const lastLayout = useRef("");
+function MapContents({ view, selectedKey, onSelect, highlightedKeys, onOwner, onLayer, exploration, onExplore }: Props) {
+  const container = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
-  useEffect(() => {
-    const element = container.current;
-    if (!element) return;
+  useLayoutEffect(() => {
+    const element = container.current!;
     const measure = () => {
       const width = element.clientWidth, height = element.clientHeight;
-      if (width && height) setSize(previous => previous.width === width && previous.height === height ? previous : { width, height });
+      if (width && height) setSize(current => current.width === width && current.height === height ? current : { width, height });
     };
-    measure();
-    const observer = new ResizeObserver(measure); observer.observe(element);
+    measure(); const observer = new ResizeObserver(measure); observer.observe(element);
     return () => observer.disconnect();
-  }, [container]);
-  const latestSelected = useRef(selectedKey);
-  latestSelected.current = selectedKey;
-  const bounds = useMemo(() => {
-    if (!planes.length) return null;
-    const x = Math.min(...planes.map(plane => plane.x)), y = Math.min(...planes.map(plane => plane.y));
-    return { x, y, width: Math.max(...planes.map(plane => plane.x + plane.width + 28)) - x,
-      height: Math.max(...planes.map(plane => plane.y + plane.height + 18)) - y };
-  }, [planes]);
-  const layoutSignature = planes.map(plane => `${plane.key}:${plane.x}:${plane.y}:${plane.width}:${plane.height}`).join("|");
-  const frame = useCallback((overview = false) => {
-    if (!bounds || !container.current) return;
-    const width = container.current.clientWidth, height = container.current.clientHeight;
-    if (width === 0 || height === 0) return;
-    const fitted = getViewportForBounds(bounds, width, height, 0.1, 1, 0.04);
-    if (overview || fitted.zoom >= 0.85) { void flow.setViewport(fitted, { duration: 0 }); return; }
-    const edge = view.edges.find(item => item.key === latestSelected.current);
-    const node = view.nodes.find(item => item.key === (edge?.from ?? latestSelected.current));
-    const plane = node ? planes.find(item => item.key === describeEvidenceNode(view, node).layer) : planes[0];
-    const focusedNode = node ? flow.getNode(node.key) : undefined;
-    if (focusedNode) void flow.setViewport({ x: 28 - focusedNode.position.x * 0.9, y: 72 - focusedNode.position.y * 0.9, zoom: 0.9 }, { duration: 0 });
-    else if (plane) void flow.setViewport({ x: 22 - plane.x * 0.9, y: 28 - plane.y * 0.9, zoom: 0.9 }, { duration: 0 });
-  }, [bounds, container, flow, planes, view]);
-  useEffect(() => {
-    if (!initialized || !size.width || !size.height) return;
-    const signature = `${layoutSignature}:${size.width}:${size.height}`;
-    const pending = requestAnimationFrame(() => {
-      if (lastLayout.current === signature || !container.current?.clientWidth || !container.current.clientHeight) return;
-      lastLayout.current = signature; frame();
-    });
-    return () => cancelAnimationFrame(pending);
-  }, [initialized, layoutSignature, frame, container, size]);
-  useEffect(() => {
-    if (!initialized || !selectedKey || !container.current) return;
-    const edge = view.edges.find(item => item.key === selectedKey);
-    const selectedNodes = (edge ? [edge.from, edge.to] : [selectedKey]).map(key => flow.getNode(key)).filter(item => item !== undefined);
-    const viewport = flow.getViewport(), width = container.current.clientWidth, height = container.current.clientHeight;
-    // Hidden Advanced tabs retain their last readable viewport.
-    if (width === 0 || height === 0) return;
-    const first = selectedNodes[0];
-    if (!first) return;
-    const inside = selectedNodes.every(node => {
-      const left = node.position.x * viewport.zoom + viewport.x, top = node.position.y * viewport.zoom + viewport.y;
-      return left >= 12 && top >= 12 && left + (node.measured?.width ?? 224) * viewport.zoom <= width - 12
-        && top + (node.measured?.height ?? 178) * viewport.zoom <= height - 12;
-    });
-    if (!inside) {
-      const zoom = Math.max(0.85, Math.min(1, viewport.zoom));
-      void flow.setViewport({ x: 28 - first.position.x * zoom, y: 72 - first.position.y * zoom, zoom }, { duration: 0 });
-    }
-  }, [container, flow, initialized, selectedKey, view]);
-  return <>
-    <div className="layered-map-navigation"><button type="button" onClick={() => frame()}>Readable view</button><button type="button" onClick={() => frame(true)}>Overview</button></div>
-    <Controls position="bottom-right" showInteractive={false} showFitView={false}>
-      <ControlButton onClick={() => frame()} title="Fit view" aria-label="Fit view"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M2 7V2h5v2H4v3H2zm11-5h5v5h-2V4h-3V2zM2 13h2v3h3v2H2v-5zm14 0h2v5h-5v-2h3v-3z" /></svg></ControlButton>
-    </Controls>
-  </>;
-}
-
-function LayeredCanvas({ view, selectedKey, onSelect, highlightedKeys }: Props) {
-  const container = useRef<HTMLDivElement>(null);
-  const [compact, setCompact] = useState(() => matchMedia("(max-width: 760px)").matches);
-  useEffect(() => {
-    const query = matchMedia("(max-width: 760px)"), update = () => setCompact(query.matches);
-    query.addEventListener("change", update); return () => query.removeEventListener("change", update);
   }, []);
-  const layout = useMemo(() => layoutEvidence(view, compact), [view, compact]);
-  const endpoints = useMemo(() => new Set(view.edges.flatMap(edge => [edge.from, edge.to])), [view.edges]);
-  // Metadata, geometry and node contents do not change when selection moves.
-  // Stable data references let the memoized record renderer skip untouched SVGs.
-  const baseNodes = useMemo<RecordNode[]>(() => view.nodes.map(node => ({
-    id: node.key, type: "layeredRecord", position: layout.positions.get(node.key)!, selected: false,
-    data: { label: node.label, category: node.category, state: node.epistemicState, description: describeEvidenceNode(view, node), disconnected: !endpoints.has(node.key) },
-    ariaLabel: `${node.label}. ${node.epistemicState}. Select to inspect evidence.`,
-    style: { width: layout.nodeWidth }, draggable: false, connectable: false, deletable: false,
-  })), [view, layout, endpoints]);
-  const definitions = useMemo(() => baseNodes.map(node => {
-    const selected = selectedKey === node.id;
-    const className = highlightedKeys?.has(node.id) ? "evidence-highlighted" : undefined;
-    return selected || className ? { ...node, selected, className } : node;
-  }), [baseNodes, selectedKey, highlightedKeys]);
-  const [nodes, setNodes] = useState<RecordNode[]>(definitions);
+  const compact = size.width ? size.width < 530 : matchMedia("(max-width: 760px)").matches;
+  const layout = layoutForViewport(view, compact);
+  const baseEdges = useMemo<EvidenceEdge[]>(() => view.edges.map(edge => {
+    const route = layout.routes.get(edge.key)!, presentation = edgeKinds[edge.kind];
+    return { id: edge.key, type: "routed", source: edge.from, target: edge.to, sourceHandle: "source-" + route.sourceSide,
+      targetHandle: "target-" + route.targetSide, data: { route, caption: presentation.label },
+      markerEnd: { type: MarkerType.ArrowClosed, color: presentation.color, width: 9, height: 9 },
+      className: "relation-" + edge.kind, ariaLabel: presentation.label + ". " + edge.epistemicState + ". Inspect relationship evidence.",
+      focusable: true, deletable: false, reconnectable: false };
+  }), [view.edges, layout]);
+  const baseNodes = useMemo<RecordNode[]>(() => {
+    const sides = new Set<string>();
+    for (const edge of baseEdges) { sides.add(edge.source + "/" + edge.data!.route.sourceSide); sides.add(edge.target + "/" + edge.data!.route.targetSide); }
+    return layout.records.map(record => ({
+      id: record.node.key, type: "recordPort", position: { x: record.x, y: record.y },
+      width: record.width, height: record.height, style: { width: record.width, height: record.height },
+      data: { record, west: sides.has(record.node.key + "/west"), east: sides.has(record.node.key + "/east") },
+      ariaLabel: record.node.label + ". " + record.node.epistemicState + ". Select to inspect evidence.",
+      draggable: false, connectable: false, deletable: false,
+    }));
+  }, [layout, baseEdges]);
+  const nodes = useMemo(() => baseNodes.map(node => node.id === selectedKey || highlightedKeys?.has(node.id)
+    ? { ...node, selected: node.id === selectedKey, className: highlightedKeys?.has(node.id) ? "evidence-highlighted" : undefined } : node),
+    [baseNodes, selectedKey, highlightedKeys]);
+  const edges = useMemo(() => baseEdges.map(edge => edge.id === selectedKey || highlightedKeys?.has(edge.id)
+    ? { ...edge, selected: edge.id === selectedKey, className: edge.className + (highlightedKeys?.has(edge.id) ? " evidence-highlighted" : "") } : edge),
+    [baseEdges, selectedKey, highlightedKeys]);
+  const flow = useReactFlow(), initialized = flow.viewportInitialized;
+  const selectedEdge = view.edges.find(edge => edge.key === selectedKey);
+  const selected = layout.byKey.get(selectedEdge?.from ?? selectedKey ?? "");
+  const lastSelected = useRef(selected);
+  lastSelected.current = selected;
+  const [zoomLevel, setZoomLevel] = useState("records"), [overviewRequested, setOverviewRequested] = useState(false);
+  const level = overviewRequested ? "overview" : zoomLevel;
+  const onMove = useCallback((event: unknown, viewport: Viewport) => {
+    if (event) setOverviewRequested(false);
+    setZoomLevel(viewport.zoom < 0.72 ? "overview" : viewport.zoom >= 1.2 ? "detail" : "records");
+  }, []);
+  const highlightedOwners = useMemo(() => highlightedKeys ? new Set(layout.records.filter(r => highlightedKeys.has(r.node.key)).map(r => r.ownerKey)) : null, [highlightedKeys, layout.records]);
+  const drillOwner = useCallback((key: string) => { setOverviewRequested(false); onOwner(key); }, [onOwner]);
+  const drillLayer = useCallback((key: EvidenceLayer) => { setOverviewRequested(false); onLayer(key); }, [onLayer]);
+  const frameLinks = useCallback((keys: ReadonlySet<string>) => {
+    if (!size.width || !size.height) return;
+    let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
+    function includePoint(x: number, y: number) {
+      left = Math.min(left, x); right = Math.max(right, x);
+      top = Math.min(top, y); bottom = Math.max(bottom, y);
+    }
+    function includeBox(box: Rect) {
+      includePoint(box.x, box.y);
+      includePoint(box.x + box.width, box.y + box.height);
+    }
+    const owners = new Set<string>(), layers = new Set<EvidenceLayer>();
+    for (const record of layout.records) {
+      if (!keys.has(record.node.key)) continue;
+      includeBox(record); owners.add(record.ownerKey); layers.add(record.layer);
+    }
+    for (const mark of layout.landmarks) if (owners.has(mark.owner.key)) includeBox(mark);
+    for (const terrace of layout.terraces) if (layers.has(terrace.layer)) includeBox(terrace.caption);
+    for (const [key, route] of layout.routes) {
+      if (keys.has(key)) for (const p of route.points) includePoint(p.x, p.y);
+    }
+    if (!Number.isFinite(left)) return;
+    const bounds = { x: left - 12, y: top - 12, width: right - left + 24, height: bottom - top + 24 };
+    setOverviewRequested(false);
+    void flow.setViewport(getViewportForBounds(bounds, size.width, size.height, 0.035, 1.35, 0.08));
+  }, [flow, size, layout]);
+  const frame = useCallback((overview = false) => {
+    if (!size.width || !size.height || !container.current?.clientWidth) return;
+    const fitted = getViewportForBounds(layout.bounds, size.width, size.height, 0.035, 1.12, 0.04);
+    if (overview || fitted.zoom >= 0.88) { void flow.setViewport(fitted); return; }
+    const record = lastSelected.current ?? layout.records[0];
+    if (!record) return;
+    const mark = layout.landmarks.find(item => item.owner.key === record.ownerKey)!;
+    const zoom = 0.96;
+    const left = Math.max(Math.min(mark.x, record.x) - 24, record.x + record.width - (size.width-20)/zoom);
+    const top = Math.min(Math.max(0, record.y - 85), Math.max(0, layout.bounds.height - size.height/zoom));
+    void flow.setViewport({ x: 6-left*zoom, y: 10-top*zoom, zoom });
+  }, [flow, size, layout]);
   useEffect(() => {
-    setNodes(previous => {
-      const existing = new Map(previous.map(node => [node.id, node]));
-      const next = definitions.map(node => {
-        const retained = existing.get(node.id);
-        if (retained && retained.data === node.data && retained.position === node.position && retained.style === node.style
-          && retained.selected === node.selected && retained.className === node.className) return retained;
-        return retained ? { ...node, measured: retained.measured } : node;
-      });
-      return next.length === previous.length && next.every((node, index) => node === previous[index]) ? previous : next;
+    if (!initialized) return;
+    const pending = requestAnimationFrame(() => frame());
+    return () => cancelAnimationFrame(pending);
+  }, [initialized, frame]);
+  useEffect(() => {
+    if (!initialized || !selected || !container.current?.clientWidth || !size.width) return;
+    const v = flow.getViewport();
+    const targets = selectedEdge ? [selected, layout.byKey.get(selectedEdge.to)!] : [selected];
+    const outside = targets.some(record => {
+      const left = record.x*v.zoom+v.x, top = record.y*v.zoom+v.y;
+      return left < 4 || top < 4 || left + record.width*v.zoom > size.width-4 || top + record.height*v.zoom > size.height-4;
     });
-  }, [definitions]);
-  const baseEdges = useMemo<Edge[]>(() => view.edges.map(edge => ({
-    id: edge.key, source: edge.from, target: edge.to, label: canvasLabels[edge.kind], selected: false,
-    className: `relation-${edge.kind}`,
-    ariaLabel: `${relationLabels[edge.kind]}. ${edge.epistemicState}. Select to inspect source evidence.`,
-    style: { stroke: edgeColors[edge.kind], strokeWidth: 1.8,
-      strokeDasharray: edge.kind === "suggested" ? "8 5" : edge.kind === "occurred-near-in-time" ? "2 5" : undefined },
-    labelStyle: { fill: "var(--ink)", fontSize: 12 }, labelBgStyle: { fill: "var(--paper)", fillOpacity: 0.96 },
-    focusable: true, deletable: false, reconnectable: false,
-  })), [view.edges]);
-  const edges = useMemo(() => baseEdges.map(edge => {
-    const selected = selectedKey === edge.id;
-    const highlighted = highlightedKeys?.has(edge.id);
-    return selected || highlighted ? { ...edge, selected, className: `${edge.className}${highlighted ? " evidence-highlighted" : ""}`,
-      style: { ...edge.style, strokeWidth: 3 } } : edge;
-  }), [baseEdges, selectedKey, highlightedKeys]);
-  const changeNodes = useCallback((changes: NodeChange<RecordNode>[]) => {
-    setNodes(previous => applyNodeChanges(changes.filter(change => change.type !== "position"), previous));
-    for (const change of changes) if (change.type === "select" && change.selected) onSelect(change.id);
-  }, [onSelect]);
+    if (outside && selectedEdge) frameLinks(new Set([selectedEdge.key, selectedEdge.from, selectedEdge.to]));
+    else if (outside) frame();
+  }, [selected, selectedEdge, initialized, flow, frame, frameLinks, size, layout]);
+  const simulated = useMemo(() => view.nodes.every(n => n.epistemicState === "simulated") && view.edges.every(e => e.epistemicState === "simulated"), [view]);
+  const summary = selectedEdge ? edgeKinds[selectedEdge.kind].label + " · " + selectedEdge.epistemicState
+    : exploration === "path" ? "Recorded trace links only. Cause remains unproven."
+    : exploration === "related" ? "Connected evidence within the filters. Wider impact is unknown."
+    : selected && !selected.linked ? selected.label + " · No visible link in this view" : "Select a record or link to inspect its source.";
   return <div className="layered-canvas-shell">
-    <p className="layered-canvas-explanation">Declared layers · recorded associations. Depth does not prove cause. Pan or choose a layer to explore.</p>
-    <div ref={container} className="evidence-graph layered-evidence-graph" role="group" aria-label="Layered evidence graph" data-graph-nodes={nodes.length} data-graph-edges={edges.length} data-layout="layered">
-      <ReactFlow<RecordNode> nodes={nodes} edges={edges} nodeTypes={nodeTypes} onNodesChange={changeNodes}
-        onNodeClick={(_event, node) => onSelect(node.id)} onEdgeClick={(_event, edge) => onSelect(edge.id)}
-        onEdgesChange={changes => { for (const change of changes) if (change.type === "select" && change.selected) onSelect(change.id); }}
-        nodesDraggable={false} nodesConnectable={false} edgesReconnectable={false} deleteKeyCode={null} multiSelectionKeyCode={null}
-        nodesFocusable edgesFocusable elementsSelectable minZoom={0.1} maxZoom={2} zoomOnDoubleClick={false} onlyRenderVisibleElements={false}
-        ariaLabelConfig={{
-          "controls.zoomIn.ariaLabel": "Zoom in", "controls.zoomOut.ariaLabel": "Zoom out",
-          "node.a11yDescription.default": "Press Enter or Space to inspect this evidence. Layer positions are display only; use the layer filter or evidence list to navigate.",
-          "node.a11yDescription.keyboardDisabled": "Press Enter or Space to inspect this evidence. Use the evidence list for an alternative view.",
-          "edge.a11yDescription.default": "Press Enter or Space to inspect this relationship and its supporting evidence. Associations do not prove causality.",
-        }}>
-        <ViewportPortal><div className="layered-planes" aria-hidden="true">{layout.planes.map(plane => <div key={plane.key} className="layered-plane" data-layer={plane.key}
-          style={{ left: plane.x, top: plane.y, width: plane.width, height: plane.height }}>
-          <svg width={plane.width + 28} height={plane.height + 18} focusable="false">
-            <path className="layered-plane-side" d={`M0 ${plane.height}h${plane.width}l24-16V0l-24 18v${plane.height}H0z`} />
-            <path className="layered-plane-face" d={`M0 18 24 0H${plane.width + 24}l-24 18v${plane.height - 18}H0z`} />
-          </svg>
-          <div className="layered-plane-heading"><strong>{plane.label}</strong><span>{plane.count} {plane.count === 1 ? "record" : "records"} · {plane.key === "unassigned" ? "role not supplied" : plane.key === "mixed" ? "conflicting or incomplete declarations" : "declared role"}</span></div>
-        </div>)}</div></ViewportPortal>
-        <Background color="var(--line)" gap={28} /><ViewportNavigation planes={layout.planes} selectedKey={selectedKey} view={view} container={container} />
-      </ReactFlow>
+    <div className="evidence-graph layered-evidence-graph" role="group" aria-label="Layered evidence graph" data-graph-nodes={nodes.length}
+      data-graph-edges={edges.length} data-layout="layered" data-detail={level} data-exploring={Boolean(highlightedKeys)}>
+      <header className="topology-tools"><div className="topology-title"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="m2 7 8-4 8 4-8 4zM2 10l8 4 8-4M2 13l8 4 8-4" /></svg>
+        <strong>Architecture map</strong>{simulated && <small>Simulated</small>}</div>
+        <label className="topology-lens"><span className="sr-only">Highlight relationships</span><select value={exploration} onChange={e => onExplore(e.target.value as Exploration)}>
+          <option value="none">All associations</option><option value="path" disabled={!selected}>Recorded error path</option><option value="related" disabled={!selected}>Related scope</option>
+        </select></label>
+      </header>
+      <div className="topology-flow" ref={container}>
+        <ReactFlow<RecordNode, EvidenceEdge> nodes={nodes} edges={edges} nodeTypes={nodeTypes} edgeTypes={edgeTypes} onMove={onMove}
+          onNodesChange={changes => { for (const change of changes) if (change.type === "select" && change.selected) onSelect(change.id); }}
+          onEdgesChange={changes => { for (const change of changes) if (change.type === "select" && change.selected) onSelect(change.id); }}
+          onNodeClick={(_event,node) => onSelect(node.id)} onEdgeClick={(_event,edge) => onSelect(edge.id)}
+          nodesDraggable={false} nodesConnectable={false} edgesReconnectable={false} multiSelectionKeyCode={null} deleteKeyCode={null}
+          minZoom={0.035} maxZoom={2.5} zoomOnDoubleClick={false} nodesFocusable edgesFocusable elevateEdgesOnSelect={false}
+          ariaLabelConfig={{ "node.a11yDescription.default": "Press Enter or Space to inspect the record.",
+            "node.a11yDescription.keyboardDisabled": "Press Enter or Space to inspect the record.",
+            "edge.a11yDescription.default": "Press Enter or Space to inspect the supporting relationship evidence." }}>
+          <Background gap={24} size={1} color="#e1dfd8" />
+          <ViewportPortal><TopologySurfaces layout={layout} selectedOwner={selected?.ownerKey} highlightedOwners={highlightedOwners} onLayer={drillLayer} onOwner={drillOwner} /></ViewportPortal>
+        </ReactFlow>
+      </div>
+      <footer className="topology-footer">{level === "overview" && !selectedEdge && exploration === "none"
+        ? <label className="topology-group-jump"><span className="sr-only">Explore a component</span>
+          <select value="" onChange={event => { if (event.target.value) drillOwner(event.target.value); }}>
+            <option value="">Explore a component…</option>
+            {layout.landmarks.map(mark => <option key={mark.owner.key} value={mark.owner.key}>
+              {mark.owner.name}{mark.qualifier && " · " + mark.qualifier} ({mark.keys.length})
+            </option>)}
+          </select></label>
+        : <span className="topology-status" role="status">{summary}</span>}
+        <div className="topology-zoom" role="group" aria-label="Map navigation">
+          {highlightedKeys && highlightedKeys.size > 0 && <button type="button" onClick={() => frameLinks(highlightedKeys)}>Fit focus</button>}
+          <button type="button" aria-pressed={level === "overview"} onClick={() => { setOverviewRequested(true); frame(true); }}>Overview</button>
+          <button type="button" aria-label="Readable view" title="Readable view" onClick={() => { setOverviewRequested(false); frame(); }}>Read</button>
+          <button type="button" aria-label="Zoom out" title="Zoom out" onClick={() => { setOverviewRequested(false); void flow.zoomOut(); }}>−</button>
+          <button type="button" aria-label="Zoom in" title="Zoom in" onClick={() => { setOverviewRequested(false); void flow.zoomIn(); }}>+</button>
+        </div>
+      </footer>
     </div>
   </div>;
 }
 
-export default memo(LayeredCanvas);
+export default memo(function LayeredCanvas(props: Props) {
+  return <ReactFlowProvider><MapContents {...props} /></ReactFlowProvider>;
+});

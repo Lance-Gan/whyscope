@@ -10,6 +10,7 @@ export interface EvidencePresentationState {
   timeFilter: { from?: string; to?: string; includeUnknown: boolean };
   filterError: string;
   layer: "all" | EvidenceLayer;
+  ownerKey?: string;
   source: string;
   collapsedLayers: EvidenceLayer[];
   exploration: "none" | "path" | "related";

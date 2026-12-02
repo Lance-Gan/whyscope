@@ -36,7 +36,7 @@ npm run dev
 
 默认 **2D 证据图**展示有来源支持的关联。对于明确声明了组件角色的案例，选 **2.5D layers** 可按前端、API、服务和基础设施分层查看。切换视图时，时间线和检查器会保留正在查看的记录。证据较少的简单错误会显示简短的排查步骤。
 
-![模拟案例的分层视图。Web client 与已记录的服务关联分开显示，右侧打开了 HTTP 500 的来源。](docs/visual-review/t17-final-workspace-layered-1440.png)
+![模拟 HTTP 500 调查。四个层级中的五个已声明组件对应八条记录，右侧检查器显示当前选中的浏览器观察及其来源。](docs/visual-review/topology/after-workspace.png)
 
 <details>
 <summary>查看桌面引导诊断与手机证据图</summary>
