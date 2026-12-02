@@ -132,7 +132,9 @@ for (const command of ["dev", "preview"] as const) {
     let stderr = "";
     child.stdout.on("data", (chunk: Buffer) => { stdout += chunk.toString("utf8"); });
     child.stderr.on("data", (chunk: Buffer) => { stderr += chunk.toString("utf8"); });
-    const exited = new Promise<void>((resolve) => child.once("exit", () => resolve()));
+    // npm can exit while Vite is still releasing its store. The child keeps
+    // the inherited output streams open until its shutdown hooks finish.
+    const closed = new Promise<void>((resolve) => child.once("close", () => resolve()));
     const signalGroup = (signal: NodeJS.Signals) => {
       if (!child.pid) return;
       try { process.kill(-child.pid, signal); }
@@ -140,7 +142,7 @@ for (const command of ["dev", "preview"] as const) {
     };
     t.after(async () => {
       signalGroup("SIGKILL");
-      await exited;
+      await closed;
       await rm(data, { recursive: true, force: true });
     });
     const origin = await new Promise<string>((resolve, reject) => {
@@ -159,7 +161,7 @@ for (const command of ["dev", "preview"] as const) {
     // npm forwards the same process-group signal to its child again. The store
     // must finish closing even after Vite's own one-shot listener is removed.
     signalGroup(command === "dev" ? "SIGINT" : "SIGTERM");
-    await exited;
+    await closed;
     await assert.rejects(access(join(data, ".lock")), { code: "ENOENT" });
     // npm may report the conventional signal exit after Vite already released
     // its lock; that is distinct from an application exception during cleanup.

@@ -1,5 +1,7 @@
 # T16 — production optional layered workspace verification
 
+The December 2026 reconstruction has its own geometry, real-capture, accessibility and performance results. The November measurements below describe the earlier renderer. [Current architecture and verification](LAYERED_TOPOLOGY.md)
+
 Updated2026-11-21. The expanded T16/T17 authorization approves delivering an optional view; it supersedes the original adopt/reject-only gate. Default2D and the same diagnostic engine remain. Human task timing/correctness/clarity are **unmeasured**. The checkpoint2 and earlier experiment results below are retained as historical evidence, not reused as fresh final-build measurements.
 
 ## Final batch evaluation — verified against the refined workspace

@@ -1,5 +1,17 @@
 # WhyScope — rolling state
 
+## Layered visualization reconstruction · 2026-12-02
+
+The optional map groups canonical span, log and observation records under source-scoped components. Layer and component drill-down, recorded paths, directional links, zoom, filters, timeline and source inspection use the existing case. The baseline and routing checkpoints `cc8bc37` and `864ef8e` were pushed and verified on `codex/layered-evidence-topology`, based on accepted `main` at `93c92ab`. [Architecture decisions and official references](LAYERED_TOPOLOGY.md)
+
+- The production example shows five declared components and all eight records at 1440 px. The same 48-record, 90-link stress case had zero route–obstacle hits at 1440 px and 390 px. Sampled crossing pairs fell from 598 to 449 and from 1,447 to 564 respectively. Some dense routes share a corridor. [Desktop and mobile comparisons](LAYERED_TOPOLOGY.md#before-and-after)
+- `npm run check` passed type checking, lint, 411 unit and integration tests, and both production builds. `npm run test:e2e` passed 158/158. `npx --no-install playwright test --config playwright.t16.config.ts` passed 9/9, including real local sampled and unsampled telemetry. All four performance materials passed the existing selection-time guard. [Measurements](LAYERED_TOPOLOGY.md#verification)
+- Isolated Chrome DevTools confirmed aligned record controls, unclipped sample component names, and zero horizontal overflow at 1440 px and 390 px. On mobile, the overview chooser narrowed both the map and the timeline to the two original Requests API records. Human task times and screen-reader participant feedback remain unmeasured. [Review PR #11](https://github.com/Lance-Gan/whyscope/pull/11)
+- GitHub completed the Linux build and browser suite on product checkpoint `69eee49`. A separate PR run exposed a timing assumption in the preview shutdown test. In a controlled local reproduction the store lock still existed when npm exited and had been released when the inherited streams closed. The test now waits for that lifecycle event before asserting lock removal. Both GitHub checks passed for the fix at `833e79d`. [Product checkpoint CI](https://github.com/Lance-Gan/whyscope/actions/runs/46902221776) · [Shutdown fix PR check](https://github.com/Lance-Gan/whyscope/actions/runs/46903518064)
+- The final dense-case review distinguished all four Dispatch components by supplied type and source in the map, keyboard names and both component menus. Selecting the server-source queue narrows the timeline to its three original records. The regression also covers independently identified sources with identical display names.
+- The English and Chinese READMEs now walk through the simulated database trace alongside the existing 14-second 2D and Guided recording. In a fresh clone, the documented PR checkout resolved to `9706ba3`, and `npm ci` and `npm run dev` started the guest demo. At 1440 px and 390 px, Chromium followed both walkthroughs, opened the original API log, retained selection across views, and highlighted exactly the three trace-linked components. The existing development-only npm advisory is recorded below.
+- GitHub-rendered Markdown passed eight language, width and motion-preference combinations. Each README resolved all 21 local page and media targets and all four section links. The next action is maintainer review of [PR #11](https://github.com/Lance-Gan/whyscope/pull/11).
+
 ## Public repository showcase · 2026-12-02
 
 The personal `Lance-Gan/whyscope` repository is public. GitHub reports PR #9 merged into `main` at `ac6f6cb`. The new About description and nine topics are live. The English and Simplified Chinese READMEs on `docs/public-project-showcase` introduce the workspace through a 14-second recording of its built-in **Simulated** HTTP 500 case.
@@ -156,4 +168,4 @@ Boundary: newly authorized autonomous T16→expandedT17 ONLY; optional2.5D deliv
 
 ## Next action
 
-Review the public README and its media on the showcase branch, then verify the default repository page after maintainer approval and merge. The optional T16 participant session runs locally. Human results remain unmeasured until the participant shares them. Live Google sign-in remains deferred.
+Review the layered topology on the feature branch. Start the simulated investigation, open Advanced, choose Evidence and then 2.5D layers. The maintainer decides whether to integrate the change. [PR #11](https://github.com/Lance-Gan/whyscope/pull/11)

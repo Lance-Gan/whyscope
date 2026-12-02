@@ -176,10 +176,13 @@ export function App() {
     const sensitive = before.principal?.kind === "account" || before.identityPending;
     if (sensitive) setIdentityChecking(true);
     try {
-      let next = await session.initialize(caseId ? { caseId } : {});
+      const initialized = await session.initialize(caseId ? { caseId } : {});
       const status = await readAuth();
       if (sequence !== identitySequence.current) return;
-      if (next.principal?.ownerId !== status.principal?.ownerId) {
+      // A visitor can open a local sample while identity confirmation is in
+      // flight. Publish the current case only if both owner checks still agree.
+      let next = session.getState();
+      if (initialized.principal?.ownerId !== status.principal?.ownerId || next.principal?.ownerId !== status.principal?.ownerId) {
         clearIdentityUi(session.invalidateIdentity());
         throw new Error("The local identity changed during validation.");
       }
