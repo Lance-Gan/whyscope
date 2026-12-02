@@ -4,6 +4,8 @@
 
 Checkpoint 1 captured the accepted `main` at `93c92ab` on `codex/layered-evidence-topology`. A separate production build and isolated Chromium reproduced duplicate component titles, record occlusion and edge-label collisions on the authored case at 1440 px and 390 px. The evidence audit distinguishes the five declared components from their eight records and five links. The reconstruction and its regression gates are pending. [Baseline, measurements and official references](LAYERED_TOPOLOGY.md)
 
+Checkpoint 2 adds the source-scoped logical grouping and deterministic orthogonal router. The baseline checkpoint `cc8bc37` was pushed and read back from GitHub. `npm run test:unit` passed all 411 tests, including exact attachment coordinates, collision checks against records, landmark text and layer captions, source-name collisions, repeated events, missing ownership, reverse/parallel edges and self-loops. The diagnostic engine and case schema are unchanged. Browser delivery and final review follow.
+
 ## Public repository showcase · 2026-12-02
 
 The personal `Lance-Gan/whyscope` repository is public. GitHub reports PR #9 merged into `main` at `ac6f6cb`. The new About description and nine topics are live. The English and Simplified Chinese READMEs on `docs/public-project-showcase` introduce the workspace through a 14-second recording of its built-in **Simulated** HTTP 500 case.

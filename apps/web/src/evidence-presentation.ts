@@ -60,10 +60,29 @@ export function describeEvidenceLayers(view: View): { key: EvidenceLayer; label:
   });
 }
 
+/** A source-scoped presentation group. A service name cannot identify an instance. */
+export function evidenceOwner(view: View, node: ViewNode, description = describeEvidenceNode(view, node)) {
+  const support = node.evidenceIds.map(id => view.index.evidence.get(id));
+  const sources = [...new Set(support.flatMap(item => item?.sourceIds ?? []))].sort();
+  const declared = description.componentName;
+  const captured = description.serviceNames.length === 1 && support.length > 0 &&
+    support.every(item => item?.telemetry?.serviceName === description.serviceNames[0]) ? description.serviceNames[0] : null;
+  const category = declared ? "component" : captured && description.layer !== "mixed" ? "service" : "collection";
+  const name = declared ?? (category === "service" ? captured! : description.layer === "mixed" ? "Mixed declarations" : "Unattributed records");
+  // Different sources, origins and kinds cannot silently coalesce. An ambiguous
+  // source does not identify a component across records, even with the same name.
+  const scope = sources.length === 1 && support.every(item => item?.sourceIds.length === 1) ? sources : [node.key];
+  const key = JSON.stringify([category, description.layer, description.componentKind, name, scope,
+    [...new Set(support.map(item => item?.origin))].sort(), description.serviceNames]);
+  return { key, name, category, layer: description.layer, kind: description.componentKind,
+    source: sources.map(id => view.index.sources.get(id)?.label ?? id).join(", ") };
+}
+
 export interface EvidenceProjectionOptions {
   layers?: readonly EvidenceLayer[];
   sourceIds?: readonly string[];
   focusKeys?: ReadonlySet<string>;
+  ownerKey?: string;
 }
 
 /** A subset of canonical references, never a new graph or changed eligibility. */
@@ -72,6 +91,7 @@ export function projectEvidence(view: View, options: EvidenceProjectionOptions =
   const sources = options.sourceIds ? new Set(options.sourceIds) : null;
   const nodes = view.nodes.filter(node => (!layers || layers.has(describeEvidenceNode(view, node).layer))
     && (!sources || node.sourceIds.some(sourceId => sources.has(sourceId)))
+    && (!options.ownerKey || evidenceOwner(view, node).key === options.ownerKey)
     && (!options.focusKeys || options.focusKeys.has(node.key)));
   const visible = new Set(nodes.map(node => node.key));
   const edges = view.edges.filter(edge => visible.has(edge.from) && visible.has(edge.to)
